@@ -93,6 +93,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .luckrow input { width: 18px; height: 18px; accent-color: var(--yellow); flex: none; }
 .luckrow.off { opacity: .5; cursor: default; }
 .luckrow b { color: var(--yellow); font-weight: 500; }
+.brief { background: #0d0e16cc; border: 1px solid var(--line); border-left: 3px solid var(--cyan); border-radius: 4px; padding: 12px 14px; display: grid; gap: 8px; }
+.brief h3 { margin: 0; font: 600 .78rem var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--cyan); }
+.brief p { margin: 0; font-size: .92rem; color: var(--muted); }
 .charbox { background: #0d0e16cc; border: 1px solid var(--line); border-radius: 4px; padding: 8px 14px; }
 .charbox summary { cursor: pointer; font: 600 .85rem var(--display); letter-spacing: .12em; text-transform: uppercase; color: var(--cyan); }
 .charbox .cg { display: grid; gap: 12px; margin-top: 10px; }
@@ -150,7 +153,7 @@ details.diary summary { cursor: pointer; font-size: .85rem; }
 (() => {
 "use strict";
 const SCENES = {}, ENDINGS = {}, INTROS = {}, START = [];
-let CHAR = null, TYPHOON = null;
+let CHAR = null, TYPHOON = null, BRIEF = null;
 const FEAT = /*FEATURES*/{};
 /*DATA*/
 
@@ -176,6 +179,7 @@ function load() {
 function reset() { S = { scene: "s1", acid: 0, turn: 0, log: [], over: null, delta: 0, last: null, luck: FEAT.luck || 0 }; save(); busy = false; render(); window.scrollTo({ top: 0 }); }
 
 /* ---------- dice ---------- */
+function rnd() { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] / 4294967296; }
 function d10() {
   const a = new Uint32Array(1);
   crypto.getRandomValues(a);
@@ -269,10 +273,16 @@ function render() {
     $("#again").onclick = reset;
   } else {
     const sc = SCENES[S.scene];
+    if (!S.perm || S.permTurn !== S.turn || S.permScene !== S.scene || S.perm.length !== sc.ch.length) {
+      const a = sc.ch.map((_, k) => k);
+      for (let k = a.length - 1; k > 0; k--) { const j = Math.floor(rnd() * (k + 1)); const t = a[k]; a[k] = a[j]; a[j] = t; }
+      S.perm = a; S.permTurn = S.turn; S.permScene = S.scene; save();
+    }
+    const brief = BRIEF && S.turn === 0 ? '<aside class="brief"><h3>' + esc(BRIEF.t) + "</h3>" + paras(BRIEF.txt) + "</aside>" : "";
     v.innerHTML = '<article class="card"><div class="meta"><span>' + esc(sc.time) + '</span><span>' + esc(sc.loc) + '</span></div><h2>' + esc(sc.t) + '</h2>' +
-      outcomeHTML(S.last) + '<div class="story">' + paras(sc.txt) + '</div>' +
+      outcomeHTML(S.last) + brief + '<div class="story">' + paras(sc.txt) + '</div>' +
       '<div class="dice" id="dice" aria-live="polite"><div class="die" id="die">d10</div><div class="msg" id="dmsg"></div></div>' +
-      luckRow() + '<div class="choices" id="choices">' + sc.ch.map((c, i) => '<button type="button" class="choice" data-i="' + i + '"><span class="k">' + KEYS[i] + '</span><span class="l">' + esc(c[0]) + "</span></button>").join("") + "</div>" +
+      luckRow() + '<div class="choices" id="choices">' + S.perm.map((i, pos) => '<button type="button" class="choice" data-i="' + i + '"><span class="k">' + KEYS[pos] + '</span><span class="l">' + esc(sc.ch[i][0]) + "</span></button>").join("") + "</div>" +
       '<p class="hint">Dopo ogni scelta il destino tira un d10. Il 10 e l\'1 possono cambiare tutto.</p></article>';
     v.querySelectorAll(".choice").forEach((b) => b.addEventListener("click", () => choose(Number(b.dataset.i))));
   }
@@ -350,11 +360,12 @@ function choose(i) {
 }
 function advance(sc, i, roll, kind, text, to, delta, alt) {
   const before = S.acid;
+  const pos = Math.max(0, (S.perm || []).indexOf(i));
   S.acid = clamp(S.acid + delta, 0, 100);
   S.delta = S.acid - before;
   S.turn += 1;
-  S.log.push({ t: sc.t + " > " + KEYS[i] + (kind === "n" ? "" : kind === "cs" ? " (critico)" : " (disastro)"), roll, acid: S.acid });
-  S.last = { key: KEYS[i], label: sc.ch[i][0], roll, alt, kind, text: kind === "n" ? (sc.ch[i][3] || "") : text };
+  S.log.push({ t: sc.t + " > " + KEYS[pos] + (kind === "n" ? "" : kind === "cs" ? " (critico)" : " (disastro)"), roll, acid: S.acid });
+  S.last = { key: KEYS[pos], label: sc.ch[i][0], roll, alt, kind, text: kind === "n" ? (sc.ch[i][3] || "") : text };
   if (S.acid >= 100) { S.over = "typhoon"; S.scene = to; }
   else S.scene = to;
   save();
