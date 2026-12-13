@@ -2,6 +2,8 @@
 
 Avventura testuale a scelta multipla ambientata nella Night City di *Cyberpunk RED*. Un solo file HTML, nessuna dipendenza e nessuna chiamata a servizi esterni: si gioca aprendo `index.html` (elenco dei capitoli) oppure direttamente `ch1.html` / `ch2.html` in un browser.
 
+**Capitolo 4: L'istituto Lete.** Pacifica, sei mesi dopo: Nox cerca Dalla in una clinica dove i ricchi pagano per dimenticare.
+
 **Capitolo 3: Il secondo nome.** Quattro mesi dopo: Nox infiltra la Torre Ostrander della Meridian Group per recuperare le prove di Halcyon-2 (Luck a 5).
 
 **Capitolo 2: Il fantasma di Teo.** Qualche settimana dopo, con una Nox potenziata (punti **Luck** per tirare due d10). Si parte scegliendo il finale del Capitolo 1.
