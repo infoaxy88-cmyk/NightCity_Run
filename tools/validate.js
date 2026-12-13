@@ -1,0 +1,41 @@
+#!/usr/bin/env node
+// Checks structure, outcome texts, reachability of every scene/ending and of the typhoon (Acid Rain 100%).
+const path = require("path");
+const load = require("./load");
+const dir = path.resolve(process.argv[2] || path.join(__dirname, "../src/chapters/ch1"));
+const { meta, SCENES, ENDINGS } = load(dir);
+const errs = [];
+const edges = (s) => [...s.ch.map((c) => [c[1], c[2]]), [s.cs[1], s.cs[2]], [s.cf[1], s.cf[2]]];
+for (const [id, s] of Object.entries(SCENES)) {
+  if (s.ch.length !== 4) errs.push(`${id}: ${s.ch.length} choices (expected 4)`);
+  s.ch.forEach((c, i) => { if (!c[3]) errs.push(`${id}: choice ${i + 1} has no outcome text`); });
+  for (const [to, d] of edges(s)) {
+    if (!SCENES[to] && !ENDINGS[to]) errs.push(`${id} -> missing scene ${to}`);
+    if (typeof d !== "number") errs.push(`${id}: bad acid delta`);
+  }
+  if (s.txt.split(/\s+/).length > 160) errs.push(`${id}: scene text longer than 160 words`);
+}
+const seen = new Set(), scenes = new Set(), ends = new Set();
+let typhoon = false;
+const stack = [[meta.start, 0]];
+while (stack.length) {
+  const [id, a] = stack.pop();
+  const k = id + ":" + a;
+  if (seen.has(k)) continue;
+  seen.add(k);
+  if (ENDINGS[id]) { ends.add(id); continue; }
+  scenes.add(id);
+  for (const [to, d] of edges(SCENES[id])) {
+    const na = Math.max(0, a + d);
+    if (na >= 100) { typhoon = true; continue; }
+    stack.push([to, na]);
+  }
+}
+const unreachable = Object.keys(SCENES).filter((i) => !scenes.has(i)).concat(Object.keys(ENDINGS).filter((i) => !ends.has(i)));
+let cur = meta.start, acid = 0; const ideal = [];
+while (SCENES[cur]) { ideal.push(cur); acid = Math.max(0, acid + SCENES[cur].ch[0][2]); cur = SCENES[cur].ch[0][1]; }
+console.log(`chapter ${meta.number}: ${Object.keys(SCENES).length} scenes, ${Object.keys(ENDINGS).length} endings`);
+console.log(`ideal path (choice A every time): ${ideal.join(" > ")} > ${cur}, Acid Rain ${acid}%`);
+console.log(`typhoon reachable: ${typhoon}; unreachable nodes: ${unreachable.join(", ") || "none"}`);
+if (errs.length) { console.error("ERRORS:\n" + errs.join("\n")); process.exit(1); }
+console.log("OK");

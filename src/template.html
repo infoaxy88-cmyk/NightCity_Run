@@ -1,0 +1,313 @@
+<title>Night City Run</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: one narrow story column over a fixed weather layer; the sky and rain follow the Acid Rain gauge.
+   Committed single look (night city), so the dark palette sits on bare :root. */
+:root {
+  --bg: #090a10;
+  --panel: #13131c;
+  --panel2: #1a1a26;
+  --line: #2b2b3a;
+  --ink: #e9e4da;
+  --muted: #9a97a8;
+  --red: #ff3355;
+  --red-dim: #3d1220;
+  --yellow: #f6d82b;
+  --cyan: #3ad6d0;
+  --green: #7be05c;
+  --display: "Chakra Petch", system-ui, sans-serif;
+  --body: "IBM Plex Sans", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --sky: 0;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg); color: var(--ink);
+  font: 16px/1.6 var(--body);
+  padding-block: 0;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+#sky, #rain { position: fixed; inset: 0; pointer-events: none; }
+#sky { z-index: 0; transition: opacity .8s; }
+#rain { z-index: 0; width: 100%; height: 100%; }
+.app { position: relative; z-index: 1; max-width: 760px; margin: 0 auto; padding-block: 16px 40px; display: grid; gap: 16px; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+
+.top { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: end; justify-content: space-between; }
+.brand h1 { margin: 0; font: 700 1.6rem/1 var(--display); letter-spacing: .05em; }
+.brand h1 span { color: var(--red); margin-left: .3em; }
+.brand p { margin: 4px 0 0; color: var(--muted); font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; }
+.ghost { background: transparent; border: 1px solid var(--line); border-radius: 4px; padding: 6px 12px; font-size: .85rem; transition: border-color .15s; }
+.ghost:hover { border-color: var(--red); }
+
+/* acid rain gauge */
+.gauge { background: #0d0e16cc; border: 1px solid var(--line); border-radius: 4px; padding: 10px 14px; display: grid; gap: 6px; backdrop-filter: blur(3px); }
+.gtop { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; font-family: var(--mono); font-size: .8rem; }
+.gtop b { font: 600 .8rem var(--display); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.gtop .pct { font-size: 1.3rem; font-weight: 500; color: var(--ink); }
+.gtop .state { margin-right: auto; color: var(--muted); }
+.gtop .delta { min-width: 3.4em; text-align: right; }
+.delta.up { color: #ff7088; } .delta.down { color: var(--green); }
+.track { position: relative; height: 10px; border: 1px solid var(--line); border-radius: 2px; background: var(--panel2); overflow: hidden; }
+.track i { position: absolute; inset: 0 auto 0 0; width: 0; background: linear-gradient(90deg, var(--cyan), var(--green) 55%, var(--yellow) 80%, var(--red)); transition: width .6s; }
+.ticks { display: flex; justify-content: space-between; font: .65rem var(--mono); color: var(--muted); }
+
+/* scene card */
+.card { background: #101018ee; border: 1px solid var(--line); border-top: 3px solid var(--red); border-radius: 4px; padding: 18px; display: grid; gap: 14px; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px; font: .72rem var(--mono); color: var(--cyan); letter-spacing: .08em; text-transform: uppercase; }
+.meta span { border: 1px solid var(--line); border-radius: 3px; padding: 2px 8px; }
+.card h2 { margin: 0; font: 600 1.45rem/1.2 var(--display); letter-spacing: .03em; text-wrap: balance; }
+.story p { margin: 0 0 .85em; max-width: 65ch; overflow-wrap: anywhere; }
+.story p:last-child { margin-bottom: 0; }
+.outcome { border: 1px solid var(--line); border-left: 3px solid var(--cyan); background: #0e1418; border-radius: 4px; padding: 10px 14px; display: grid; gap: 6px; }
+.outcome .oh { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font: .78rem var(--mono); color: var(--muted); }
+.outcome .oh .ok { font: 600 .9rem var(--display); color: var(--red); }
+.outcome .oh .pick { flex: 1 1 200px; min-width: 0; color: var(--ink); overflow-wrap: anywhere; }
+.outcome .oh .rl { color: var(--cyan); }
+.outcome .ot { font: 600 .72rem var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--cyan); }
+.outcome p { margin: 0; overflow-wrap: anywhere; }
+.outcome.cs { border-color: var(--yellow); border-left-color: var(--yellow); background: #1d1a0c; }
+.outcome.cs .ot, .outcome.cs .rl { color: var(--yellow); }
+.outcome.cf { border-color: var(--red); border-left-color: var(--red); background: var(--red-dim); }
+.outcome.cf .ot, .outcome.cf .rl { color: #ff7088; }
+.choices { display: grid; gap: 8px; }
+.choice { display: flex; gap: 12px; align-items: baseline; text-align: left; background: var(--panel2); border: 1px solid var(--line); border-radius: 4px; padding: 10px 14px; transition: border-color .15s, background .15s; }
+.choice:hover:not(:disabled) { border-color: var(--red); background: #211c2a; }
+.choice:disabled { opacity: .5; cursor: default; }
+.choice .k { font: 600 .9rem var(--display); color: var(--red); min-width: 1.2em; }
+.choice .l { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.choice.picked { border-color: var(--yellow); opacity: 1; }
+.dice { display: none; align-items: center; gap: 14px; border: 1px dashed var(--yellow); border-radius: 4px; padding: 10px 14px; }
+.dice.on { display: flex; }
+.die { width: 52px; height: 52px; display: grid; place-items: center; border: 2px solid var(--yellow); border-radius: 8px; font: 600 1.5rem var(--display); color: var(--yellow); background: #1d1a0c; flex: none; }
+.dice .msg { font: .85rem var(--mono); color: var(--muted); }
+.cont { justify-self: start; background: var(--red); border: 1px solid var(--red); color: #19040a; font: 600 .95rem var(--display); letter-spacing: .06em; border-radius: 4px; padding: 8px 18px; }
+.cont:hover { background: #ff5572; }
+.hint { color: var(--muted); font-size: .8rem; margin: 0; }
+
+/* end screens */
+.end.storm { border-top-color: var(--yellow); }
+.end.good { border-top-color: var(--green); }
+.end.bad { border-top-color: var(--red); }
+.tag { font: 600 .78rem var(--display); letter-spacing: .16em; text-transform: uppercase; }
+.tag.good { color: var(--green); } .tag.mid { color: var(--cyan); } .tag.bad { color: #ff7088; } .tag.storm { color: var(--yellow); }
+.stats { display: flex; flex-wrap: wrap; gap: 6px 18px; font: .8rem var(--mono); color: var(--muted); }
+.stats b { color: var(--ink); font-weight: 500; }
+
+details.diary { background: #0d0e16cc; border: 1px solid var(--line); border-radius: 4px; padding: 8px 14px; color: var(--muted); }
+details.diary summary { cursor: pointer; font-size: .85rem; }
+.diary ol { margin: 10px 0 2px; padding-left: 1.4em; font: .8rem var(--mono); display: grid; gap: 3px; }
+.diary li span { color: var(--muted); }
+@media (max-width: 520px) { .card { padding: 14px; } .card h2 { font-size: 1.25rem; } .brand h1 { font-size: 1.35rem; } }
+@media (prefers-reduced-motion: reduce) { .track i, #sky { transition: none; } }
+</style>
+
+<div id="sky"></div>
+<canvas id="rain" aria-hidden="true"></canvas>
+<div class="app">
+  <header class="top">
+    <div class="brand"><h1>NIGHT CITY<span>RUN</span></h1><p>{{CHAPTER}}</p></div>
+    <button class="ghost" id="restart" type="button">Ricomincia</button>
+  </header>
+  <section class="gauge" aria-label="Acid Rain">
+    <div class="gtop"><b>Acid Rain</b><span class="state" id="gstate"></span><span class="delta" id="gdelta"></span><span class="pct" id="gpct">0%</span></div>
+    <div class="track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="gbar"><i id="gfill"></i></div>
+    <div class="ticks"><span>0</span><span>25</span><span>50</span><span>75</span><span>100 tifone</span></div>
+  </section>
+  <main id="view"></main>
+  <details class="diary" id="diary"><summary>Diario della run</summary><ol id="dlist"></ol></details>
+</div>
+
+<script>
+(() => {
+"use strict";
+const SCENES = {}, ENDINGS = {};
+/*DATA*/
+
+const KEY = "ncrun.ch1.v1";
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const KEYS = ["A", "B", "C", "D"];
+
+let S = { scene: "s1", acid: 0, turn: 0, log: [], over: null, delta: 0 };
+let busy = false;
+
+/* ---------- persistence ---------- */
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* storage blocked */ } }
+function load() {
+  try {
+    const o = JSON.parse(localStorage.getItem(KEY) || "null");
+    if (o && (SCENES[o.scene] || ENDINGS[o.scene]) && typeof o.acid === "number") { S = Object.assign(S, o); return true; }
+  } catch (e) { /* ignore */ }
+  return false;
+}
+function reset() { S = { scene: "s1", acid: 0, turn: 0, log: [], over: null, delta: 0, last: null }; save(); busy = false; render(); window.scrollTo({ top: 0 }); }
+
+/* ---------- dice ---------- */
+function d10() {
+  const a = new Uint32Array(1);
+  crypto.getRandomValues(a);
+  return (a[0] % 10) + 1;
+}
+
+/* ---------- weather ---------- */
+function stateName(a) {
+  if (a < 10) return "Cielo sereno";
+  if (a < 30) return "Nuvole basse";
+  if (a < 55) return "Pioggia acida";
+  if (a < 75) return "Temporale";
+  if (a < 90) return "Tempesta forte";
+  return "Allerta tifone";
+}
+function paintGauge() {
+  const a = S.acid;
+  $("#gpct").textContent = a + "%";
+  $("#gfill").style.width = a + "%";
+  $("#gbar").setAttribute("aria-valuenow", String(a));
+  $("#gstate").textContent = stateName(a);
+  const d = $("#gdelta");
+  d.textContent = S.delta ? (S.delta > 0 ? "+" : "") + S.delta + "%" : "";
+  d.className = "delta " + (S.delta > 0 ? "up" : S.delta < 0 ? "down" : "");
+  // sky tint: clear blue-black -> sickly green -> bruise red
+  const t = a / 100;
+  const hue = 225 - 150 * Math.min(1, t * 1.4) + (t > .7 ? -((t - .7) / .3) * 80 : 0);
+  const sat = 40 + 30 * t, lig = 8 + 9 * t;
+  $("#sky").style.background = "radial-gradient(120% 80% at 50% 0%, hsl(" + hue + " " + sat + "% " + lig + "%) 0%, transparent 70%)";
+  $("#sky").style.opacity = String(0.55 + 0.45 * t);
+  rain.target = a;
+}
+
+/* ---------- rain canvas ---------- */
+const rain = { target: 0, drops: [], flash: 0, ctx: null, w: 0, h: 0 };
+function rainSetup() {
+  const c = $("#rain");
+  rain.ctx = c.getContext("2d");
+  const fit = () => { rain.w = c.width = innerWidth; rain.h = c.height = innerHeight; };
+  fit(); addEventListener("resize", fit);
+  if (reduce) return;
+  let last = 0;
+  const frame = (ts) => {
+    requestAnimationFrame(frame);
+    if (document.hidden || ts - last < 33) return;
+    last = ts;
+    const a = rain.target, want = Math.round(a * 3.2);
+    const ctx = rain.ctx;
+    ctx.clearRect(0, 0, rain.w, rain.h);
+    while (rain.drops.length < want) rain.drops.push({ x: Math.random() * rain.w, y: Math.random() * rain.h, v: 10 + Math.random() * 10 });
+    if (rain.drops.length > want) rain.drops.length = want;
+    const wind = 2 + a * 0.12;
+    ctx.lineWidth = 1;
+    const g = Math.round(150 + a), r = Math.round(120 + a * 0.4);
+    ctx.strokeStyle = "rgba(" + (170 - a) + "," + g + "," + (150 - a) + ",.35)";
+    ctx.beginPath();
+    for (const p of rain.drops) {
+      ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - wind, p.y + p.v * 1.2);
+      p.y += p.v * 1.4; p.x -= wind * 0.6;
+      if (p.y > rain.h) { p.y = -20; p.x = Math.random() * (rain.w + 60); }
+      if (p.x < -10) p.x = rain.w;
+    }
+    ctx.stroke();
+    if (a >= 70 && Math.random() < 0.004 + (a - 70) * 0.0004) rain.flash = 1;
+    if (rain.flash > 0) { ctx.fillStyle = "rgba(220,255,200," + (rain.flash * 0.18) + ")"; ctx.fillRect(0, 0, rain.w, rain.h); rain.flash -= 0.18; }
+  };
+  requestAnimationFrame(frame);
+}
+
+/* ---------- rendering ---------- */
+function paras(t) { return t.split(/\n\n/).map((p) => "<p>" + esc(p) + "</p>").join(""); }
+function render() {
+  paintGauge();
+  const v = $("#view");
+  if (S.over === "typhoon") {
+    v.innerHTML = '<article class="card end storm"><div class="tag storm">Game over</div><h2>Il tifone su Night City</h2>' + outcomeHTML(S.last) + '<div class="story">' +
+      paras("Il cielo sopra il porto diventa verde, poi nero. Il vento strappa le insegne dalle facciate di Little Kabuki e le sirene d'allerta coprono ogni altra voce. L'acido scende ormai in lenzuoli, e l'intero Molo 9 sembra voler scivolare in mare.\n\nNon c'è più tempo per l'asta, per i Claws, per Teo. Devi lasciare l'avventura e metterti in salvo, adesso, prima che la città ti inghiotta.") +
+      '</div><div class="stats"><span>Scene giocate: <b>' + S.turn + '</b></span><span>Acid Rain: <b>100%</b></span></div><button class="cont" id="again" type="button">Riprova dall\'inizio</button></article>';
+    $("#again").onclick = reset;
+  } else if (ENDINGS[S.scene]) {
+    const e = ENDINGS[S.scene];
+    const label = e.kind === "good" ? "Finale ideale" : e.kind === "mid" ? "Finale alternativo" : "Finale tragico";
+    v.innerHTML = '<article class="card end ' + e.kind + '"><div class="tag ' + e.kind + '">' + label + '</div><div class="meta"><span>' + esc(e.time) + '</span><span>' + esc(e.loc) + '</span></div><h2>' + esc(e.t) + '</h2>' +
+      outcomeHTML(S.last) + '<div class="story">' + paras(e.txt) + '</div><div class="stats"><span>Scene giocate: <b>' + S.turn + '</b></span><span>Acid Rain finale: <b>' + S.acid + '%</b></span></div>' +
+      '<p class="hint">Il Capitolo 2 comincerà da qui. Puoi riprovare per vedere gli altri finali.</p><button class="cont" id="again" type="button">Gioca di nuovo</button></article>';
+    $("#again").onclick = reset;
+  } else {
+    const sc = SCENES[S.scene];
+    v.innerHTML = '<article class="card"><div class="meta"><span>' + esc(sc.time) + '</span><span>' + esc(sc.loc) + '</span></div><h2>' + esc(sc.t) + '</h2>' +
+      outcomeHTML(S.last) + '<div class="story">' + paras(sc.txt) + '</div>' +
+      '<div class="dice" id="dice" aria-live="polite"><div class="die" id="die">d10</div><div class="msg" id="dmsg"></div></div>' +
+      '<div class="choices" id="choices">' + sc.ch.map((c, i) => '<button type="button" class="choice" data-i="' + i + '"><span class="k">' + KEYS[i] + '</span><span class="l">' + esc(c[0]) + "</span></button>").join("") + "</div>" +
+      '<p class="hint">Dopo ogni scelta il destino tira un d10. Il 10 e l\'1 possono cambiare tutto.</p></article>';
+    v.querySelectorAll(".choice").forEach((b) => b.addEventListener("click", () => choose(Number(b.dataset.i))));
+  }
+  paintDiary();
+}
+function outcomeHTML(o) {
+  if (!o) return "";
+  const title = o.kind === "cs" ? "Successo critico" : o.kind === "cf" ? "Fallimento critico" : "Esito";
+  const cls = o.kind === "n" ? "" : " " + o.kind;
+  return '<div class="outcome' + cls + '"><div class="oh"><span class="ok">' + esc(o.key) + '</span><span class="pick">' + esc(o.label) + '</span><span class="rl">d10 = ' + o.roll + '</span></div>' +
+    '<div class="ot">' + title + '</div><p>' + esc(o.text) + '</p></div>';
+}
+function paintDiary() {
+  $("#dlist").innerHTML = S.log.map((l) => "<li>" + esc(l.t) + " <span>" + (l.roll ? "d10 " + l.roll + " &middot; " : "") + l.acid + "%</span></li>").join("") || "<li>La run è appena iniziata.</li>";
+}
+
+/* ---------- play ---------- */
+function choose(i) {
+  if (busy) return;
+  const sc = SCENES[S.scene];
+  if (!sc) return;
+  busy = true;
+  document.querySelectorAll(".choice").forEach((b, j) => { b.disabled = true; if (j === i) b.classList.add("picked"); });
+  const dice = $("#dice"), die = $("#die"), msg = $("#dmsg");
+  dice.classList.add("on");
+  msg.textContent = "Il destino tira...";
+  const roll = d10();
+  let n = 0;
+  const finish = () => {
+    die.textContent = String(roll);
+    let kind = "n", to, delta, text = "";
+    if (roll === 10) { kind = "cs"; [text, to, delta] = sc.cs; msg.textContent = "10! Successo critico."; }
+    else if (roll === 1) { kind = "cf"; [text, to, delta] = sc.cf; msg.textContent = "1. Fallimento critico."; }
+    else { [, to, delta] = sc.ch[i]; msg.textContent = roll + ". L'azione va come previsto."; }
+    const go = () => advance(sc, i, roll, kind, text, to, delta);
+    setTimeout(go, kind === "n" ? 700 : 1100);
+  };
+  if (reduce) { finish(); return; }
+  const spin = setInterval(() => { die.textContent = String(1 + Math.floor(Math.random() * 10)); if (++n > 9) { clearInterval(spin); finish(); } }, 70);
+}
+function advance(sc, i, roll, kind, text, to, delta) {
+  const before = S.acid;
+  S.acid = clamp(S.acid + delta, 0, 100);
+  S.delta = S.acid - before;
+  S.turn += 1;
+  S.log.push({ t: sc.t + " > " + KEYS[i] + (kind === "n" ? "" : kind === "cs" ? " (critico)" : " (disastro)"), roll, acid: S.acid });
+  S.last = { key: KEYS[i], label: sc.ch[i][0], roll, kind, text: kind === "n" ? (sc.ch[i][3] || "") : text };
+  if (S.acid >= 100) { S.over = "typhoon"; S.scene = to; }
+  else S.scene = to;
+  save();
+  busy = false;
+  render();
+  window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+}
+
+$("#restart").addEventListener("click", () => {
+  const b = $("#restart");
+  if (b.dataset.armed) { delete b.dataset.armed; b.textContent = "Ricomincia"; reset(); return; }
+  b.dataset.armed = "1"; b.textContent = "Conferma: cancella la run";
+  setTimeout(() => { delete b.dataset.armed; b.textContent = "Ricomincia"; }, 3500);
+});
+
+rainSetup();
+load();
+S.last = S.last || null;
+render();
+})();
+</script>

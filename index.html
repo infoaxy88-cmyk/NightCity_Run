@@ -1,0 +1,726 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+</head>
+<body>
+<title>Night City Run</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: one narrow story column over a fixed weather layer; the sky and rain follow the Acid Rain gauge.
+   Committed single look (night city), so the dark palette sits on bare :root. */
+:root {
+  --bg: #090a10;
+  --panel: #13131c;
+  --panel2: #1a1a26;
+  --line: #2b2b3a;
+  --ink: #e9e4da;
+  --muted: #9a97a8;
+  --red: #ff3355;
+  --red-dim: #3d1220;
+  --yellow: #f6d82b;
+  --cyan: #3ad6d0;
+  --green: #7be05c;
+  --display: "Chakra Petch", system-ui, sans-serif;
+  --body: "IBM Plex Sans", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --sky: 0;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg); color: var(--ink);
+  font: 16px/1.6 var(--body);
+  padding-block: 0;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+#sky, #rain { position: fixed; inset: 0; pointer-events: none; }
+#sky { z-index: 0; transition: opacity .8s; }
+#rain { z-index: 0; width: 100%; height: 100%; }
+.app { position: relative; z-index: 1; max-width: 760px; margin: 0 auto; padding-block: 16px 40px; display: grid; gap: 16px; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+
+.top { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: end; justify-content: space-between; }
+.brand h1 { margin: 0; font: 700 1.6rem/1 var(--display); letter-spacing: .05em; }
+.brand h1 span { color: var(--red); margin-left: .3em; }
+.brand p { margin: 4px 0 0; color: var(--muted); font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; }
+.ghost { background: transparent; border: 1px solid var(--line); border-radius: 4px; padding: 6px 12px; font-size: .85rem; transition: border-color .15s; }
+.ghost:hover { border-color: var(--red); }
+
+/* acid rain gauge */
+.gauge { background: #0d0e16cc; border: 1px solid var(--line); border-radius: 4px; padding: 10px 14px; display: grid; gap: 6px; backdrop-filter: blur(3px); }
+.gtop { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; font-family: var(--mono); font-size: .8rem; }
+.gtop b { font: 600 .8rem var(--display); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.gtop .pct { font-size: 1.3rem; font-weight: 500; color: var(--ink); }
+.gtop .state { margin-right: auto; color: var(--muted); }
+.gtop .delta { min-width: 3.4em; text-align: right; }
+.delta.up { color: #ff7088; } .delta.down { color: var(--green); }
+.track { position: relative; height: 10px; border: 1px solid var(--line); border-radius: 2px; background: var(--panel2); overflow: hidden; }
+.track i { position: absolute; inset: 0 auto 0 0; width: 0; background: linear-gradient(90deg, var(--cyan), var(--green) 55%, var(--yellow) 80%, var(--red)); transition: width .6s; }
+.ticks { display: flex; justify-content: space-between; font: .65rem var(--mono); color: var(--muted); }
+
+/* scene card */
+.card { background: #101018ee; border: 1px solid var(--line); border-top: 3px solid var(--red); border-radius: 4px; padding: 18px; display: grid; gap: 14px; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px; font: .72rem var(--mono); color: var(--cyan); letter-spacing: .08em; text-transform: uppercase; }
+.meta span { border: 1px solid var(--line); border-radius: 3px; padding: 2px 8px; }
+.card h2 { margin: 0; font: 600 1.45rem/1.2 var(--display); letter-spacing: .03em; text-wrap: balance; }
+.story p { margin: 0 0 .85em; max-width: 65ch; overflow-wrap: anywhere; }
+.story p:last-child { margin-bottom: 0; }
+.outcome { border: 1px solid var(--line); border-left: 3px solid var(--cyan); background: #0e1418; border-radius: 4px; padding: 10px 14px; display: grid; gap: 6px; }
+.outcome .oh { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font: .78rem var(--mono); color: var(--muted); }
+.outcome .oh .ok { font: 600 .9rem var(--display); color: var(--red); }
+.outcome .oh .pick { flex: 1 1 200px; min-width: 0; color: var(--ink); overflow-wrap: anywhere; }
+.outcome .oh .rl { color: var(--cyan); }
+.outcome .ot { font: 600 .72rem var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--cyan); }
+.outcome p { margin: 0; overflow-wrap: anywhere; }
+.outcome.cs { border-color: var(--yellow); border-left-color: var(--yellow); background: #1d1a0c; }
+.outcome.cs .ot, .outcome.cs .rl { color: var(--yellow); }
+.outcome.cf { border-color: var(--red); border-left-color: var(--red); background: var(--red-dim); }
+.outcome.cf .ot, .outcome.cf .rl { color: #ff7088; }
+.choices { display: grid; gap: 8px; }
+.choice { display: flex; gap: 12px; align-items: baseline; text-align: left; background: var(--panel2); border: 1px solid var(--line); border-radius: 4px; padding: 10px 14px; transition: border-color .15s, background .15s; }
+.choice:hover:not(:disabled) { border-color: var(--red); background: #211c2a; }
+.choice:disabled { opacity: .5; cursor: default; }
+.choice .k { font: 600 .9rem var(--display); color: var(--red); min-width: 1.2em; }
+.choice .l { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.choice.picked { border-color: var(--yellow); opacity: 1; }
+.dice { display: none; align-items: center; gap: 14px; border: 1px dashed var(--yellow); border-radius: 4px; padding: 10px 14px; }
+.dice.on { display: flex; }
+.die { width: 52px; height: 52px; display: grid; place-items: center; border: 2px solid var(--yellow); border-radius: 8px; font: 600 1.5rem var(--display); color: var(--yellow); background: #1d1a0c; flex: none; }
+.dice .msg { font: .85rem var(--mono); color: var(--muted); }
+.cont { justify-self: start; background: var(--red); border: 1px solid var(--red); color: #19040a; font: 600 .95rem var(--display); letter-spacing: .06em; border-radius: 4px; padding: 8px 18px; }
+.cont:hover { background: #ff5572; }
+.hint { color: var(--muted); font-size: .8rem; margin: 0; }
+
+/* end screens */
+.end.storm { border-top-color: var(--yellow); }
+.end.good { border-top-color: var(--green); }
+.end.bad { border-top-color: var(--red); }
+.tag { font: 600 .78rem var(--display); letter-spacing: .16em; text-transform: uppercase; }
+.tag.good { color: var(--green); } .tag.mid { color: var(--cyan); } .tag.bad { color: #ff7088; } .tag.storm { color: var(--yellow); }
+.stats { display: flex; flex-wrap: wrap; gap: 6px 18px; font: .8rem var(--mono); color: var(--muted); }
+.stats b { color: var(--ink); font-weight: 500; }
+
+details.diary { background: #0d0e16cc; border: 1px solid var(--line); border-radius: 4px; padding: 8px 14px; color: var(--muted); }
+details.diary summary { cursor: pointer; font-size: .85rem; }
+.diary ol { margin: 10px 0 2px; padding-left: 1.4em; font: .8rem var(--mono); display: grid; gap: 3px; }
+.diary li span { color: var(--muted); }
+@media (max-width: 520px) { .card { padding: 14px; } .card h2 { font-size: 1.25rem; } .brand h1 { font-size: 1.35rem; } }
+@media (prefers-reduced-motion: reduce) { .track i, #sky { transition: none; } }
+</style>
+
+<div id="sky"></div>
+<canvas id="rain" aria-hidden="true"></canvas>
+<div class="app">
+  <header class="top">
+    <div class="brand"><h1>NIGHT CITY<span>RUN</span></h1><p>Capitolo 1 &middot; Il deck di Teo</p></div>
+    <button class="ghost" id="restart" type="button">Ricomincia</button>
+  </header>
+  <section class="gauge" aria-label="Acid Rain">
+    <div class="gtop"><b>Acid Rain</b><span class="state" id="gstate"></span><span class="delta" id="gdelta"></span><span class="pct" id="gpct">0%</span></div>
+    <div class="track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="gbar"><i id="gfill"></i></div>
+    <div class="ticks"><span>0</span><span>25</span><span>50</span><span>75</span><span>100 tifone</span></div>
+  </section>
+  <main id="view"></main>
+  <details class="diary" id="diary"><summary>Diario della run</summary><ol id="dlist"></ol></details>
+</div>
+
+<script>
+(() => {
+"use strict";
+const SCENES = {}, ENDINGS = {};
+Object.assign(SCENES, {
+s1: { t: "Bussano alla porta", time: "02:10", loc: "Officina, Little Kabuki",
+ txt: `La pioggia acida batte sul tetto di lamiera della tua officina. L'aria sa di saldatura e ozono. Sul banco, tra schede madri smontate, il tuo Agent vibra: Dalla, la sorella di Teo, ti offre 500 eddies per recuperare il vecchio cyberdeck di Teo, che i Tyger Claws metteranno all'asta all'alba al Molo 9. Dentro ci sono i suoi log, e il tuo nome.\n\nPoi due moto si fermano sotto la finestra. Tre colpi alla porta. Una voce roca, quasi annoiata: "Apri, Nox. Mako manda i suoi saluti. Vuole solo parlare."\n\nHai la pistola silenziata sotto la giacca, il deck sul banco e una finestra sul retro che dà su un vicolo.`,
+ ch: [["Esci dalla finestra sul retro e scendi la scala antincendio", "s2", 0],
+      ["Parla attraverso la porta per prendere tempo", "d1", 5],
+      ["Spara attraverso la porta con la pistola silenziata", "d2", 5],
+      ["Barrica la porta e prova a bloccare le loro moto dal deck", "d1", 5]],
+ cs: ["La pioggia copre ogni tuo rumore. Mentre scivoli via, i Claws si convincono che l'officina sia vuota e se ne vanno a cercarti altrove.", "s4", -10],
+ cf: ["Il chiavistello cede prima del previsto e la porta ti sbatte in faccia, a metà di quello che stavi facendo.", "d1", 10] },
+
+d1: { t: "Porta sfondata", time: "02:12", loc: "Officina, Little Kabuki",
+ txt: `Il legno cede sui cardini. Due Claws irrompono tra i banchi, il primo con una pistola, il secondo con un manganello elettrico che crepita blu. Il terzo resta sulla soglia con la radio in mano.\n\n"Ti avevo detto di aprire, choomba."\n\nHai il deck stretto al fianco e il retro dell'officina alle spalle. La finestra è a quattro passi. Tra te e lei, un banco pieno di schede madri e un grosso trasformatore sotto tensione.`,
+ ch: [["Tuffati dalla finestra e scendi la scala di ferro", "s2", -5],
+      ["Rovescia il banco addosso al primo e scappa", "s2", -5],
+      ["Colpisci il primo che entra", "d2", 5],
+      ["Alza le mani e arrenditi", "e3", 5]],
+ cs: ["Il trasformatore scarica un arco bianco sul manganello del secondo. Un urlo, un odore di bruciato, e i Claws si piegano in due. Hai tutto il tempo di sparire.", "s2", -15],
+ cf: ["Inciampi nei cavi e il deck ti scivola di mano. Il manganello ti trova il fianco prima che tu lo raccolga.", "d2", 10] },
+
+d2: { t: "Sparatoria sulla soglia", time: "02:13", loc: "Officina, Little Kabuki",
+ txt: `Il primo sparo rompe una lampada sopra il banco. Pezzi di plastica e scintille ti cadono addosso. Il Claw con la pistola si sposta di lato, cercando copertura dietro un armadio di ferro. L'altro aspetta con il manganello, due passi dietro di lui.\n\nLa tua armorjack SP 11 ha già incassato un colpo e senti la spalla pulsare. L'officina è piccola: ogni rumore qui dentro è un invito per chiunque stia salendo le scale.\n\nIl fumo dell'ozono ti pizzica il naso. Non puoi restare.`,
+ ch: [["Salta dalla finestra, ferito, e perditi nel vicolo", "s2", -5],
+      ["Scarica un picco di corrente dal trasformatore sul loro lato", "s2", -10],
+      ["Resisti e combatti fino all'ultimo colpo", "e5", 5],
+      ["Ricarica e resta dietro il banco", "d2", 5]],
+ cs: ["Un proiettile del Claw spezza la linea elettrica sopra la sua testa. L'arco lo butta a terra e spegne le luci. Ti basta la finestra.", "s2", -15],
+ cf: ["La scintilla accende un contenitore di solvente. Il banco prende fuoco e il fumo ti acceca. Il Claw ti vede lo stesso.", "e5", 10] },
+
+s2: { t: "Il vicolo", time: "02:15", loc: "Vicolo dietro l'officina",
+ txt: `Tocchi l'asfalto senza un suono. Dietro il muro dell'officina senti la porta cedere e una voce: "Non c'è! Controlla il retro!" Hai forse una dozzina di secondi.\n\nIl vicolo si apre in due direzioni. A sinistra, oltre un cumulo di casse, una stradina con l'insegna di un noodle bar chiuso: da lì si raggiunge la metro di Little Kabuki. A destra, un parcheggio dove una utilitaria arrugginita ha lo sportello socchiuso e un antifurto da quattro soldi che lampeggia sul cruscotto.\n\nSul tetto vicino gracchia la radio di un terzo uomo.`,
+ ch: [["Sgattaiola a sinistra verso la metro, restando nell'ombra", "s4", 0],
+      ["Ruba l'utilitaria nel parcheggio", "d3", 5],
+      ["Affronta il terzo uomo sul tetto", "d4", 5],
+      ["Aspetta nascosto che si allontanino", "s2", 5]],
+ cs: ["Un tassista notturno ti carica per due birre e una storia. In quindici minuti sei al porto, senza che nessuno ti abbia visto passare.", "s5", -10],
+ cf: ["Una torcia ti inquadra tra i bidoni. Il terzo uomo grida e tutto il vicolo si accende.", "d3", 10] },
+
+d3: { t: "L'utilitaria rubata", time: "02:22", loc: "Cancello di Little Kabuki",
+ txt: `L'antifurto muore sotto la pinza e il motore si sveglia con un colpo di tosse. Parti, ma il cancello è una fessura più stretta del previsto e le gomme lisce slittano sul bagnato. Il retrovisore salta via contro il pilastro e la fiancata si pianta a metà.\n\nDietro di te il tizio con la bandana pianta i piedi e alza la pistola mitragliatrice. Il laser verde ti danza sulla nuca. Gli altri due arrivano di corsa, torce che tagliano la pioggia.\n\nSei incastrato in una scatola di lamiera con tre armi alle spalle.`,
+ ch: [["Hackera la visiera del tiratore con il deck", "s4", -10],
+      ["Esci dal lato libero e fuggi a piedi nel buio", "s4", -5],
+      ["Rispondi al fuoco dall'abitacolo", "d4", 5],
+      ["Resta sotto il cruscotto e aspetta", "d3", 5]],
+ cs: ["Il tizio con la bandana inciampa sul caricatore e si prende un colpo del suo stesso mirino. Per un momento è nel caos.", "s4", -15],
+ cf: ["La seconda raffica ti prende alla spalla dove l'armorjack si piega. Senti il sangue caldo sotto la giacca.", "d4", 10] },
+
+d4: { t: "Fuoco incrociato", time: "02:28", loc: "Little Kabuki",
+ txt: `La strada è un tunnel di neon rosa e verde, e ogni raffica lascia un'eco. Un proiettile scheggia l'asfalto a mezzo metro. Un altro buca un cartellone e piove vetro colorato.\n\nHai la pistola in mano e il deck alla cintura, ma ogni colpo che spari avvicina i rinforzi. Il goon con la radio, dietro, sta già chiamando qualcuno e pronuncia il nome di Mako con rispetto e un filo di paura.\n\nDavanti a te c'è un vicolo di servizio, stretto e buio. Alle tue spalle, l'ululato di una sirena lontana.`,
+ ch: [["Striscia nel vicolo di servizio e scompari", "s4", -5],
+      ["Spegni i lampioni della via dal deck e sfrutta il buio", "s4", -10],
+      ["Arrenditi e prova a trattare con Mako", "e3", 5],
+      ["Resta e combatti fino alla fine", "e5", 5]],
+ cs: ["Il goon accecato spara in aria e i suoi compagni si fermano a gridargli di smetterla. Quando si voltano, il vicolo è vuoto.", "s4", -15],
+ cf: ["Il pavimento bagnato ti tradisce: cadi, la pistola rotola via e due torce ti trovano sul cemento.", "e3", 10] }
+});
+
+Object.assign(SCENES, {
+s4: { t: "Linea per il Molo 9", time: "02:35", loc: "Metro di Little Kabuki",
+ txt: `La metro a quest'ora è un budello di piastrelle sporche e luci al neon che ronzano. Paghi con l'Agent, un bip fiacco, e sali sull'ultimo vagone di un convoglio che sa di sudore e ferro caldo. Nessuno ti ha seguito, per ora.\n\nIl viaggio fino al Molo 9 dura una ventina di minuti: abbastanza per un'incursione leggera. Il magazzino ha una presenza in rete: una telecamera sopra il portone sul retro, una serratura elettronica protetta da un Wisp, e dietro un nodo più grosso che gestisce l'asta di Mako.\n\nL'asta è alle 05:30. Il deck di Teo è in una cassaforte portatile, isolata dalla rete.`,
+ ch: [["Infila il cavo, scansiona il perimetro e lascia un loop sulla telecamera", "s5", 0],
+      ["Cerca nel nodo i log di Teo e i compratori dell'asta", "d5", 5],
+      ["Ripassa il piano ancora una volta, senza collegarti", "s4", 5],
+      ["Chiama Dalla per sapere di più sul magazzino", "d5", 5]],
+ cs: ["Il segnale è limpido e il sistema ti scorre sotto le dita come acqua. Trovi anche la finestra morta di sei secondi e il percorso delle guardie. Scendi alla stazione già con un piano completo.", "s6", -10],
+ cf: ["La metro ondeggia e il cavo ti sfugge dalla presa: il Wisp ti sfiora e ti restituisce un ago di statica dietro gli occhi.", "d5", 10] },
+
+d5: { t: "Nodo ostile", time: "02:42", loc: "Metro, linea per il porto",
+ txt: `Il nodo del magazzino non è così pulito come sembrava. Mentre fruga tra i file indicizzati, il tuo cursore attiva un watchdog che non avevi visto. Il Wisp di guardia alla serratura si risveglia, ti gira attorno come uno sciame di scintille e ha già il tuo odore.\n\nNei file trovi il tuo nome, accanto a quello di Teo. Una riga di log dice che il deck ha tentato un avvio due ore fa ed è fallito. Qualcuno ha provato a forzarlo e ha attivato una protezione.\n\nIl vagone si riempie del fischio dei freni. Mancano due fermate.`,
+ ch: [["Stacca il cavo e respira, poi riparti con più calma", "s5", -5],
+      ["Chiudi il watchdog con un falso picco di carico", "s5", -10],
+      ["Ignora tutto e corri al magazzino senza piano", "s6", 5],
+      ["Insisti a frugare nei file di Teo", "d5", 5]],
+ cs: ["Il watchdog si inceppa su un falso positivo. Il Wisp torna docile e il nodo ti lascia la strada aperta.", "s5", -15],
+ cf: ["Il feedback ti riempie la bocca di sapore di ferro. Un filo di sangue ti scende dal naso e il tuo cranio pulsa.", "s6", 10] },
+
+s5: { t: "Il labirinto di container", time: "02:50", loc: "Molo 9, Watson",
+ txt: `Sul binario deserto l'odore è di salsedine, nafta e pesce marcio. Un cartello graffitato dei Tyger Claws segna il territorio. Un guardiano annoiato fuma al tornello, con il telefono in mano. Non alza gli occhi.\n\nTra i container vedi il profilo del magazzino a trecento metri: un parallelepipedo di lamiera con una luce gialla sul portone principale. Una gru arrugginita cigola nel vento, un cane randagio rovista tra i rifiuti.\n\nPuoi avvicinarti con calma, studiare il perimetro, oppure andare dritto al portone. Una sentinella che la rete non ti ha mostrato potrebbe essere già in attesa.`,
+ ch: [["Sali su un container basso e studia il perimetro", "s6", 0],
+      ["Vai dritto al portone sul retro", "d6", 5],
+      ["Cerca un altro ingresso dalla scala antincendio est", "d6", 5],
+      ["Aspetta ancora e ascolta il porto", "s5", 5]],
+ cs: ["Una vecchia mappa dei turni, appesa dentro un container aperto, ti dice tutto: orari, rotte, zone cieche. Qualcuno l'ha dimenticata lì.", "s6", -15],
+ cf: ["La lamiera sotto i piedi geme con un TONG sordo. Il rumore si propaga tra le pile come una campana.", "d6", 10] },
+
+d6: { t: "La sentinella", time: "03:00", loc: "Molo 9, tra i container",
+ txt: `La brace del sigaro cade nella pozzanghera con un sibilo. Il fascio di una torcia ti inchioda in pieno petto, un bianco crudo che ti fa lacrimare.\n\n"Ehi! Chi sei, gonk? Scendi da lì!"\n\nÈ un Tyger Claw sulla trentina, spalle larghe, una tigre tatuata che sale dal collo alla mascella. Ha una mano sulla pistola e l'altra sulla radio. Non ha ancora dato l'allarme: vuole prima capire se sei un ragazzino qualunque o una minaccia. Ma il pollice è sul tasto.\n\nSei a tre metri d'altezza, con il deck alla cintura.`,
+ ch: [["Hackera la sua radio prima che chiami", "s6", -10],
+      ["Parla e bluffa per prendere tempo", "s6", -5],
+      ["Colpiscilo con la pistola silenziata", "s6", 5],
+      ["Salta giù e corri tra i container", "d7", 5]],
+ cs: ["La radio del Claw sibila statica, e lui se la scuote contro l'orecchio. Si allontana imprecando verso il magazzino, convinto di avere un guasto.", "s6", -15],
+ cf: ["Il pollice del Claw cala sul tasto prima che tu finisca. Un ululato d'allarme sveglia il porto.", "d7", 10] },
+
+d7: { t: "Allarme nel porto", time: "03:08", loc: "Molo 9, tra i container",
+ txt: `L'ululato rimbalza su ogni lamiera. Fari si accendono, portelli sbattono, voci si chiamano in giapponese. Un motore tossisce e parte. Qualcuno dall'alto grida che il ragazzo è lì.\n\nCorri tra le pile di container con il deck che ti batte sulle costole e la foschia che ti entra in gola. Tre direzioni: un corridoio tra due pile alte, una cavità sotto il molo dove si sentono le onde, e il binario della metro, a cento metri.\n\nHai pochi secondi prima che il porto ti chiuda addosso.`,
+ ch: [["Spegni la radio del porto e svanisci tra i container", "s6", -10],
+      ["Nasconditi sotto il molo, tra i pali bagnati", "s6", -5],
+      ["Fermati e combatti con tutto quello che hai", "e5", 5],
+      ["Corri alla stazione e prendi il primo treno", "e4", 5]],
+ cs: ["Un convoglio merci scorre lento sul binario accanto. Ti butti tra due vagoni e il porto perde le tue tracce.", "s6", -15],
+ cf: ["Un faro ti prende alle spalle e una raffica spezza una catena sopra di te: il container ti cade a pochi passi.", "e5", 10] },
+
+s6: { t: "Il portone sul retro", time: "03:15", loc: "Magazzino, Molo 9",
+ txt: `Il portone posteriore è una lastra d'acciaio con una tettoia, un bidone dell'olio e un lucchetto elettronico che lampeggia verde. Sopra l'architrave la telecamera gira nel suo ciclo di venti secondi. Il tuo loop è pronto, in attesa del ping.\n\nUn uomo massiccio con giacca di pelle e manganello elettrico gira il perimetro con una torcia. Tre Claws, più il capo con il cyberbraccio cromato, sono dentro. Alle 05:30 parte l'asta.\n\nUn solo errore e il sistema ti vedrebbe arrivare.`,
+ ch: [["Attiva il loop sulla telecamera e forza la serratura in silenzio", "s7", 0],
+      ["Usa un badge dei Claws per aprire senza forzare", "s7", 5],
+      ["Elimina l'uomo col manganello e poi entra", "s7", 5],
+      ["Aspetta che il manganello si allontani", "s6", 5]],
+ cs: ["La serratura cede con un sospiro, senza lasciare traccia nei registri. Il manganello, dall'altra parte, si limita a un calcio al bidone dell'olio.", "s8", -10],
+ cf: ["Scivoli sull'olio sotto la tettoia. Un raschio breve e netto nel silenzio: il fascio della torcia si ferma e torna indietro.", "d6", 10] }
+});
+
+Object.assign(SCENES, {
+s7: { t: "Dentro il magazzino", time: "03:20", loc: "Magazzino, Molo 9",
+ txt: `Sei in un corridoio di servizio stretto, illuminato da una sola lampada gialla. Odore di polvere, olio e plastica scaldata. A sinistra, una porta a vetri smerigliati da cui filtra un brusio di voci e il tintinnio di un bicchiere. Davanti, il magazzino vero e proprio: pile di casse e, più in fondo, il riverbero bianco di una cassaforte portatile.\n\nA destra, una scala metallica sale all'ufficio rialzato, dove un Claw di nome Ryo guarda i monitor delle telecamere. Sotto di lui il capo con il braccio cromato gira attorno alla cassaforte.\n\nIl portone è la tua via di fuga, ma con un uomo armato dall'altra parte.`,
+ ch: [["Resta basso tra le casse e hackera il terminale di Ryo da lì", "s8", 0],
+      ["Sali la scala verso l'ufficio rialzato", "d8", 5],
+      ["Vai dritto verso la cassaforte lungo la parete", "d8", 5],
+      ["Aspetta nel corridoio che le voci si allontanino", "s7", 5]],
+ cs: ["Dal corridoio senti la voce di Ryo che si lamenta di una pausa caffè. Il momento è perfetto: i due Claws di pattuglia sono andati a fumare.", "s9", -10],
+ cf: ["Un secchio di vernice, in un angolo buio, ti tradisce al primo passo. Il tintinnio rimbomba nel corridoio.", "d8", 10] },
+
+d8: { t: "La grata cede", time: "03:27", loc: "Scala dell'ufficio, magazzino",
+ txt: `Tutto va bene fino al sesto gradino. Poi la grata, bagnata e mal fissata, cede di un millimetro e geme: un lamento metallico che risale la scala e si spande nel magazzino come una nota storta.\n\nSotto di te i passi del capo si fermano. Dalla porta a vetri la risata si spegne a metà. In cima alla scala una sedia scricchiola: Ryo ha tolto i piedi dalla scrivania.\n\n"Ehi," dice una voce da sotto, calma, quasi gentile. Il cromo tintinna mentre si volta. "Chi sale?"\n\nNon ti ha ancora visto. Hai un uomo sotto e uno sopra.`,
+ ch: [["Scavalca la ringhiera e nasconditi tra le casse", "s8", -5],
+      ["Bluffa con la radio di Kenji, imitando il suo accento", "s8", -10],
+      ["Spara al Claw che sta scendendo", "s8", 5],
+      ["Resta immobile a metà rampa", "d8", 5]],
+ cs: ["La grata geme di nuovo, ma Ryo, sopra, pensa a un tubo che si dilata col freddo. Si risiede. Nessuno guarda in basso.", "s8", -15],
+ cf: ["Il capo alza lo sguardo. Il suo laser rosso ti trova il petto e un sorriso gentile gli si apre sul viso.", "d10", 10] },
+
+s8: { t: "Il capo con il braccio cromato", time: "03:35", loc: "Magazzino, Molo 9",
+ txt: `Ryo bestemmia contro un terminale che non risponde: hai congelato lo schermo con un finto errore e la barra di ripristino si pianta al 63%. Per un attimo il magazzino è meno attento.\n\nIl capo, però, non si fida. Cammina intorno alla cassaforte con la mano buona sulla fondina e il cromo che ronza piano. Quel braccio ha un attuatore con interfaccia wireless: il palmare con il nome di Mako lo hai già agganciato, e da lì puoi tentare un salto laterale verso il blocco servo.\n\nTra te e la cassaforte ci sono dodici metri e una pila di casse.`,
+ ch: [["Blocca i servo del suo braccio dalla rete e vai alla cassaforte", "s9", 0],
+      ["Spara al capo subito, mentre è girato", "d9", 5],
+      ["Prova a disattivare solo il sensore biometrico della cassaforte", "d9", 5],
+      ["Aspetta che anche lui si allontani", "s8", 5]],
+ cs: ["Il palmare del capo suona: è Mako, che lo chiama. Si allontana di tre passi per rispondere, e la cassaforte resta incustodita.", "s9", -15],
+ cf: ["Il braccio cromato ti restituisce un'ondata di feedback nelle plugs. Il capo capisce che qualcuno lo sta toccando.", "d9", 10] },
+
+d9: { t: "Il capo reagisce", time: "03:41", loc: "Magazzino, Molo 9",
+ txt: `Il capo ti vede all'ultimo. Si gira, la mano buona che cerca la fondina sul lato sbagliato, quello del cromo bloccato. Ha il volto stravolto dalla rabbia e dalla sorpresa.\n\n"Tu... sei tu, il ragazzino della rete!"\n\nIl braccio rigido gli pende di fianco come una sbarra, ma resta un bel pezzo di metallo. Dietro di te Ryo grida il suo nome. Il blocco dei servo durerà ancora pochi secondi.\n\nHai la pistola silenziata, il cyberdeck e una sola occasione.`,
+ ch: [["Stendilo con il calcio della pistola, senza ucciderlo", "s9", -10],
+      ["Lascialo bloccato e corri alla cassaforte", "s9", -5],
+      ["Uccidilo prima che si riprenda", "s9", 5],
+      ["Parla e prova a trattare con lui", "e3", 5]],
+ cs: ["Il capo scarta e il cromo bloccato lo sbilancia. Cade contro la cassaforte e resta lì, respirando male ma vivo.", "s9", -15],
+ cf: ["Il capo ti afferra il polso con la mano buona. Il tuo sparo parte contro il soffitto e un altro Claw alza l'allarme.", "e3", 10] },
+
+s9: { t: "La cassaforte", time: "03:45", loc: "Magazzino, Molo 9",
+ txt: `Sei in ginocchio accanto al capo svenuto, con la sua mano sudata in pugno. Il pannello biometrico lampeggia ambra e legge temperatura, polso e disegno delle vene. Una mano inerte può far scattare un rifiuto.\n\nDietro di te gli stivali di un Claw si avvicinano. Dalla grata Ryo scende di corsa.\n\nQuando il coperchio si solleva, vedi il deck di Teo su un letto di gommapiuma nera: scocca grigia graffiata, un adesivo con un teschio sorridente, le iniziali T.K. incise a punta di cacciavite. Accanto una busta con il logo di Mako e un rotolo di eddies.`,
+ ch: [["Prendi solo il deck e usa il blackout per coprirti", "s10", 0],
+      ["Forza il pannello con l'Electronics/Security Tech", "d10", 5],
+      ["Afferra il deck e scappa subito, senza guardare altro", "s10", 5],
+      ["Prendi anche la busta di Mako e gli eddies", "d10", 5]],
+ cs: ["Il pannello legge una mano calda, un polso che batte, le vene giuste. Si apre con un sospiro idraulico, senza un solo allarme.", "s11", -10],
+ cf: ["Il sensore rifiuta la mano e il pannello lampeggia rosso. Dal quadro in fondo parte un clic e un trillo.", "d10", 10] },
+
+d10: { t: "Pistola puntata", time: "03:50", loc: "Magazzino, Molo 9",
+ txt: `"Mani sulla testa, netrunner. Lascia il deck. Adesso."\n\nIl laser rosso ti danza sulla giacca. Il Claw ha il dito sul grilletto e la luce piena lo rende più sicuro. Ryo scende a due gradini alla volta, e dal palmare del capo parte un trillo: un conto alla rovescia che non sai quanto sia lungo.\n\nIl deck di Teo è a un palmo da te. Il quadro elettrico del magazzino è a un pensiero di distanza, ma ora il Wisp è sveglio e ha il tuo odore.\n\nHai il sangue che ti cola dal naso.`,
+ ch: [["Spegni la corrente del magazzino dal quadro", "s10", -10],
+      ["Afferra il deck e buttati dietro le casse", "s10", -5],
+      ["Spara al Claw prima che lo faccia lui", "e5", 5],
+      ["Alza le mani e arrenditi", "e3", 5]],
+ cs: ["Il Claw sbaglia tutto: la sua raffica parte troppo presto e troppo alta. Un proiettile scheggia il coperchio della cassaforte e nessuno ti sfiora.", "s10", -15],
+ cf: ["Il quadro ti sputa un colpo di statica nelle plugs. Sul palmare l'allarme è scattato e il magazzino si sigilla.", "e3", 10] },
+
+s10: { t: "Blackout", time: "03:55", loc: "Magazzino, Molo 9",
+ txt: `Il quadro elettrico è un nido di vespe. Non cerchi di passare attraverso il Wisp: lo nutri. Spingi nel nodo un picco di carico falso, lo sciame si satura, il watchdog legge il sovraccarico come un guasto vero. Un colpo secco e il magazzino cade nel buio.\n\nI chiavistelli magnetici, privi di corrente, cedono sul portone e sulla porta antincendio. Il Claw spara due volte alla cieca e Ryo urla di non muoversi. Solo il palmare del capo, a batteria, continua a trillare con il suo display ambra.\n\nSei a quindici metri dalla porta antincendio, con il deck sotto la giacca.`,
+ ch: [["Scivola nel buio verso la porta antincendio", "s11", 0],
+      ["Corri al portone principale senza coprire i rumori", "s11", 5],
+      ["Spara a caso e apriti la via a colpi", "e5", 5],
+      ["Aspetta nel buio che calmino la situazione", "s10", 5]],
+ cs: ["Il Claw inciampa in Ryo e i due cadono in un grappolo di imprecazioni. Il buio è tutto tuo.", "s11", -15],
+ cf: ["Un tubo di plastica rotola al tuo primo passo. Il rumore è un invito. Un lampo di sparo illumina la tua sagoma.", "s11", 10] },
+
+s11: { t: "Verso la stazione", time: "04:05", loc: "Molo 9, tra i container",
+ txt: `Spingi la barra antipanico e ti lasci inghiottire dalla foschia. L'aria salata ti taglia il naso sanguinante, ma non rallenti. Dietro di te l'allarme del magazzino scatta con un ululato che copre l'intero porto: fari si accendono tra i container.\n\nIl neon della stazione sfarfalla a cento metri. A ovest il fascio di una torcia ricomincia a muoversi. Il guardiano con l'ombrello è ancora al tornello. Se prendi il treno sporco di sangue e con un cyberdeck in mano, qualcuno si farà delle domande.\n\nHai pochi secondi.`,
+ ch: [["Raggiungi la stazione sfruttando foschia e ombre", "s12", 0],
+      ["Nasconditi tra le barche lungo la banchina", "d11", 5],
+      ["Cancella subito i log di Teo dal deck, in corsa", "d11", 5],
+      ["Aspetta che l'allarme si spenga", "s11", 5]],
+ cs: ["Un camion della nettezza urbana sta uscendo dal porto. Ti nascondi sul retro e passi il controllo come un sacco di rifiuti.", "s12", -10],
+ cf: ["Corri nella direzione sbagliata: una torcia ti trova alle spalle e un grido ti insegue.", "d11", 10] },
+
+d11: { t: "Il guardiano", time: "04:15", loc: "Stazione del Molo 9",
+ txt: `Il tornello risponde con un BIP rosso, secco. Il tuo credito è a posto, ma è il gesto a fregarti: il deck di Teo scivola fuori dalla giacca e cade sul cemento con un clangore, l'adesivo del teschio rivolto verso l'alto.\n\nIl guardiano con l'ombrello abbassa lo sguardo sul deck, poi sul tuo viso insanguinato. La mano corre alla cintura, dove tiene uno storditore a bastone.\n\n"Quello è un cyberdeck. E tu sei sporco di sangue. Non muoverti, chummer. Mi sa che i Claws vogliono parlare con te."\n\nIl treno sta entrando in banchina.`,
+ ch: [["Bluffa: sei un tecnico che torna a casa dopo una rissa", "s12", -10],
+      ["Hackerigli il telefono prima che chiami", "s12", -5],
+      ["Colpiscilo con il calcio della pistola", "s12", 5],
+      ["Fuggi a piedi nei vicoli del porto, senza deck", "e4", 5]],
+ cs: ["Il guardiano ti guarda, guarda il deck e capisce: non è pagato abbastanza. Si rimette il telefono in tasca. «Non ho visto niente.»", "s12", -15],
+ cf: ["La chiamata parte con priorità di emergenza. «Signor Ibuki, ho qui uno col sangue addosso e un cyberdeck…»", "e3", 10] },
+
+s12: { t: "Gli uomini di Mako", time: "04:30", loc: "Stazione del Molo 9",
+ txt: `Sei sulla banchina con il deck di Teo tra le mani. Alla fine della scala risuonano stivali: due uomini in giacche nere, il logo dei Claws sul braccio, un terzo che parla piano in una radio. Non corrono. Non hanno bisogno di farlo.\n\nIn fondo, tra due pilastri, una voce vellutata ti chiama per nome. Mako Ibuki ha mandato i suoi saluti di persona, appoggiato a un'auto nera con i fari spenti. Dalla radio, un'altra voce: "Vuole solo parlare."\n\nIl deck pesa. Dentro ci sono il lavoro di Teo e il tuo nome. Fuori, l'alba si avvicina sul porto.`,
+ ch: [["Collega il deck, cancella i log di Teo e sparisci nel tunnel", "e1", 0],
+      ["Negozia con Mako e offri il tuo aiuto in cambio del deck", "e3", 5],
+      ["Corri nel tunnel con il deck, ma lascia i log intatti", "e2", 5],
+      ["Lascia il deck sulla banchina e fuggi con la pelle", "e4", 5]],
+ cs: ["Il treno entra in banchina con un lamento di freni. Le porte si aprono e ti trascini dentro prima che i Claws possano reagire.", "e1", -20],
+ cf: ["Il capo dei Claws con il cyberbraccio compare alle tue spalle: si è svegliato. La sua mano cromata ti prende per la gola.", "e5", 10] }
+});
+
+Object.assign(ENDINGS, {
+e1: { kind: "good", t: "Alba su Night City", time: "05:10", loc: "Little Kabuki",
+ txt: `Il treno ti porta via dal Molo 9 mentre il cielo, a est, schiarisce con un grigio sporco. Sul vagone vuoto infili il cavo, scorri i log di Teo e cancelli il tuo nome da ogni riga, finché non resta niente che qualcuno possa usare contro di te.\n\nÈ una piccola vittoria. Ma c'è un file che non riesci a cancellare: una cartella cifrata con una sola parola, «Nox», e un timestamp di tre settimane fa. Teo era vivo allora.\n\nDalla ti aspetta sotto la pioggia, davanti alla tua officina. Ti allunga cinquecento eddies, e poi chiede, con la voce tesa: «L'hai trovato?»\n\nIl primo capitolo è chiuso. Il debito con i Claws no.` },
+e2: { kind: "mid", t: "Il deck è tuo, ma non è pulito", time: "05:05", loc: "Tunnel della metro",
+ txt: `Corri lungo il tunnel con il deck sotto la giacca e le torce dei Claws che ti graffiano le spalle. Esci in una stazione dimenticata, a due isolati dall'officina, con il fiato rotto e il cyberdeck in mano.\n\nDalla riesce a pagarti, ma quando collega il deck vede quello che temevi: i log di Teo non sono stati cancellati, e il tuo nome è in chiaro. Mako lo saprà prima di sera.\n\nHai il deck. Hai gli eddies. E hai un conto aperto con uno dei fixer più pericolosi di Watson.` },
+e3: { kind: "mid", t: "Il debito con Mako", time: "05:30", loc: "Magazzino, Molo 9",
+ txt: `Ti portano in una stanza senza finestre. Mako Ibuki siede dietro una scrivania di plastica, con una tazza di tè in mano. Non ti ha fatto male. Non ancora.\n\n«Teo mi deve molto, Nox. E tu sei il suo ultimo debito.» Sorride. «Possiamo sistemare le cose, tu ed io. Hai talento. Ho bisogno di qualcuno che sappia entrare dove non dovrebbe.»\n\nL'asta parte senza di te. Il deck è tornato nella cassaforte. E tu hai un lavoro nuovo, che non hai scelto.` },
+e4: { kind: "mid", t: "A mani vuote", time: "05:15", loc: "Vicoli del Molo 9",
+ txt: `Corri finché non senti più gli stivali alle spalle. Quando ti fermi, in un vicolo che puzza di pesce e di pioggia, hai la pistola scarica, un taglio sul sopracciglio e nessun deck.\n\nDalla ti guarda attraverso lo schermo del tuo Agent, a lungo. «Allora è finita,» dice. «Teo non tornerà.» Chiude la chiamata.\n\nAlle cinque e trenta partirà l'asta. Qualcuno comprerà il lavoro di Teo, e con esso il tuo nome.` },
+e5: { kind: "bad", t: "Flatline sul molo", time: "04:50", loc: "Molo 9, Watson",
+ txt: `Il colpo ti prende sotto lo sterno. Un suono umido, quasi sorpreso, esce dalle tue labbra. La pistola scivola sul cemento bagnato. Fai mezzo passo, poi le ginocchia cedono.\n\nCadi di lato nella pozzanghera. Il cielo sopra i container ha il colore di un neon rotto, e la pioggia acida ti cola negli occhi senza che tu li chiuda.\n\nIl deck di Teo resta accanto a te, con il suo adesivo di teschio sorridente. Qualcuno lo raccoglierà. Nessuno ricorderà il tuo nome.` }
+});
+
+/* Continuity patches: scenes must make sense whichever way the player arrives. */
+const P = (id, f) => f(SCENES[id] || ENDINGS[id]);
+P("s2", (s) => { s.txt = s.txt.replace("Tocchi l'asfalto senza un suono. Dietro il muro", "Sei nel vicolo dietro l'officina. Dietro il muro"); });
+P("s5", (s) => {
+  s.txt = `L'odore del porto è di salsedine, nafta e pesce marcio. Alla stazione un cartello graffitato dei Tyger Claws segna il territorio e un guardiano annoiato fuma al tornello, il telefono in mano. Non alza gli occhi.\n\nTra i container vedi il profilo del magazzino a trecento metri: un parallelepipedo di lamiera con una luce gialla sul portone principale. Una gru arrugginita cigola nel vento, un cane randagio rovista tra i rifiuti.\n\nPuoi avvicinarti con calma, studiare il perimetro, oppure andare dritto al portone. Qualche sentinella potrebbe già essere in attesa.`;
+});
+P("s6", (s) => {
+  s.txt = `Il portone posteriore è una lastra d'acciaio con una tettoia, un bidone dell'olio e un lucchetto elettronico che lampeggia verde. Sopra l'architrave una telecamera gira nel suo ciclo di venti secondi: un loop, o una finestra di pochi secondi, decide se ti vedranno.\n\nUn uomo massiccio con giacca di pelle e manganello elettrico gira il perimetro con una torcia. Da dentro arrivano voci. Alle 05:30 parte l'asta.\n\nUn solo errore e il sistema ti vedrebbe arrivare.`;
+  s.ch[0][0] = "Prendi di mira la telecamera con un loop e forza la serratura in silenzio";
+  s.ch[1][0] = "Forza la serratura con il cacciavite, senza loop, e fai in fretta";
+});
+P("d6", (s) => {
+  s.txt = `Il fascio di una torcia ti inchioda in pieno petto, un bianco crudo che ti fa lacrimare.\n\n"Ehi! Chi sei, gonk? Fermo lì!"\n\nÈ un Tyger Claw sulla trentina, spalle larghe, una tigre tatuata che sale dal collo alla mascella. Ha una mano sulla pistola e l'altra sulla radio. Non ha ancora dato l'allarme: vuole prima capire se sei un ragazzino qualunque o una minaccia. Ma il pollice è sul tasto.\n\nSei a pochi metri da lui, tra due pile di container, con il deck alla cintura.`;
+  s.ch[3][0] = "Scappa tra i container";
+});
+P("s7", (s) => { s.ch[0][0] = "Resta basso tra le casse e studia le telecamere dalla rete"; });
+P("d8", (s) => {
+  s.t = "Rumore sbagliato";
+  s.txt = `Un rumore sbagliato rompe il silenzio: una grata che geme sotto un peso, una cassa che scivola, qualcosa di metallico che rotola sul cemento. Si spande nel magazzino come una nota storta.\n\nI passi del capo si fermano. Dalla porta a vetri la risata si spegne a metà. In cima alla scala una sedia scricchiola: Ryo ha tolto i piedi dalla scrivania.\n\n"Ehi," dice una voce calma, quasi gentile. Il cromo tintinna mentre si volta. "Chi c'è?"\n\nNon ti ha ancora visto. Hai un uomo sotto e uno sopra.`;
+  s.ch[0][0] = "Nasconditi tra le casse, al buio";
+  s.ch[1][0] = "Bluffa con la voce, fingendoti uno dei Claws";
+  s.cs[0] = "Il rumore si ripete, ma Ryo, sopra, pensa a un tubo che si dilata col freddo. Si risiede. Nessuno guarda in basso.";
+});
+P("s8", (s) => {
+  s.txt = `Sei nascosto tra le casse del magazzino. Ryo, nell'ufficio rialzato, guarda i monitor delle telecamere. Il capo con il braccio cromato cammina intorno alla cassaforte portatile, con la mano buona sulla fondina e il cromo che ronza piano. Quel braccio ha un attuatore con interfaccia wireless: dal palmare del capo, se riesci ad agganciarlo, puoi tentare un salto fino al blocco servo.\n\nTra te e la cassaforte ci sono dodici metri e una pila di casse. Il pannello biometrico lampeggia ambra.\n\nL'asta è alle 05:30.`;
+  s.ch[0][0] = "Congela il terminale di Ryo e blocca i servo del braccio del capo dalla rete";
+});
+P("d9", (s) => {
+  s.txt = `Il capo ti vede all'ultimo. Si gira, la mano buona che va alla fondina, il cromo che si apre e si chiude con un ronzio. Ha il volto stravolto dalla rabbia e dalla sorpresa.\n\n"Tu... sei tu, il ragazzino della rete!"\n\nDietro di lui il pannello della cassaforte lampeggia ambra. Più in alto, nell'ufficio, Ryo grida il suo nome. Hai la pistola silenziata, il cyberdeck e una sola occasione.`;
+  s.ch[1][0] = "Sfrutta la confusione e corri alla cassaforte";
+});
+P("s9", (s) => {
+  s.txt = `Sei davanti alla cassaforte portatile. Il pannello biometrico lampeggia ambra: legge temperatura, polso e disegno delle vene di una mano viva, e rifiuta tutto il resto. Un trucco al firmware potrebbe ingannarlo; la forza bruta farebbe rumore.\n\nDalla rete sai che il deck di Teo è là dentro, isolato, e che accanto c'è una busta con il logo di Mako e un rotolo di eddies. Dal fondo del magazzino arrivano voci e stivali. Hai pochi secondi.`;
+  s.ch[0][0] = "Inganna il sensore con un ritocco al firmware e prendi solo il deck";
+  s.ch[1][0] = "Forza il pannello a mano con l'Electronics/Security Tech";
+  s.ch[2][0] = "Strappa il coperchio e prendi solo il deck, senza troppa cura";
+  s.ch[3][0] = "Apri e prendi anche la busta di Mako e gli eddies";
+  s.cs[0] = "Il pannello legge una mano giusta, un polso che batte, le vene che combaciano. Si apre con un sospiro idraulico, senza un solo allarme: dentro, il deck di Teo, con il teschio sorridente e le iniziali T.K. incise a punta di cacciavite.";
+  s.cf[0] = "Il sensore rifiuta e lampeggia rosso. Strappi il coperchio a forza: il deck è tuo, ma il rumore fa il resto, e un Claw ti punta la pistola alla schiena.";
+});
+P("s10", (s) => {
+  s.txt = `Il magazzino è in allerta: voci, torce, il palmare del capo che trilla un conto alla rovescia di cui non conosci la lunghezza. Il quadro elettrico in fondo alla parete è l'unico modo di togliere agli altri la vista.\n\nIl sistema e il suo Wisp sono svegli e ti riconoscono. Le uscite sono due: il portone principale e una porta antincendio sul lato est, con chiavistelli magnetici che, se la corrente cade, cedono.`;
+  s.ch[0][0] = "Sovraccarica il quadro e scivola nel buio verso la porta antincendio";
+});
+P("s11", (s) => { s.txt = s.txt.replace("Spingi la barra antipanico e ti lasci inghiottire dalla foschia.", "Sei fuori dal magazzino, nella foschia."); });
+P("s12", (s) => { s.ch[0][0] = "Cancella i log di Teo dal deck e salta sul treno prima che arrivino"; });
+P("e3", (s) => { s.txt = s.txt.replace("L'asta parte senza di te. Il deck è tornato nella cassaforte. E tu hai un lavoro nuovo, che non hai scelto.", "Il deck di Teo finisce sulla scrivania di Mako, accanto alla tazza. L'asta salta, e tu hai un lavoro nuovo, che non hai scelto."); });
+P("e5", (s) => { s.txt = s.txt.replace("Il deck di Teo resta accanto a te, con il suo adesivo di teschio sorridente. Qualcuno lo raccoglierà. Nessuno ricorderà il tuo nome.", "Il deck di Teo andrà all'asta senza di te. Nessuno ricorderà il tuo nome."); });
+
+/* OUT[sceneId] = four outcome texts, in the same order as the four choices.
+   Each one says what the chosen action actually does and sets up the next scene. */
+const OUT = {};
+OUT.s1 = [
+ "Ti infili il deck sotto la giacca e scavalchi il davanzale mentre il chiavistello comincia a cedere. La pioggia ti schiaffeggia la faccia, la scala di ferro è marcia ma regge. Dietro di te la porta dell'officina scricchiola.",
+ "«Un attimo, sono in mutande!» Tenerli a bada dura tre secondi: qualcuno ride, poi un calcio alla porta ti fa capire che hanno finito di aspettare. Il legno si piega e non hai fatto altro che perdere il vantaggio.",
+ "Due colpi silenziati bucano il legno e dall'altra parte qualcuno grida: hai colpito qualcosa. La risposta è una spallata che strappa la porta dai cardini. Ora sanno che sei armato e sei in trappola.",
+ "Spingi il banco contro l'uscio e ti colleghi alle moto per bloccarne l'avviamento. Il trucco funziona a metà: le moto restano ferme, ma i Claws si mettono a sfondare la porta a spallate."
+];
+OUT.d1 = [
+ "Ti tuffi dalla finestra e atterri sulla scala con un colpo sordo. Scendi a due gradini alla volta con la schiena che brucia per un graffio di manganello. Dietro di te gli stivali riempiono l'officina, ma tu sei già nel vicolo.",
+ "Il banco si rovescia con un fragore di schede e viti: il primo Claw cade tra i cavi, il secondo ci inciampa sopra. Ne approfitti per scavalcare la finestra e sparire nel vicolo.",
+ "Il pugno non fa nulla: il Claw sorride e quello col manganello ti afferra per la giacca. Cadi di spalle e un primo sparo manca di poco la tua testa. Adesso è una sparatoria.",
+ "Alzi le mani e lasci cadere la pistola. «Bravo ragazzo,» dice il primo. Il manganello ti spegne la luce per un istante, e quando la riaccendi sei in ginocchio con un Claw per lato."
+];
+OUT.d2 = [
+ "Premi la mano sulla spalla e ti butti oltre il davanzale. Il dolore ti accompagna giù per la scala e nel vicolo, dove il sangue si mescola alla pioggia acida. Sei ferito, ma sei fuori.",
+ "Dal deck apri il relè del trasformatore: un arco bianco divora il banco. Il Claw con la pistola si piega urlando, l'altro lascia cadere il manganello. Ti butti fuori prima che l'odore di bruciato ti raggiunga.",
+ "Spari finché hai munizioni. L'armadio di ferro ti copre a metà, ma il numero conta: il Claw col manganello sbuca sul fianco e il ferro ti arriva sulla nuca.",
+ "Ti abbassi dietro il banco e cambi il caricatore. Perdi secondi preziosi: la pioggia batte più forte sul tetto, il cielo sopra Little Kabuki si abbassa, e i Claws sono ancora lì."
+];
+OUT.s2 = [
+ "Ti pieghi e strisci lungo il muro, tra le casse e un cartone bagnato, finché la luce del noodle bar ti copre le spalle. I passi dei Claws, alle tue spalle, sbagliano direzione. Raggiungi la scala della metro senza che nessuno ti veda.",
+ "Attraversi il parcheggio, scivoli nell'utilitaria e tagli l'antifurto prima che la sirena parta. Il motore si accende, ma il rumore fa girare tre teste. Ti hanno visto.",
+ "Sali la scala laterale con la pistola in mano. Il terzo uomo ti vede a metà rampa e alza la radio: nessuno scende piano da qui. Lo scontro si trasforma in una corsa per le strade.",
+ "Ti appiattisci dietro un bidone mentre i Claws frugano il vicolo. Aspettare costa: la pioggia si fa più fitta, le voci più vicine, la tua copertura più sottile. Non hai guadagnato niente."
+];
+OUT.d3 = [
+ "Colleghi il cavo e infili il link della visiera del tiratore. Un flash bianco gli esplode sulle retine e il laser impazzisce. Mentre urla, sgusci dalla portiera libera e sparisci tra le insegne.",
+ "Spingi la portiera libera con la spalla e rotoli nell'ombra tra due negozi. I Claws sparano alla lamiera vuota mentre tu sei già lontano, con il cuore in gola.",
+ "Rispondi dal finestrino rotto: due colpi silenziati, un goon ferito, e una raffica che trasforma l'abitacolo in un colabrodo. Ti butti fuori sanguinante dal lato libero, nel mezzo del fuoco incrociato.",
+ "Resti sotto il cruscotto, con il vetro che ti piove sulla schiena. Il tempo scorre, le voci dei Claws si fanno vicine e il cielo di Little Kabuki vira al verde. Sei ancora incastrato."
+];
+OUT.d4 = [
+ "Strisci nel vicolo di servizio, tra spazzatura bagnata e un condizionatore morto. Dietro di te le torce si perdono sulle vetrine. In fondo, la scala che scende alla metro.",
+ "Dal deck spegni i lampioni uno dopo l'altro e la via si inghiotte nel buio. I Claws sparano alle ombre mentre tu ti dirigi, basso, verso la stazione.",
+ "Lasci cadere la pistola e alzi le mani. «Mako ne sarà felice,» dice una voce. Qualcuno ti fa inginocchiare e ti lega i polsi.",
+ "Vuoi chiudere il conto con tutti. I proiettili ti trovano la spalla, poi la gamba, e il pavimento bagnato ti viene incontro."
+];
+OUT.s4 = [
+ "Il cavo si infila nelle plugs e il mondo si fa azzurro. Scansioni il perimetro: quattro Claws, la telecamera sul retro e la sua finestra morta di sei secondi. Prima di staccarti lasci un loop pronto, che si attiverà con un ping.",
+ "Ti infili nei file dell'asta e leggi il tuo nome accanto a quello di Teo. Sei così assorbito che non vedi il watchdog che ti si avvicina alle spalle: il Wisp si sveglia.",
+ "Ripassi il piano a occhi chiusi mentre il convoglio corre. Ogni fermata che passa è un minuto in meno prima dell'asta, e la pioggia fuori dai finestrini si fa più acida. Non hai fatto niente di utile.",
+ "Dalla risponde al secondo squillo, con la voce rotta. Parla troppo e dice poco, e mentre ascolti, il tuo deck, ancora acceso, lascia un ping troppo rumoroso: un watchdog nel nodo del magazzino lo nota."
+];
+OUT.d5 = [
+ "Stacchi il cavo e respiri. Il mal di testa passa in due fermate. Hai perso qualche minuto ma sei di nuovo lucido, e scendi alla stazione del Molo 9.",
+ "Con un picco di carico falso saturi il watchdog, che si spegne in un fruscio di errori. Il Wisp torna docile e puoi staccarti senza aver lasciato tracce. Scendi alla stazione con la testa libera.",
+ "Scendi alla stazione senza un piano, con il naso che sanguina e il deck stretto al fianco. Non hai né loop né mappa: dovrai improvvisare davanti al portone, e il cielo sopra il porto ha già un colore sbagliato.",
+ "Insisti sui file di Teo. Il watchdog ti rimanda un'altra ondata di feedback e il sangue ti scende dal naso. Quando alzi lo sguardo, la metro è già a una fermata dalla tua."
+];
+OUT.s5 = [
+ "Sali su un container basso e dalla cima osservi il retro del magazzino: il portone, la telecamera, il lucchetto e la sentinella col sigaro. Ora sai dove passare e quando.",
+ "Attraversi lo spazio aperto a testa bassa. Il fascio di una torcia ti sfiora i piedi e la voce di un Claw ti inchioda: ti ha visto, a pochi passi.",
+ "Sulla scala antincendio il ferro marcio geme sotto le suole. Un TONG sordo, e la sentinella smette di fumare: ti ha sentito.",
+ "Ascolti il porto per qualche minuto. Il tempo passa, il cielo si fa più basso e l'acido comincia a bruciare sulla lamiera. Non hai guadagnato niente."
+];
+OUT.d6 = [
+ "Infili il cavo nelle plugs e chiudi il canale della sua radio con una statica bianca. Il Claw la scuote, bestemmia, e torna al suo posto convinto di avere un guasto.",
+ "Alzi le mani e balbetti qualcosa su un magazzino sbagliato. Il Claw ti squadra, incerto, poi sputa e si volta: non vale la pena di svegliare Mako per un ragazzino.",
+ "Un colpo silenziato lo prende alla spalla, un secondo lo ferma per sempre. Il corpo cade in una pozzanghera. Lo trascini in una fessura tra i container, con il sangue che ti sporca i guanti. Humanity -1.",
+ "Scappi tra le pile di container. Il Claw grida, la radio gracchia e dietro di te si apre il caos: il pollice è arrivato sul tasto."
+];
+OUT.d7 = [
+ "Spegni la rete radio del porto con un solo comando. Il caos si disperde in voci che non sanno più dove andare. Sgusci tra due pile e riemergi vicino al retro del magazzino.",
+ "Ti cali sotto il molo, tra pali viscidi e onde. Le torce passano sopra di te. Quando il porto si calma risali dal lato giusto, a pochi passi dal retro.",
+ "Ti pianti tra due container e spari al primo che arriva. Il secondo ti trova alle spalle.",
+ "Corri alla stazione e salti sul primo treno. Il convoglio parte con un lamento di ferro e lascia il Molo 9, con tutto quello che c'era dentro, alle tue spalle."
+];
+OUT.s6 = [
+ "Con un pensiero sfiori il ping, o ne cuci uno al volo: l'occhio della telecamera si ferma e mostra venti secondi di pioggia vuota. Poi un cavetto nel contatto, due secondi di handshake truccato, e la serratura cede senza lasciare traccia.",
+ "Ti metti al lavoro con cacciavite e pinza sotto l'occhio della telecamera. La serratura cede, ma ogni secondo è registrato: chi guarderà i filmati vedrà tutto.",
+ "Esci dall'ombra e lo prendi alle spalle. Il manganello cade, crepita, si spegne. Il corpo scivola dietro il bidone. Il portone è libero, il sangue no. Humanity -1.",
+ "Aspetti che il manganello si allontani. Il fascio gira, torna, gira ancora. L'asta si avvicina e la pioggia non si ferma: ogni minuto fermo qui è un minuto perso."
+];
+
+OUT.s7 = [
+ "Resti basso tra le casse e infili il cavo. Dalla rete vedi Ryo ai monitor e il capo che passeggia attorno alla cassaforte, con un cromo che ronza. Ora sai dove sono tutti.",
+ "Sali la scala metallica. I gradini sono di grata e ogni appoggio sbagliato suona come un gong: a metà rampa senti il metallo tremare sotto il tuo peso.",
+ "Avanzi lungo la parete, tra casse e ombre. Dalla porta a vetri senti il tintinnio di un bicchiere e il capo ti passa a pochi metri, ma ora sei in mezzo allo spazio aperto, senza un piano per la rete.",
+ "Aspetti nel corridoio. Le voci non si allontanano, la pioggia non cala, e il portone dietro di te ha cominciato a vibrare per il calcio di qualcuno."
+];
+OUT.d8 = [
+ "Ti butti tra due pile di casse, con la schiena contro il cartone e la pistola stretta al petto. Il fascio di una torcia passa sopra di te e lascia una striscia bianca sul pavimento. Nessuno ti trova.",
+ "Abbassi la voce e rispondi in giapponese stentato: «Sono io, niente di grave.» Il capo esita un secondo di troppo e hai tempo di sparire tra le casse.",
+ "Spari al Claw sulla scala. Il colpo silenziato lo prende all'anca e lo manda a terra, ma il rumore della caduta riempie il magazzino. Corri a nasconderti tra le casse con il fiato corto.",
+ "Resti immobile con il fiato sospeso. Il rumore si ripete, e il laser rosso del capo ti trova il petto."
+];
+OUT.s8 = [
+ "Prima fingi un errore di sistema sul terminale di Ryo: la barra di ripristino si pianta al 63%. Poi dal palmare del capo salti sul blocco servo del cromo: dita e polso si irrigidiscono di colpo. Il capo guarda il braccio, esterrefatto.",
+ "Esci dal riparo e spari. Il capo si getta di lato e il colpo scheggia il cemento. Ti ha visto, e Ryo dall'ufficio grida di allarmarsi.",
+ "Ti colleghi al pannello della cassaforte e provi a spegnerne il sensore. Il sistema si accorge del tentativo e rimanda un impulso che fa tremare il pavimento. Il capo alza la testa e ti vede.",
+ "Aspetti che si allontani. Ma il capo non si muove: la cassaforte è il suo posto e non lo lascia. Il tempo passa e l'asta si avvicina."
+];
+OUT.d9 = [
+ "Prima che alzi l'arma, il calcio della pistola lo prende alla tempia con un crack sordo. Il capo si piega, cade contro la cassaforte e resta lì, respirando male ma fuori gioco.",
+ "Rovesci un carrello tra voi due e scatti verso la cassaforte. Il capo bestemmia e ti insegue con un attimo di ritardo: hai pochi secondi di vantaggio.",
+ "Spari due volte. Il capo cade in ginocchio, poi di lato. Il cromo batte a terra con un clangore. Un silenzio che non ti piace. Humanity -1.",
+ "Parli, offri un accordo. Il capo ride piano, e dal buio escono due Claws con le armi puntate."
+];
+OUT.s9 = [
+ "Il sensore legge una mano, un polso, il disegno delle vene, e tu gli sussurri un ritocco al firmware. L'ambra diventa verde, il coperchio si solleva. Dentro, il deck di Teo, con il teschio sorridente e le iniziali T.K. Lo prendi e lo infili sotto la giacca.",
+ "Forzi il pannello con la pinza. Funziona, ma il lavoro fa rumore e il coperchio si solleva con un clangore. Il deck di Teo è lì; gli stivali di un Claw si fermano dietro di te.",
+ "Strappi il coperchio con un rumore di ferro. Il deck di Teo è nelle tue mani, ma il rumore ha svegliato mezzo magazzino. Dietro di te un Claw arma la pistola.",
+ "Apri e prendi anche la busta di Mako e gli eddies. Il peso extra ti rallenta, e quando la busta ti scivola sul cemento il rumore attira lo sguardo di un Claw alle tue spalle."
+];
+OUT.d10 = [
+ "Chiudi gli occhi e affondi nella Net. Il Wisp ti riconosce, ma stavolta lo nutri con un picco di carico falso. Le luci tremano e si spengono a metà, e il Claw spara alla cieca. Intanto afferri il deck.",
+ "Afferri il deck e ti butti dietro la pila di casse. La raffica del Claw spezza il vuoto dove un attimo prima c'era la tua schiena. Hai il deck e un po' di copertura.",
+ "Giri su te stesso e spari. Il Claw spara per primo e ti prende il petto.",
+ "Lasci il deck e alzi le mani. «Bravo gonk.» Un calcio ti manda a terra, e il deck torna nelle mani dei Claws."
+];
+OUT.s10 = [
+ "Chiudi il lavoro con un ultimo picco: il magazzino cade nel buio e i chiavistelli magnetici cedono. Scivoli verso la porta antincendio, a quindici metri, con il deck sotto la giacca e il cuore nelle orecchie.",
+ "Corri verso il portone principale senza coprire niente. I Claws gridano, i proiettili rimbalzano sui container: esci in mezzo al fumo con un proiettile che ti sfiora il fianco.",
+ "Spari a caso e ti apri la via a colpi. Una raffica ti prende a metà.",
+ "Aspetti che si calmi. Il buio non dura: dal palmare del capo parte il conto alla rovescia e le luci d'emergenza tornano a ronzare."
+];
+OUT.s11 = [
+ "Ti muovi nella foschia come un'ombra. L'allarme ti copre i passi e il fascio del manganello ti sfiora la schiena senza fermarsi. Raggiungi la stazione con i polmoni in fiamme.",
+ "Ti nascondi tra le barche. Aspetti, ma la banchina non è fatta per nascondersi, e alla fine devi uscire. L'unico passaggio utile resta la stazione, e ci arrivi più lento di quanto vorresti.",
+ "Corri con una mano sul deck e l'altra sul cavo. Cancelli metà dei log mentre inciampi, e il resto resta lì a guardarti. Quando arrivi al tornello, hai il fiato rotto e il sangue sulle mani.",
+ "Aspetti che l'allarme si spenga. Non si spegne: si moltiplica. I fari si avvicinano e la pioggia acida si fa più cattiva."
+];
+OUT.d11 = [
+ "Ti raddrizzi, ti asciughi il sangue dal naso e dici con voce piatta che sei un tecnico che torna a casa. Il guardiano ti squadra, poi alza le spalle: il suo turno finisce tra due ore.",
+ "Il telefono ha un firewall di serie. Lo scavalchi in un battito e tagli la chiamata. Sul suo schermo resta un errore che sembra dovuto all'allarme.",
+ "Il calcio della pistola gli prende la tempia. Cade. Il suo telefono rotola sul cemento, ancora acceso, e l'ultima chiamata è «Mako I.».",
+ "Lasci il deck e corri nei vicoli del porto. Dietro di te senti il guardiano gridare. Quando ti fermi, senza fiato, sei salvo ma a mani vuote."
+];
+OUT.s12 = [
+ "Colleghi il deck al volo, cancelli ogni riga con il tuo nome e salti sul treno che sta per partire. Le porte si chiudono sulle voci dei Claws.",
+ "Alzi il deck davanti a Mako e proponi un accordo. Lui sorride: «Mi piacciono i tipi come te.»",
+ "Corri nel tunnel con il deck stretto al petto. Dietro di te le torce si rincorrono. Il tuo nome, nei log, è ancora lì.",
+ "Lasci il deck sulla panchina e corri via. Un colpo di silenziatore ti sfiora l'orecchio, ma nessuno ti segue."
+];
+for (const id of Object.keys(OUT)) OUT[id].forEach((t, i) => { SCENES[id].ch[i][3] = t; });
+
+
+const KEY = "ncrun.ch1.v1";
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const KEYS = ["A", "B", "C", "D"];
+
+let S = { scene: "s1", acid: 0, turn: 0, log: [], over: null, delta: 0 };
+let busy = false;
+
+/* ---------- persistence ---------- */
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* storage blocked */ } }
+function load() {
+  try {
+    const o = JSON.parse(localStorage.getItem(KEY) || "null");
+    if (o && (SCENES[o.scene] || ENDINGS[o.scene]) && typeof o.acid === "number") { S = Object.assign(S, o); return true; }
+  } catch (e) { /* ignore */ }
+  return false;
+}
+function reset() { S = { scene: "s1", acid: 0, turn: 0, log: [], over: null, delta: 0, last: null }; save(); busy = false; render(); window.scrollTo({ top: 0 }); }
+
+/* ---------- dice ---------- */
+function d10() {
+  const a = new Uint32Array(1);
+  crypto.getRandomValues(a);
+  return (a[0] % 10) + 1;
+}
+
+/* ---------- weather ---------- */
+function stateName(a) {
+  if (a < 10) return "Cielo sereno";
+  if (a < 30) return "Nuvole basse";
+  if (a < 55) return "Pioggia acida";
+  if (a < 75) return "Temporale";
+  if (a < 90) return "Tempesta forte";
+  return "Allerta tifone";
+}
+function paintGauge() {
+  const a = S.acid;
+  $("#gpct").textContent = a + "%";
+  $("#gfill").style.width = a + "%";
+  $("#gbar").setAttribute("aria-valuenow", String(a));
+  $("#gstate").textContent = stateName(a);
+  const d = $("#gdelta");
+  d.textContent = S.delta ? (S.delta > 0 ? "+" : "") + S.delta + "%" : "";
+  d.className = "delta " + (S.delta > 0 ? "up" : S.delta < 0 ? "down" : "");
+  // sky tint: clear blue-black -> sickly green -> bruise red
+  const t = a / 100;
+  const hue = 225 - 150 * Math.min(1, t * 1.4) + (t > .7 ? -((t - .7) / .3) * 80 : 0);
+  const sat = 40 + 30 * t, lig = 8 + 9 * t;
+  $("#sky").style.background = "radial-gradient(120% 80% at 50% 0%, hsl(" + hue + " " + sat + "% " + lig + "%) 0%, transparent 70%)";
+  $("#sky").style.opacity = String(0.55 + 0.45 * t);
+  rain.target = a;
+}
+
+/* ---------- rain canvas ---------- */
+const rain = { target: 0, drops: [], flash: 0, ctx: null, w: 0, h: 0 };
+function rainSetup() {
+  const c = $("#rain");
+  rain.ctx = c.getContext("2d");
+  const fit = () => { rain.w = c.width = innerWidth; rain.h = c.height = innerHeight; };
+  fit(); addEventListener("resize", fit);
+  if (reduce) return;
+  let last = 0;
+  const frame = (ts) => {
+    requestAnimationFrame(frame);
+    if (document.hidden || ts - last < 33) return;
+    last = ts;
+    const a = rain.target, want = Math.round(a * 3.2);
+    const ctx = rain.ctx;
+    ctx.clearRect(0, 0, rain.w, rain.h);
+    while (rain.drops.length < want) rain.drops.push({ x: Math.random() * rain.w, y: Math.random() * rain.h, v: 10 + Math.random() * 10 });
+    if (rain.drops.length > want) rain.drops.length = want;
+    const wind = 2 + a * 0.12;
+    ctx.lineWidth = 1;
+    const g = Math.round(150 + a), r = Math.round(120 + a * 0.4);
+    ctx.strokeStyle = "rgba(" + (170 - a) + "," + g + "," + (150 - a) + ",.35)";
+    ctx.beginPath();
+    for (const p of rain.drops) {
+      ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - wind, p.y + p.v * 1.2);
+      p.y += p.v * 1.4; p.x -= wind * 0.6;
+      if (p.y > rain.h) { p.y = -20; p.x = Math.random() * (rain.w + 60); }
+      if (p.x < -10) p.x = rain.w;
+    }
+    ctx.stroke();
+    if (a >= 70 && Math.random() < 0.004 + (a - 70) * 0.0004) rain.flash = 1;
+    if (rain.flash > 0) { ctx.fillStyle = "rgba(220,255,200," + (rain.flash * 0.18) + ")"; ctx.fillRect(0, 0, rain.w, rain.h); rain.flash -= 0.18; }
+  };
+  requestAnimationFrame(frame);
+}
+
+/* ---------- rendering ---------- */
+function paras(t) { return t.split(/\n\n/).map((p) => "<p>" + esc(p) + "</p>").join(""); }
+function render() {
+  paintGauge();
+  const v = $("#view");
+  if (S.over === "typhoon") {
+    v.innerHTML = '<article class="card end storm"><div class="tag storm">Game over</div><h2>Il tifone su Night City</h2>' + outcomeHTML(S.last) + '<div class="story">' +
+      paras("Il cielo sopra il porto diventa verde, poi nero. Il vento strappa le insegne dalle facciate di Little Kabuki e le sirene d'allerta coprono ogni altra voce. L'acido scende ormai in lenzuoli, e l'intero Molo 9 sembra voler scivolare in mare.\n\nNon c'è più tempo per l'asta, per i Claws, per Teo. Devi lasciare l'avventura e metterti in salvo, adesso, prima che la città ti inghiotta.") +
+      '</div><div class="stats"><span>Scene giocate: <b>' + S.turn + '</b></span><span>Acid Rain: <b>100%</b></span></div><button class="cont" id="again" type="button">Riprova dall\'inizio</button></article>';
+    $("#again").onclick = reset;
+  } else if (ENDINGS[S.scene]) {
+    const e = ENDINGS[S.scene];
+    const label = e.kind === "good" ? "Finale ideale" : e.kind === "mid" ? "Finale alternativo" : "Finale tragico";
+    v.innerHTML = '<article class="card end ' + e.kind + '"><div class="tag ' + e.kind + '">' + label + '</div><div class="meta"><span>' + esc(e.time) + '</span><span>' + esc(e.loc) + '</span></div><h2>' + esc(e.t) + '</h2>' +
+      outcomeHTML(S.last) + '<div class="story">' + paras(e.txt) + '</div><div class="stats"><span>Scene giocate: <b>' + S.turn + '</b></span><span>Acid Rain finale: <b>' + S.acid + '%</b></span></div>' +
+      '<p class="hint">Il Capitolo 2 comincerà da qui. Puoi riprovare per vedere gli altri finali.</p><button class="cont" id="again" type="button">Gioca di nuovo</button></article>';
+    $("#again").onclick = reset;
+  } else {
+    const sc = SCENES[S.scene];
+    v.innerHTML = '<article class="card"><div class="meta"><span>' + esc(sc.time) + '</span><span>' + esc(sc.loc) + '</span></div><h2>' + esc(sc.t) + '</h2>' +
+      outcomeHTML(S.last) + '<div class="story">' + paras(sc.txt) + '</div>' +
+      '<div class="dice" id="dice" aria-live="polite"><div class="die" id="die">d10</div><div class="msg" id="dmsg"></div></div>' +
+      '<div class="choices" id="choices">' + sc.ch.map((c, i) => '<button type="button" class="choice" data-i="' + i + '"><span class="k">' + KEYS[i] + '</span><span class="l">' + esc(c[0]) + "</span></button>").join("") + "</div>" +
+      '<p class="hint">Dopo ogni scelta il destino tira un d10. Il 10 e l\'1 possono cambiare tutto.</p></article>';
+    v.querySelectorAll(".choice").forEach((b) => b.addEventListener("click", () => choose(Number(b.dataset.i))));
+  }
+  paintDiary();
+}
+function outcomeHTML(o) {
+  if (!o) return "";
+  const title = o.kind === "cs" ? "Successo critico" : o.kind === "cf" ? "Fallimento critico" : "Esito";
+  const cls = o.kind === "n" ? "" : " " + o.kind;
+  return '<div class="outcome' + cls + '"><div class="oh"><span class="ok">' + esc(o.key) + '</span><span class="pick">' + esc(o.label) + '</span><span class="rl">d10 = ' + o.roll + '</span></div>' +
+    '<div class="ot">' + title + '</div><p>' + esc(o.text) + '</p></div>';
+}
+function paintDiary() {
+  $("#dlist").innerHTML = S.log.map((l) => "<li>" + esc(l.t) + " <span>" + (l.roll ? "d10 " + l.roll + " &middot; " : "") + l.acid + "%</span></li>").join("") || "<li>La run è appena iniziata.</li>";
+}
+
+/* ---------- play ---------- */
+function choose(i) {
+  if (busy) return;
+  const sc = SCENES[S.scene];
+  if (!sc) return;
+  busy = true;
+  document.querySelectorAll(".choice").forEach((b, j) => { b.disabled = true; if (j === i) b.classList.add("picked"); });
+  const dice = $("#dice"), die = $("#die"), msg = $("#dmsg");
+  dice.classList.add("on");
+  msg.textContent = "Il destino tira...";
+  const roll = d10();
+  let n = 0;
+  const finish = () => {
+    die.textContent = String(roll);
+    let kind = "n", to, delta, text = "";
+    if (roll === 10) { kind = "cs"; [text, to, delta] = sc.cs; msg.textContent = "10! Successo critico."; }
+    else if (roll === 1) { kind = "cf"; [text, to, delta] = sc.cf; msg.textContent = "1. Fallimento critico."; }
+    else { [, to, delta] = sc.ch[i]; msg.textContent = roll + ". L'azione va come previsto."; }
+    const go = () => advance(sc, i, roll, kind, text, to, delta);
+    setTimeout(go, kind === "n" ? 700 : 1100);
+  };
+  if (reduce) { finish(); return; }
+  const spin = setInterval(() => { die.textContent = String(1 + Math.floor(Math.random() * 10)); if (++n > 9) { clearInterval(spin); finish(); } }, 70);
+}
+function advance(sc, i, roll, kind, text, to, delta) {
+  const before = S.acid;
+  S.acid = clamp(S.acid + delta, 0, 100);
+  S.delta = S.acid - before;
+  S.turn += 1;
+  S.log.push({ t: sc.t + " > " + KEYS[i] + (kind === "n" ? "" : kind === "cs" ? " (critico)" : " (disastro)"), roll, acid: S.acid });
+  S.last = { key: KEYS[i], label: sc.ch[i][0], roll, kind, text: kind === "n" ? (sc.ch[i][3] || "") : text };
+  if (S.acid >= 100) { S.over = "typhoon"; S.scene = to; }
+  else S.scene = to;
+  save();
+  busy = false;
+  render();
+  window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+}
+
+$("#restart").addEventListener("click", () => {
+  const b = $("#restart");
+  if (b.dataset.armed) { delete b.dataset.armed; b.textContent = "Ricomincia"; reset(); return; }
+  b.dataset.armed = "1"; b.textContent = "Conferma: cancella la run";
+  setTimeout(() => { delete b.dataset.armed; b.textContent = "Ricomincia"; }, 3500);
+});
+
+rainSetup();
+load();
+S.last = S.last || null;
+render();
+})();
+</script>
+
+</body>
+</html>
