@@ -1,0 +1,10 @@
+{
+  "number": 4,
+  "title": "L'istituto Lete",
+  "blurb": "Pacifica, mesi dopo: la fonte di Halcyon",
+  "pageTitle": "Night City Run 4",
+  "storageKey": "ncrun.ch4.v1",
+  "start": "__start",
+  "features": { "luck": 6 },
+  "files": ["part1.js", "part2.js", "part3.js"]
+}
