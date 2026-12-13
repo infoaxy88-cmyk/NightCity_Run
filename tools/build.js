@@ -12,6 +12,7 @@ t = t.replace("/*DATA*/", () => src);
 t = t.replace("/*FEATURES*/{}", () => JSON.stringify(meta.features || {}));
 t = t.replace("{{TITLE}}", meta.pageTitle || "Night City Run");
 t = t.replace("{{CHAPTER}}", `Capitolo ${meta.number} &middot; ${meta.title}`);
+t = t.replace("{{HUB}}", process.env.HUB_URL || "index.html");
 t = t.replace("{{NEXT}}", String(meta.number + 1));
 t = t.replace('const KEY = "ncrun.ch1.v1";', `const KEY = "${meta.storageKey}";`);
 t = t.split('scene: "s1"').join(`scene: "${meta.start}"`);

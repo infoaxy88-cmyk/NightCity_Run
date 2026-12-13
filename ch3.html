@@ -50,6 +50,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .brand h1 span { color: var(--red); margin-left: .3em; }
 .brand p { margin: 4px 0 0; color: var(--muted); font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; }
 .ghost { background: transparent; border: 1px solid var(--line); border-radius: 4px; padding: 6px 12px; font-size: .85rem; transition: border-color .15s; }
+.tbtns { display: flex; flex-wrap: wrap; gap: 8px; }
+a.ghost { color: inherit; text-decoration: none; display: inline-block; }
 .ghost:hover { border-color: var(--red); }
 
 /* acid rain gauge */
@@ -144,7 +146,7 @@ details.diary summary { cursor: pointer; font-size: .85rem; }
 <div class="app">
   <header class="top">
     <div class="brand"><h1>NIGHT CITY<span>RUN</span></h1><p>Capitolo 3 &middot; Il secondo nome</p></div>
-    <button class="ghost" id="restart" type="button">Ricomincia</button>
+    <div class="tbtns"><a class="ghost" id="hub" href="https://claude.ai/artifact/3r58iAmemctALjwPkf79Jv">Selezione Capitoli</a><button class="ghost" id="restart" type="button">Ricomincia</button></div>
   </header>
   <section class="gauge" aria-label="Acid Rain">
     <div class="gtop"><b>Acid Rain</b><span class="state" id="gstate"></span><span class="delta" id="gdelta"></span><span class="pct" id="gpct">0%</span></div>

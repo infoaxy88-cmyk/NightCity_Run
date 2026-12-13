@@ -25,3 +25,11 @@ ${items.map((m) => `<a href="ch${m.number}.html">Capitolo ${m.number}: ${esc(m.t
 </main></body></html>`;
 fs.writeFileSync(path.join(root, "index.html"), html);
 console.log("wrote index.html");
+// Optional artifact hub: ARTIFACT_LINKS='{"1":"https://...","2":...}' HUB_FRAGMENT_OUT=file
+if (process.env.HUB_FRAGMENT_OUT) {
+  const links = JSON.parse(process.env.ARTIFACT_LINKS || "{}");
+  let frag = html.replace(/^<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport"[^>]*>/, '<meta name="claude:viewport-fit-sides" content="cover">')
+    .replace("</head>\n<body><main>", "<main>").replace("</main></body></html>", "</main>");
+  frag = frag.replace(/href="ch(\d+)\.html"/g, (m, n) => (links[n] ? `href="${links[n]}"` : m));
+  fs.writeFileSync(process.env.HUB_FRAGMENT_OUT, frag);
+}
