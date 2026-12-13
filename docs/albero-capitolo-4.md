@@ -21,7 +21,7 @@ Mappa dell'albero delle scelte. File generato da `tools/gen-tree.js`, non modifi
 
 ## Serie ideale
 
-`c1` La strada della costa → `c2` Hotel Costa Dorata → `c3` La scogliera → `c4` Accoglienza → `c5` L'ala del sonno → `c6` Stanza 17 → `c7` L'ufficio di Voss → `c8` Protocollo Lete → `c9` Il sentiero della scogliera → `c10` Il molo vecchio → `e1` La luce su Pacifica
+`c1` La strada della costa → `c2` Hotel Costa Dorata → `m1` Il porto dei pescatori → `c3` La scogliera → `c4` Accoglienza → `m2` Il giardino del sonno → `c5` L'ala del sonno → `c6` Stanza 17 → `m3` La sala delle terapie → `c7` L'ufficio di Voss → `c8` Protocollo Lete → `m4` Il furgone delle tre → `c9` Il sentiero della scogliera → `m5` La lancia al molo → `c10` Il molo vecchio → `e1` La luce su Pacifica
 
 ## Diagramma
 
@@ -45,6 +45,11 @@ flowchart TD
   c9["c9: Il sentiero della scogliera"]
   d8["d8: Caccia in mare"]
   c10["c10: Il molo vecchio"]
+  m1["m1: Il porto dei pescatori"]
+  m2["m2: Il giardino del sonno"]
+  m3["m3: La sala delle terapie"]
+  m4["m4: Il furgone delle tre"]
+  m5["m5: La lancia al molo"]
   e1(["e1: La luce su Pacifica"])
   e2(["e2: Dalla libera, Lete intatto"])
   e3(["e3: Il contatto della valigetta"])
@@ -55,22 +60,22 @@ flowchart TD
   c1 -->|"D +5"| c1
   d1 ==>|"A 0"| c2
   d1 -->|"D +10"| d3
-  c2 ==>|"A 0"| c3
+  c2 ==>|"A 0"| m1
   c2 -->|"C +5"| d2
   c2 -->|"D +5"| c2
-  d2 ==>|"A 0"| c3
+  d2 ==>|"A 0"| m1
   d2 -->|"C +10"| d3
   d2 -->|"D 0"| c2
   c3 ==>|"A 0"| c4
   c3 -->|"C +5"| d3
   c3 -->|"D +5"| c3
-  d3 ==>|"A 0"| c3
+  d3 ==>|"A 0"| m1
   d3 -->|"C -5"| c4
   d3 -->|"D +10"| d3
-  c4 ==>|"A 0"| c5
+  c4 ==>|"A 0"| m2
   c4 -->|"C +10"| d4
   c4 -->|"D +5"| c4
-  d4 ==>|"A 0"| c5
+  d4 ==>|"A 0"| m2
   d4 -->|"D +5"| d4
   c5 ==>|"A 0"| c6
   c5 -->|"C +5"| d7
@@ -78,29 +83,44 @@ flowchart TD
   d6 ==>|"A 0"| c6
   d6 -->|"C +10"| d6
   d6 -->|"D 0"| c4
-  c6 ==>|"A 0"| c7
+  c6 ==>|"A 0"| m3
   c6 -->|"C +10"| d8
   c6 -->|"D +5"| c6
-  d7 ==>|"A -5"| c7
+  d7 ==>|"A -5"| m3
   d7 -->|"D +5"| d7
   c7 ==>|"A 0"| c8
   c7 -->|"C +5"| d5
   c7 -->|"D +5"| c7
   d5 ==>|"A -5"| c8
   d5 -->|"C +10"| d5
-  d5 -->|"D +5"| c7
-  c8 ==>|"A 0"| c9
+  d5 -->|"D +5"| m3
+  c8 ==>|"A 0"| m4
   c8 -->|"C +10"| d6
   c8 -->|"D +5"| c8
-  c9 ==>|"A 0"| c10
+  c9 ==>|"A 0"| m5
   c9 -->|"C +5"| d8
   c9 -->|"D +5"| c9
-  d8 ==>|"A -10"| c10
+  d8 ==>|"A -10"| m5
   d8 -->|"C +10"| d8
   c10 ==>|"A 0"| e1
   c10 -->|"B 0"| e2
   c10 -->|"C 0"| e3
   c10 -->|"D 0"| e4
+  m1 ==>|"A 0"| c3
+  m1 -->|"C +10"| d3
+  m1 -->|"D +5"| m1
+  m2 ==>|"A 0"| c5
+  m2 -->|"C +5"| d4
+  m2 -->|"D +5"| m2
+  m3 ==>|"A 0"| c7
+  m3 -->|"C +10"| d6
+  m3 -->|"D +5"| m3
+  m4 ==>|"A 0"| c9
+  m4 -->|"C +5"| d3
+  m4 -->|"D +5"| m4
+  m5 ==>|"A 0"| c10
+  m5 -->|"C +5"| d8
+  m5 -->|"D +5"| m5
 ```
 
 Linea doppia = serie ideale. I rami critici sono nelle tabelle sotto.
@@ -117,7 +137,7 @@ Deviazione. 18:30, Strada costiera, verso Pacifica.
 | B | Paga il pedaggio in contanti e non lasciare traccia | `d1` Il controllo costiero | +5% |
 | C | Aggira il posto di blocco per una strada sterrata | `c2` Hotel Costa Dorata | -5% |
 | D | Aspetta che il turno cambi prima di passare | `c1` La strada della costa | +5% |
-| 10 | *Successo critico* | `c3` La scogliera | -15% |
+| 10 | *Successo critico* | `m1` Il porto dei pescatori | -15% |
 | 1 | *Fallimento critico* | `d1` Il controllo costiero | +10% |
 
 ### `d1` Il controllo costiero
@@ -130,7 +150,7 @@ Deviazione. 18:50, Posto di blocco, Pacifica.
 | B | Modifica il registro con il deck mentre parli | `c2` Hotel Costa Dorata | -10% |
 | C | Offri cinquecento eddies di mancia | `c2` Hotel Costa Dorata | -5% |
 | D | Tenta di scappare in auto | `d3` Sirene sulla scogliera | +10% |
-| 10 | *Successo critico* | `c3` La scogliera | -15% |
+| 10 | *Successo critico* | `m1` Il porto dei pescatori | -15% |
 | 1 | *Fallimento critico* | `d3` Sirene sulla scogliera | +10% |
 
 ### `c2` Hotel Costa Dorata
@@ -139,8 +159,8 @@ Deviazione. 19:40, Lungomare, Pacifica.
 
 | | Scelta | Va a | Acid Rain |
 |---|---|---|---|
-| A | Sali in camera, studia l'Istituto dalla finestra e prepara il piano | `c3` La scogliera | 0% |
-| B | Ascolta le chiacchiere al bar dell'hotel | `c3` La scogliera | -5% |
+| A | Sali in camera, studia l'Istituto dalla finestra e prepara il piano | `m1` Il porto dei pescatori | 0% |
+| B | Ascolta le chiacchiere al bar dell'hotel | `m1` Il porto dei pescatori | -5% |
 | C | Vai subito in spiaggia a osservare la clinica da vicino | `d2` L'uomo della spiaggia | +5% |
 | D | Resta in camera e dormi un po' | `c2` Hotel Costa Dorata | +5% |
 | 10 | *Successo critico* | `c4` Accoglienza | -20% |
@@ -152,8 +172,8 @@ Deviazione. 20:30, Spiaggia di Pacifica.
 
 | | Scelta | Va a | Acid Rain |
 |---|---|---|---|
-| A | Parla con lui e fingi di essere una paziente in arrivo | `c3` La scogliera | 0% |
-| B | Hackera la sua radiolina e interrompi il suo segnale | `c3` La scogliera | -10% |
+| A | Parla con lui e fingi di essere una paziente in arrivo | `m1` Il porto dei pescatori | 0% |
+| B | Hackera la sua radiolina e interrompi il suo segnale | `m1` Il porto dei pescatori | -10% |
 | C | Colpiscilo alla nuca e nascondilo tra gli scogli | `d3` Sirene sulla scogliera | +10% |
 | D | Cambia direzione e torna all'hotel | `c2` Hotel Costa Dorata | 0% |
 | 10 | *Successo critico* | `c4` Accoglienza | -20% |
@@ -169,7 +189,7 @@ Deviazione. 21:30, Sentiero sulla scogliera, Pacifica.
 | B | Entra dal retro seguendo il furgone delle consegne | `c4` Accoglienza | -5% |
 | C | Scala la scogliera e arriva dal mare | `d3` Sirene sulla scogliera | +5% |
 | D | Osserva ancora dal sentiero | `c3` La scogliera | +5% |
-| 10 | *Successo critico* | `c5` L'ala del sonno | -20% |
+| 10 | *Successo critico* | `m2` Il giardino del sonno | -20% |
 | 1 | *Fallimento critico* | `d3` Sirene sulla scogliera | +10% |
 
 ### `d3` Sirene sulla scogliera
@@ -178,12 +198,12 @@ Deviazione. 21:50, Scogliera, Pacifica.
 
 | | Scelta | Va a | Acid Rain |
 |---|---|---|---|
-| A | Nasconditi in una grotta tra le rocce | `c3` La scogliera | 0% |
-| B | Disattiva i fari con il deck | `c3` La scogliera | -10% |
+| A | Nasconditi in una grotta tra le rocce | `m1` Il porto dei pescatori | 0% |
+| B | Disattiva i fari con il deck | `m1` Il porto dei pescatori | -10% |
 | C | Rispondi alla guardia con la storia della turista smarrita | `c4` Accoglienza | -5% |
 | D | Spara ai fari e fuggi verso il mare | `d3` Sirene sulla scogliera | +10% |
 | 10 | *Successo critico* | `c4` Accoglienza | -20% |
-| 1 | *Fallimento critico* | `c3` La scogliera | +10% |
+| 1 | *Fallimento critico* | `m1` Il porto dei pescatori | +10% |
 
 ### `c4` Accoglienza
 
@@ -191,8 +211,8 @@ Deviazione. 22:10, Istituto Lete, atrio.
 
 | | Scelta | Va a | Acid Rain |
 |---|---|---|---|
-| A | Accetta, ma con il deck disturba lo scanner | `c5` L'ala del sonno | 0% |
-| B | Rifiuta con grazia e chiedi un colloquio con il direttore | `c5` L'ala del sonno | +5% |
+| A | Accetta, ma con il deck disturba lo scanner | `m2` Il giardino del sonno | 0% |
+| B | Rifiuta con grazia e chiedi un colloquio con il direttore | `m2` Il giardino del sonno | +5% |
 | C | Colpisci la dottoressa e prendi il suo badge | `d4` Il corridoio bianco | +10% |
 | D | Chiedi un po' di tempo per pensarci | `c4` Accoglienza | +5% |
 | 10 | *Successo critico* | `c6` Stanza 17 | -25% |
@@ -204,12 +224,12 @@ Deviazione. 22:30, Istituto Lete, ala ovest.
 
 | | Scelta | Va a | Acid Rain |
 |---|---|---|---|
-| A | Trattieni il fiato e corri alla porta | `c5` L'ala del sonno | 0% |
-| B | Metti fuori uso le prese d'aria con il deck | `c5` L'ala del sonno | -10% |
-| C | Usa una maschera antigas dal kit | `c5` L'ala del sonno | -5% |
+| A | Trattieni il fiato e corri alla porta | `m2` Il giardino del sonno | 0% |
+| B | Metti fuori uso le prese d'aria con il deck | `m2` Il giardino del sonno | -10% |
+| C | Usa una maschera antigas dal kit | `m2` Il giardino del sonno | -5% |
 | D | Torna indietro e nasconditi in un armadio | `d4` Il corridoio bianco | +5% |
 | 10 | *Successo critico* | `c6` Stanza 17 | -20% |
-| 1 | *Fallimento critico* | `c5` L'ala del sonno | +10% |
+| 1 | *Fallimento critico* | `m2` Il giardino del sonno | +10% |
 
 ### `c5` L'ala del sonno
 
@@ -243,11 +263,11 @@ Deviazione. 23:15, Istituto Lete, piano inferiore.
 
 | | Scelta | Va a | Acid Rain |
 |---|---|---|---|
-| A | Siediti accanto a lei e raccontale chi è | `c7` L'ufficio di Voss | 0% |
-| B | Collega il deck al suo casco per recuperare i ricordi | `c7` L'ufficio di Voss | -5% |
+| A | Siediti accanto a lei e raccontale chi è | `m3` La sala delle terapie | 0% |
+| B | Collega il deck al suo casco per recuperare i ricordi | `m3` La sala delle terapie | -5% |
 | C | Prendila e portala subito fuori | `d8` Caccia in mare | +10% |
 | D | Chiedile dove tiene gli archivi di Voss | `c6` Stanza 17 | +5% |
-| 10 | *Successo critico* | `c7` L'ufficio di Voss | -25% |
+| 10 | *Successo critico* | `m3` La sala delle terapie | -25% |
 | 1 | *Fallimento critico* | `d7` La memoria di Dalla | +10% |
 
 ### `d7` La memoria di Dalla
@@ -256,11 +276,11 @@ Deviazione. 23:30, Istituto Lete, piano inferiore.
 
 | | Scelta | Va a | Acid Rain |
 |---|---|---|---|
-| A | Aiutala con calma, una memoria alla volta | `c7` L'ufficio di Voss | -5% |
-| B | Forzala a ricordare il codice dell'archivio | `c7` L'ufficio di Voss | +5% |
-| C | Lasciala qui e va' da sola | `c7` L'ufficio di Voss | 0% |
+| A | Aiutala con calma, una memoria alla volta | `m3` La sala delle terapie | -5% |
+| B | Forzala a ricordare il codice dell'archivio | `m3` La sala delle terapie | +5% |
+| C | Lasciala qui e va' da sola | `m3` La sala delle terapie | 0% |
 | D | Fai silenzio e aspetta che si calmi | `d7` La memoria di Dalla | +5% |
-| 10 | *Successo critico* | `c7` L'ufficio di Voss | -25% |
+| 10 | *Successo critico* | `m3` La sala delle terapie | -25% |
 | 1 | *Fallimento critico* | `d6` Gas dolce | +10% |
 
 ### `c7` L'ufficio di Voss
@@ -273,7 +293,7 @@ Deviazione. 00:10, Istituto Lete, piano superiore.
 | B | Copia l'archivio dal terminale con un cavo | `c8` Protocollo Lete | -5% |
 | C | Cerca il dottor Voss prima di toccare il terminale | `d5` Il Kraken | +5% |
 | D | Perquisisci la scrivania | `c7` L'ufficio di Voss | +5% |
-| 10 | *Successo critico* | `c9` Il sentiero della scogliera | -25% |
+| 10 | *Successo critico* | `m4` Il furgone delle tre | -25% |
 | 1 | *Fallimento critico* | `d5` Il Kraken | +10% |
 
 ### `d5` Il Kraken
@@ -285,8 +305,8 @@ Deviazione. 00:30, NET, architettura Lete.
 | A | Attacca con il programma Banhammer | `c8` Protocollo Lete | -5% |
 | B | Aggira il Kraken scivolando lungo il fondale | `c8` Protocollo Lete | -10% |
 | C | Combatti con il tuo avatar | `d5` Il Kraken | +10% |
-| D | Scollegati e riprova più tardi | `c7` L'ufficio di Voss | +5% |
-| 10 | *Successo critico* | `c9` Il sentiero della scogliera | -25% |
+| D | Scollegati e riprova più tardi | `m3` La sala delle terapie | +5% |
+| 10 | *Successo critico* | `m4` Il furgone delle tre | -25% |
 | 1 | *Fallimento critico* | `c8` Protocollo Lete | +10% |
 
 ### `c8` Protocollo Lete
@@ -295,11 +315,11 @@ Deviazione. 00:50, Istituto Lete.
 
 | | Scelta | Va a | Acid Rain |
 |---|---|---|---|
-| A | Copia l'archivio e fuggi con Dalla | `c9` Il sentiero della scogliera | 0% |
-| B | Ferma il protocollo con il deck | `c9` Il sentiero della scogliera | -5% |
+| A | Copia l'archivio e fuggi con Dalla | `m4` Il furgone delle tre | 0% |
+| B | Ferma il protocollo con il deck | `m4` Il furgone delle tre | -5% |
 | C | Spara al terminale di Voss | `d6` Gas dolce | +10% |
 | D | Aspetta e guarda cosa succede | `c8` Protocollo Lete | +5% |
-| 10 | *Successo critico* | `c9` Il sentiero della scogliera | -25% |
+| 10 | *Successo critico* | `m4` Il furgone delle tre | -25% |
 | 1 | *Fallimento critico* | `d6` Gas dolce | +10% |
 
 ### `c9` Il sentiero della scogliera
@@ -308,11 +328,11 @@ Deviazione. 01:20, Scogliera, Pacifica.
 
 | | Scelta | Va a | Acid Rain |
 |---|---|---|---|
-| A | Scendi al molo con Dalla e salta sulla lancia | `c10` Il molo vecchio | 0% |
-| B | Blocca la strada con un'auto hackerata | `c10` Il molo vecchio | -5% |
+| A | Scendi al molo con Dalla e salta sulla lancia | `m5` La lancia al molo | 0% |
+| B | Blocca la strada con un'auto hackerata | `m5` La lancia al molo | -5% |
 | C | Prendi la strada principale | `d8` Caccia in mare | +5% |
 | D | Aspetta che le pattuglie si allontanino | `c9` Il sentiero della scogliera | +5% |
-| 10 | *Successo critico* | `c10` Il molo vecchio | -25% |
+| 10 | *Successo critico* | `m5` La lancia al molo | -25% |
 | 1 | *Fallimento critico* | `d8` Caccia in mare | +10% |
 
 ### `d8` Caccia in mare
@@ -321,12 +341,12 @@ Deviazione. 01:40, Costa di Pacifica.
 
 | | Scelta | Va a | Acid Rain |
 |---|---|---|---|
-| A | Spegni i sistemi delle motovedette con il deck | `c10` Il molo vecchio | -10% |
-| B | Vira verso gli scogli per seminarle | `c10` Il molo vecchio | -5% |
+| A | Spegni i sistemi delle motovedette con il deck | `m5` La lancia al molo | -10% |
+| B | Vira verso gli scogli per seminarle | `m5` La lancia al molo | -5% |
 | C | Spara ai fari | `d8` Caccia in mare | +10% |
 | D | Rallenta e prova a trattare | `d8` Caccia in mare | +5% |
-| 10 | *Successo critico* | `c10` Il molo vecchio | -25% |
-| 1 | *Fallimento critico* | `c10` Il molo vecchio | +10% |
+| 10 | *Successo critico* | `m5` La lancia al molo | -25% |
+| 1 | *Fallimento critico* | `m5` La lancia al molo | +10% |
 
 ### `c10` Il molo vecchio
 
@@ -340,6 +360,71 @@ Deviazione. 02:30, Molo vecchio, Pacifica.
 | D | Usa il casco di Voss per cancellare le tue ultime settimane | `e4` Sonno senza sogni | 0% |
 | 10 | *Successo critico* | `e1` La luce su Pacifica | -25% |
 | 1 | *Fallimento critico* | `e5` Flatline sul molo vecchio | +10% |
+
+### `m1` Il porto dei pescatori
+
+Deviazione. 21:20, Porticciolo di Pacifica.
+
+| | Scelta | Va a | Acid Rain |
+|---|---|---|---|
+| A | Ascoltalo con attenzione | `c3` La scogliera | 0% |
+| B | Chiedigli se può portarti via mare | `c3` La scogliera | +5% |
+| C | Offri soldi in cambio della sua barca | `d3` Sirene sulla scogliera | +10% |
+| D | Prosegui senza rispondere | `m1` Il porto dei pescatori | +5% |
+| 10 | *Successo critico* | `c3` La scogliera | -15% |
+| 1 | *Fallimento critico* | `d3` Sirene sulla scogliera | +10% |
+
+### `m2` Il giardino del sonno
+
+Deviazione. 22:30, Istituto Lete, giardino interno.
+
+| | Scelta | Va a | Acid Rain |
+|---|---|---|---|
+| A | Chiedile da quanto tempo è qui | `c5` L'ala del sonno | 0% |
+| B | Ascolta le conversazioni dei pazienti | `c5` L'ala del sonno | +5% |
+| C | Cerca la telecamera nascosta | `d4` Il corridoio bianco | +5% |
+| D | Siediti con loro | `m2` Il giardino del sonno | +5% |
+| 10 | *Successo critico* | `c5` L'ala del sonno | -15% |
+| 1 | *Fallimento critico* | `d4` Il corridoio bianco | +10% |
+
+### `m3` La sala delle terapie
+
+Deviazione. 00:00, Istituto Lete, piano superiore.
+
+| | Scelta | Va a | Acid Rain |
+|---|---|---|---|
+| A | Registra la scena con il deck per le prove | `c7` L'ufficio di Voss | 0% |
+| B | Interrompi la seduta spegnendo le macchine | `c7` L'ufficio di Voss | +5% |
+| C | Entra e fingi di essere un medico | `d6` Gas dolce | +10% |
+| D | Passa oltre senza guardare | `m3` La sala delle terapie | +5% |
+| 10 | *Successo critico* | `c7` L'ufficio di Voss | -15% |
+| 1 | *Fallimento critico* | `d6` Gas dolce | +10% |
+
+### `m4` Il furgone delle tre
+
+Deviazione. 01:10, Retro dell'Istituto Lete.
+
+| | Scelta | Va a | Acid Rain |
+|---|---|---|---|
+| A | Nasconditi nel furgone | `c9` Il sentiero della scogliera | 0% |
+| B | Hackera il furgone e fallo fermare | `c9` Il sentiero della scogliera | -5% |
+| C | Segui il furgone a piedi | `d3` Sirene sulla scogliera | +5% |
+| D | Aspetta che i due uomini si allontanino | `m4` Il furgone delle tre | +5% |
+| 10 | *Successo critico* | `c9` Il sentiero della scogliera | -15% |
+| 1 | *Fallimento critico* | `d3` Sirene sulla scogliera | +10% |
+
+### `m5` La lancia al molo
+
+Deviazione. 02:15, Molo vecchio, Pacifica.
+
+| | Scelta | Va a | Acid Rain |
+|---|---|---|---|
+| A | Parti subito con la lancia | `c10` Il molo vecchio | 0% |
+| B | Aiuta Dalla a salire e controlla se ci sono feriti | `c10` Il molo vecchio | +5% |
+| C | Cerca una seconda barca per depistare gli inseguitori | `d8` Caccia in mare | +5% |
+| D | Resta sul molo e guarda la costa | `m5` La lancia al molo | +5% |
+| 10 | *Successo critico* | `c10` Il molo vecchio | -15% |
+| 1 | *Fallimento critico* | `d8` Caccia in mare | +10% |
 
 ## Finali
 

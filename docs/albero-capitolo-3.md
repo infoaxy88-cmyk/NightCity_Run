@@ -21,7 +21,7 @@ Mappa dell'albero delle scelte. File generato da `tools/gen-tree.js`, non modifi
 
 ## Serie ideale
 
-`c1` Il secondo nome → `c2` La finestra di manutenzione → `c3` Il badge di Vesper → `c4` L'ascensore → `c5` Piano 40 → `c6` Il piano dei server → `c7` L'archivio Halcyon → `c8` Lockdown → `c9` La discesa → `c10` Il tetto del mondo → `e1` La verità di Halcyon-2
+`c1` Il secondo nome → `c2` La finestra di manutenzione → `m1` Il caffè sotto la torre → `c3` Il badge di Vesper → `c4` L'ascensore → `c5` Piano 40 → `m2` La macchinetta del caffè → `c6` Il piano dei server → `m3` La sala di controllo → `c7` L'archivio Halcyon → `c8` Lockdown → `m4` La stanza dell'ostaggio → `c9` La discesa → `m5` Il messaggio di Teo → `c10` Il tetto del mondo → `e1` La verità di Halcyon-2
 
 ## Diagramma
 
@@ -45,6 +45,11 @@ flowchart TD
   c9["c9: La discesa"]
   d8["d8: I droni della torre"]
   c10["c10: Il tetto del mondo"]
+  m1["m1: Il caffè sotto la torre"]
+  m2["m2: La macchinetta del caffè"]
+  m3["m3: La sala di controllo"]
+  m4["m4: La stanza dell'ostaggio"]
+  m5["m5: Il messaggio di Teo"]
   e1(["e1: La verità di Halcyon-2"])
   e2(["e2: Il disco spezzato"])
   e3(["e3: Il prezzo di Mako"])
@@ -53,13 +58,13 @@ flowchart TD
   c1 ==>|"A 0"| c2
   c1 -->|"B +5"| d1
   c1 -->|"D +5"| c1
-  d1 ==>|"A 0"| c3
+  d1 ==>|"A 0"| m1
   d1 -->|"C +10"| d2
   d1 -->|"D +5"| d1
   d2 ==>|"A -5"| c4
   d2 -->|"C +10"| d3
   d2 -->|"D +5"| d2
-  c2 ==>|"A 0"| c3
+  c2 ==>|"A 0"| m1
   c2 -->|"C +5"| d3
   c2 -->|"D +5"| c2
   c3 ==>|"A 0"| c4
@@ -74,16 +79,16 @@ flowchart TD
   d4 ==>|"A 0"| c5
   d4 -->|"C +5"| d3
   d4 -->|"D +5"| d4
-  c5 ==>|"A 0"| c6
+  c5 ==>|"A 0"| m2
   c5 -->|"C +5"| d7
   c5 -->|"D +5"| c5
-  d5 ==>|"A -5"| c7
+  d5 ==>|"A -5"| m3
   d5 -->|"C +10"| d5
-  d5 -->|"D +5"| c6
-  c6 ==>|"A 0"| c7
+  d5 -->|"D +5"| m2
+  c6 ==>|"A 0"| m3
   c6 -->|"C +5"| c6
   c6 -->|"D +5"| d5
-  d7 ==>|"A 0"| c7
+  d7 ==>|"A 0"| m3
   d7 -->|"C +10"| d6
   d7 -->|"D +5"| d7
   c7 ==>|"A 0"| c8
@@ -92,19 +97,34 @@ flowchart TD
   d6 ==>|"A 0"| c8
   d6 -->|"C +5"| d6
   d6 -->|"D 0"| c5
-  c8 ==>|"A 0"| c9
+  c8 ==>|"A 0"| m4
   c8 -->|"C +10"| d6
   c8 -->|"D +5"| c8
-  c9 ==>|"A 0"| c10
+  c9 ==>|"A 0"| m5
   c9 -->|"C +5"| d8
   c9 -->|"D +5"| c9
-  d8 ==>|"A 0"| c10
-  d8 -->|"C +5"| c9
+  d8 ==>|"A 0"| m5
+  d8 -->|"C +5"| m4
   d8 -->|"D +5"| d8
   c10 ==>|"A 0"| e1
   c10 -->|"B 0"| e2
   c10 -->|"C 0"| e3
   c10 -->|"D 0"| e4
+  m1 ==>|"A 0"| c3
+  m1 -->|"C +10"| d2
+  m1 -->|"D +5"| m1
+  m2 ==>|"A 0"| c6
+  m2 -->|"C +5"| d7
+  m2 -->|"D +5"| m2
+  m3 ==>|"A 0"| c7
+  m3 -->|"C +5"| d5
+  m3 -->|"D +5"| m3
+  m4 ==>|"A 0"| c9
+  m4 -->|"C +5"| d6
+  m4 -->|"D +10"| m4
+  m5 ==>|"A 0"| c10
+  m5 -->|"C +5"| d8
+  m5 -->|"D +5"| m5
 ```
 
 Linea doppia = serie ideale. I rami critici sono nelle tabelle sotto.
@@ -121,7 +141,7 @@ Deviazione. 23:30, Officina, Little Kabuki.
 | B | Chiama subito il fixer Vesper per procurarti un badge | `d1` Il prezzo di Vesper | +5% |
 | C | Chiedi aiuto a Teo, ovunque sia ora | `c2` La finestra di manutenzione | -5% |
 | D | Aspetta il mattino per decidere | `c1` Il secondo nome | +5% |
-| 10 | *Successo critico* | `c3` Il badge di Vesper | -15% |
+| 10 | *Successo critico* | `m1` Il caffè sotto la torre | -15% |
 | 1 | *Fallimento critico* | `d1` Il prezzo di Vesper | +10% |
 
 ### `d1` Il prezzo di Vesper
@@ -130,11 +150,11 @@ Deviazione. 23:50, Rooftop bar, Kabuki.
 
 | | Scelta | Va a | Acid Rain |
 |---|---|---|---|
-| A | Paga i duemila | `c3` Il badge di Vesper | 0% |
-| B | Contratta fino a mille | `c3` Il badge di Vesper | +5% |
+| A | Paga i duemila | `m1` Il caffè sotto la torre | 0% |
+| B | Contratta fino a mille | `m1` Il caffè sotto la torre | +5% |
 | C | Hackera il suo Agent e prendi il badge | `d2` Il badge sbagliato | +10% |
 | D | Vai via e cerca un altro fornitore | `d1` Il prezzo di Vesper | +5% |
-| 10 | *Successo critico* | `c3` Il badge di Vesper | -15% |
+| 10 | *Successo critico* | `m1` Il caffè sotto la torre | -15% |
 | 1 | *Fallimento critico* | `d3` L'interrogatorio | +10% |
 
 ### `d2` Il badge sbagliato
@@ -156,8 +176,8 @@ Deviazione. 00:00, Downtown, Torre Ostrander.
 
 | | Scelta | Va a | Acid Rain |
 |---|---|---|---|
-| A | Aspetta la finestra e attraversa la piazza con un passo da dipendente | `c3` Il badge di Vesper | 0% |
-| B | Anticipa e rendi tu stessa cieca la piazza | `c3` Il badge di Vesper | -5% |
+| A | Aspetta la finestra e attraversa la piazza con un passo da dipendente | `m1` Il caffè sotto la torre | 0% |
+| B | Anticipa e rendi tu stessa cieca la piazza | `m1` Il caffè sotto la torre | -5% |
 | C | Aggira la piazza dal vicolo di servizio | `d3` L'interrogatorio | +5% |
 | D | Resta nell'ombra a osservare i turni | `c2` La finestra di manutenzione | +5% |
 | 10 | *Successo critico* | `c4` L'ascensore | -20% |
@@ -199,7 +219,7 @@ Deviazione. 00:55, Torre Ostrander, piano terra.
 | B | Collega il deck al pannello e riscrivi il piano | `c5` Piano 40 | -5% |
 | C | Prendi le scale antincendio | `d4` Fra due piani | +5% |
 | D | Aspetta un altro dipendente per salire con lui | `c4` L'ascensore | +5% |
-| 10 | *Successo critico* | `c6` Il piano dei server | -20% |
+| 10 | *Successo critico* | `m2` La macchinetta del caffè | -20% |
 | 1 | *Fallimento critico* | `d4` Fra due piani | +10% |
 
 ### `d4` Fra due piani
@@ -212,7 +232,7 @@ Deviazione. 01:10, Torre Ostrander, vano ascensore.
 | B | Hackera l'isolamento di sicurezza | `c5` Piano 40 | -10% |
 | C | Chiama i tecnici fingendoti dipendente | `d3` L'interrogatorio | +5% |
 | D | Aspetta in silenzio | `d4` Fra due piani | +5% |
-| 10 | *Successo critico* | `c6` Il piano dei server | -20% |
+| 10 | *Successo critico* | `m2` La macchinetta del caffè | -20% |
 | 1 | *Fallimento critico* | `d6` Il corridoio blindato | +10% |
 
 ### `c5` Piano 40
@@ -221,11 +241,11 @@ Deviazione. 01:15, Torre Ostrander, piano 40.
 
 | | Scelta | Va a | Acid Rain |
 |---|---|---|---|
-| A | Attraversa l'open space e sali per la scala interna | `c6` Il piano dei server | 0% |
-| B | Disattiva i sensori con il deck e corri | `c6` Il piano dei server | -5% |
+| A | Attraversa l'open space e sali per la scala interna | `m2` La macchinetta del caffè | 0% |
+| B | Disattiva i sensori con il deck e corri | `m2` La macchinetta del caffè | -5% |
 | C | Controlla le scrivanie in cerca di un secondo badge | `d7` La voce di Dalla | +5% |
 | D | Aspetta nell'ombra che passi la ronda | `c5` Piano 40 | +5% |
-| 10 | *Successo critico* | `c7` L'archivio Halcyon | -20% |
+| 10 | *Successo critico* | `m3` La sala di controllo | -20% |
 | 1 | *Fallimento critico* | `d6` Il corridoio blindato | +10% |
 
 ### `d5` Il cane di ghiaccio
@@ -234,11 +254,11 @@ Deviazione. 01:40, NET, architettura Ostrander.
 
 | | Scelta | Va a | Acid Rain |
 |---|---|---|---|
-| A | Lancia un virus di dissolvenza e passa | `c7` L'archivio Halcyon | -5% |
-| B | Usa un programma di Eraser per cancellarlo | `c7` L'archivio Halcyon | -10% |
+| A | Lancia un virus di dissolvenza e passa | `m3` La sala di controllo | -5% |
+| B | Usa un programma di Eraser per cancellarlo | `m3` La sala di controllo | -10% |
 | C | Combattilo corpo a corpo con il tuo avatar | `d5` Il cane di ghiaccio | +10% |
-| D | Scollegati e ritenta fra un minuto | `c6` Il piano dei server | +5% |
-| 10 | *Successo critico* | `c7` L'archivio Halcyon | -20% |
+| D | Scollegati e ritenta fra un minuto | `m2` La macchinetta del caffè | +5% |
+| 10 | *Successo critico* | `m3` La sala di controllo | -20% |
 | 1 | *Fallimento critico* | `d5` Il cane di ghiaccio | +10% |
 
 ### `c6` Il piano dei server
@@ -247,8 +267,8 @@ Deviazione. 01:30, Torre Ostrander, piano 61.
 
 | | Scelta | Va a | Acid Rain |
 |---|---|---|---|
-| A | Collega i plug e scendi nel NET dalla postazione | `c7` L'archivio Halcyon | 0% |
-| B | Aggira la postazione con il deck portatile | `c7` L'archivio Halcyon | -5% |
+| A | Collega i plug e scendi nel NET dalla postazione | `m3` La sala di controllo | 0% |
+| B | Aggira la postazione con il deck portatile | `m3` La sala di controllo | -5% |
 | C | Controlla prima la stanza per trappole fisiche | `c6` Il piano dei server | +5% |
 | D | Entra in rete dall'armadio più vicino | `d5` Il cane di ghiaccio | +5% |
 | 10 | *Successo critico* | `c8` Lockdown | -20% |
@@ -260,11 +280,11 @@ Deviazione. 01:50, Torre Ostrander, piano 61.
 
 | | Scelta | Va a | Acid Rain |
 |---|---|---|---|
-| A | Ascoltala e chiedi cosa vuole | `c7` L'archivio Halcyon | 0% |
-| B | Chiedile il codice e poi mandala via | `c7` L'archivio Halcyon | -5% |
+| A | Ascoltala e chiedi cosa vuole | `m3` La sala di controllo | 0% |
+| B | Chiedile il codice e poi mandala via | `m3` La sala di controllo | -5% |
 | C | Puntale la pistola | `d6` Il corridoio blindato | +10% |
 | D | Tira dritto senza risponderle | `d7` La voce di Dalla | +5% |
-| 10 | *Successo critico* | `c7` L'archivio Halcyon | -20% |
+| 10 | *Successo critico* | `m3` La sala di controllo | -20% |
 | 1 | *Fallimento critico* | `d6` Il corridoio blindato | +10% |
 
 ### `c7` L'archivio Halcyon
@@ -277,7 +297,7 @@ Deviazione. 02:10, NET, archivio Ostrander.
 | B | Invia una copia a Teo e una a un giornalista | `c8` Lockdown | -5% |
 | C | Cancella l'archivio dopo averne letto un campione | `d6` Il corridoio blindato | +10% |
 | D | Resta a leggere il contenuto prima di decidere | `c7` L'archivio Halcyon | +5% |
-| 10 | *Successo critico* | `c9` La discesa | -25% |
+| 10 | *Successo critico* | `m4` La stanza dell'ostaggio | -25% |
 | 1 | *Fallimento critico* | `d5` Il cane di ghiaccio | +10% |
 
 ### `d6` Il corridoio blindato
@@ -299,11 +319,11 @@ Deviazione. 02:40, Torre Ostrander.
 
 | | Scelta | Va a | Acid Rain |
 |---|---|---|---|
-| A | Scendi con la gabbia dei lavavetri sul fianco della torre | `c9` La discesa | 0% |
-| B | Spegni l'impianto elettrico con il deck | `c9` La discesa | -5% |
+| A | Scendi con la gabbia dei lavavetri sul fianco della torre | `m4` La stanza dell'ostaggio | 0% |
+| B | Spegni l'impianto elettrico con il deck | `m4` La stanza dell'ostaggio | -5% |
 | C | Combatti nel corridoio fino alla scala | `d6` Il corridoio blindato | +10% |
 | D | Nasconditi in un ufficio e aspetta | `c8` Lockdown | +5% |
-| 10 | *Successo critico* | `c10` Il tetto del mondo | -25% |
+| 10 | *Successo critico* | `m5` Il messaggio di Teo | -25% |
 | 1 | *Fallimento critico* | `d6` Il corridoio blindato | +10% |
 
 ### `c9` La discesa
@@ -312,11 +332,11 @@ Deviazione. 03:00, Facciata, Torre Ostrander.
 
 | | Scelta | Va a | Acid Rain |
 |---|---|---|---|
-| A | Salta sul tetto del grattacielo accanto | `c10` Il tetto del mondo | 0% |
-| B | Taglia il cavo e lasciati cadere sul ponte pedonale | `c10` Il tetto del mondo | -5% |
+| A | Salta sul tetto del grattacielo accanto | `m5` Il messaggio di Teo | 0% |
+| B | Taglia il cavo e lasciati cadere sul ponte pedonale | `m5` Il messaggio di Teo | -5% |
 | C | Usa il deck per prendere il controllo di un drone da trasporto | `d8` I droni della torre | +5% |
 | D | Resta nella gabbia e scendi fino al suolo | `c9` La discesa | +5% |
-| 10 | *Successo critico* | `c10` Il tetto del mondo | -25% |
+| 10 | *Successo critico* | `m5` Il messaggio di Teo | -25% |
 | 1 | *Fallimento critico* | `d8` I droni della torre | +10% |
 
 ### `d8` I droni della torre
@@ -325,12 +345,12 @@ Deviazione. 03:15, Cieli di Downtown.
 
 | | Scelta | Va a | Acid Rain |
 |---|---|---|---|
-| A | Abbatti i droni uno alla volta con la pistola | `c10` Il tetto del mondo | 0% |
-| B | Prendi il controllo di uno e fallo schiantare contro gli altri | `c10` Il tetto del mondo | -10% |
-| C | Lasciati cadere su un balcone e nasconditi | `c9` La discesa | +5% |
+| A | Abbatti i droni uno alla volta con la pistola | `m5` Il messaggio di Teo | 0% |
+| B | Prendi il controllo di uno e fallo schiantare contro gli altri | `m5` Il messaggio di Teo | -10% |
+| C | Lasciati cadere su un balcone e nasconditi | `m4` La stanza dell'ostaggio | +5% |
 | D | Continua a fuggire senza reagire | `d8` I droni della torre | +5% |
-| 10 | *Successo critico* | `c10` Il tetto del mondo | -20% |
-| 1 | *Fallimento critico* | `c10` Il tetto del mondo | +10% |
+| 10 | *Successo critico* | `m5` Il messaggio di Teo | -20% |
+| 1 | *Fallimento critico* | `m5` Il messaggio di Teo | +10% |
 
 ### `c10` Il tetto del mondo
 
@@ -344,6 +364,71 @@ Deviazione. 04:00, Tetto, Downtown.
 | D | Distruggi il disco e sparisci dalla città | `e4` Il fantasma di Night City | 0% |
 | 10 | *Successo critico* | `e1` La verità di Halcyon-2 | -25% |
 | 1 | *Fallimento critico* | `e5` Flatline sul tetto | +10% |
+
+### `m1` Il caffè sotto la torre
+
+Deviazione. 00:12, Downtown, Torre Ostrander.
+
+| | Scelta | Va a | Acid Rain |
+|---|---|---|---|
+| A | Studia i dipendenti e copia i loro gesti | `c3` Il badge di Vesper | 0% |
+| B | Copia il badge dimenticato con il deck | `c3` Il badge di Vesper | -5% |
+| C | Prendi il badge e vai via | `d2` Il badge sbagliato | +10% |
+| D | Resta a bere il tè e a guardare la torre | `m1` Il caffè sotto la torre | +5% |
+| 10 | *Successo critico* | `c3` Il badge di Vesper | -15% |
+| 1 | *Fallimento critico* | `d3` L'interrogatorio | +10% |
+
+### `m2` La macchinetta del caffè
+
+Deviazione. 01:12, Torre Ostrander, piano 40.
+
+| | Scelta | Va a | Acid Rain |
+|---|---|---|---|
+| A | Aspetta che esca e prosegui senza fretta | `c6` Il piano dei server | 0% |
+| B | Copia il suo badge con il deck dalla porta | `c6` Il piano dei server | -5% |
+| C | Entra e fingi di essere una collega | `d7` La voce di Dalla | +5% |
+| D | Torna all'open space e nasconditi | `m2` La macchinetta del caffè | +5% |
+| 10 | *Successo critico* | `c6` Il piano dei server | -15% |
+| 1 | *Fallimento critico* | `d7` La voce di Dalla | +10% |
+
+### `m3` La sala di controllo
+
+Deviazione. 02:00, Torre Ostrander, piano 61.
+
+| | Scelta | Va a | Acid Rain |
+|---|---|---|---|
+| A | Aggira la sala e prosegui in silenzio | `c7` L'archivio Halcyon | 0% |
+| B | Entra e disattiva i monitor del tecnico | `c7` L'archivio Halcyon | -5% |
+| C | Sveglia il tecnico e fingi di essere del turno | `d5` Il cane di ghiaccio | +5% |
+| D | Aspetta che si sposti da solo | `m3` La sala di controllo | +5% |
+| 10 | *Successo critico* | `c7` L'archivio Halcyon | -15% |
+| 1 | *Fallimento critico* | `d5` Il cane di ghiaccio | +10% |
+
+### `m4` La stanza dell'ostaggio
+
+Deviazione. 02:48, Torre Ostrander, piano 55.
+
+| | Scelta | Va a | Acid Rain |
+|---|---|---|---|
+| A | Liberala e portala con te | `c9` La discesa | 0% |
+| B | Chiedile cosa sa prima di liberarla | `c9` La discesa | +5% |
+| C | Lasciala lì e vai avanti | `d6` Il corridoio blindato | +5% |
+| D | Chiama la sicurezza per liberarla | `m4` La stanza dell'ostaggio | +10% |
+| 10 | *Successo critico* | `c9` La discesa | -15% |
+| 1 | *Fallimento critico* | `d6` Il corridoio blindato | +10% |
+
+### `m5` Il messaggio di Teo
+
+Deviazione. 03:35, Tetto, Downtown.
+
+| | Scelta | Va a | Acid Rain |
+|---|---|---|---|
+| A | Prendi la scala che Teo ti indica | `c10` Il tetto del mondo | 0% |
+| B | Chiama Teo e chiedigli cosa intende per «non è sola» | `c10` Il tetto del mondo | +5% |
+| C | Prendi la passerella centrale | `d8` I droni della torre | +5% |
+| D | Resta sul tetto a osservare | `m5` Il messaggio di Teo | +5% |
+| 10 | *Successo critico* | `c10` Il tetto del mondo | -15% |
+| 1 | *Fallimento critico* | `d8` I droni della torre | +10% |
 
 ## Finali
 

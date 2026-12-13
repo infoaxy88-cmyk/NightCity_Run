@@ -21,7 +21,7 @@ Mappa dell'albero delle scelte. File generato da `tools/gen-tree.js`, non modifi
 
 ## Serie ideale
 
-`c1` La chiave di Teo → `c2` Il Mercato Notturno → `c3` Bancarella 41 → `c4` Il furgone nero → `c5` Combat Zone → `c6` La porta della clinica → `c7` Teo → `c8` Il blitz → `c9` La fuga nel tunnel → `c10` Il ponte del mercato → `e1` Il segnale su Night City
+`c1` La chiave di Teo → `c2` Il Mercato Notturno → `m1` Il venditore di cavi → `c3` Bancarella 41 → `m2` Il ripper di Japantown → `c4` Il furgone nero → `c5` Combat Zone → `m3` Il bar del confine → `c6` La porta della clinica → `c7` Teo → `m4` Il piano di Haze → `c8` Il blitz → `c9` La fuga nel tunnel → `m5` Il segnale di Mako → `c10` Il ponte del mercato → `e1` Il segnale su Night City
 
 ## Diagramma
 
@@ -45,6 +45,11 @@ flowchart TD
   c8["c8: Il blitz"]
   c9["c9: La fuga nel tunnel"]
   c10["c10: Il ponte del mercato"]
+  m1["m1: Il venditore di cavi"]
+  m2["m2: Il ripper di Japantown"]
+  m3["m3: Il bar del confine"]
+  m4["m4: Il piano di Haze"]
+  m5["m5: Il segnale di Mako"]
   e1(["e1: Il segnale su Night City"])
   e2(["e2: La protezione di Dalla"])
   e3(["e3: Il runner di Mako"])
@@ -58,21 +63,21 @@ flowchart TD
   d1 -->|"C +5"| d2
   d1 -->|"D +5"| e4
   d2 ==>|"A -5"| c2
-  d2 -->|"C +5"| c3
+  d2 -->|"C +5"| m1
   d2 -->|"D +5"| d2
-  c2 ==>|"A 0"| c3
+  c2 ==>|"A 0"| m1
   c2 -->|"B +5"| d3
   c2 -->|"D +5"| c2
-  d3 ==>|"A -10"| c3
+  d3 ==>|"A -10"| m1
   d3 -->|"B +5"| d5
-  c3 ==>|"A 0"| c4
+  c3 ==>|"A 0"| m2
   c3 -->|"B +5"| d4
   c3 -->|"D +5"| d5
-  d4 ==>|"A 0"| c4
+  d4 ==>|"A 0"| m2
   d4 -->|"C +5"| c5
   d4 -->|"D +5"| d5
   d5 ==>|"A 0"| c5
-  d5 -->|"B -5"| c4
+  d5 -->|"B -5"| m2
   d5 -->|"C +10"| d6
   d5 -->|"D +5"| d5
   c4 ==>|"A 0"| c5
@@ -80,30 +85,45 @@ flowchart TD
   d6 ==>|"A -5"| c5
   d6 -->|"C +10"| d7
   d6 -->|"D +5"| d6
-  c5 ==>|"A 0"| c6
+  c5 ==>|"A 0"| m3
   c5 -->|"B +5"| c5
   c5 -->|"D +5"| d7
   d7 ==>|"A -5"| c7
-  d7 -->|"C 0"| c6
+  d7 -->|"C 0"| m3
   d7 -->|"D +10"| d8
   c6 ==>|"A 0"| c7
   c6 -->|"B +5"| c6
   c6 -->|"D +5"| d8
   d8 ==>|"A 0"| c7
-  d8 -->|"C 0"| c6
+  d8 -->|"C 0"| m3
   d8 -->|"D +5"| d8
-  c7 ==>|"A 0"| c8
+  c7 ==>|"A 0"| m4
   c7 -->|"B +5"| d8
   c7 -->|"D +5"| c7
   c8 ==>|"A 0"| c9
   c8 -->|"C +10"| d8
   c8 -->|"D +5"| c8
-  c9 ==>|"A 0"| c10
+  c9 ==>|"A 0"| m5
   c9 -->|"C +10"| d8
   c10 ==>|"A 0"| e1
   c10 -->|"B 0"| e3
   c10 -->|"C 0"| e2
   c10 -->|"D 0"| e4
+  m1 ==>|"A 0"| c3
+  m1 -->|"C +5"| d3
+  m1 -->|"D +5"| m1
+  m2 ==>|"A 0"| c4
+  m2 -->|"C +5"| d5
+  m2 -->|"D +5"| m2
+  m3 ==>|"A 0"| c6
+  m3 -->|"C +5"| d6
+  m3 -->|"D +5"| m3
+  m4 ==>|"A 0"| c8
+  m4 -->|"C +5"| d8
+  m4 -->|"D +5"| m4
+  m5 ==>|"A 0"| c10
+  m5 -->|"C +5"| c9
+  m5 -->|"D +5"| m5
 ```
 
 Linea doppia = serie ideale. I rami critici sono nelle tabelle sotto.
@@ -120,7 +140,7 @@ Deviazione. 22:10, Officina, Little Kabuki.
 | B | Chiama Dalla e dille che hai un messaggio di Teo | `d1` Dalla al telefono | +5% |
 | C | Traccia il messaggio con il deck per capire da dove arriva | `d2` Occhi sul cielo | +5% |
 | D | Aspetta la mattina per decidere con calma | `c1` La chiave di Teo | +5% |
-| 10 | *Successo critico* | `c3` Bancarella 41 | -10% |
+| 10 | *Successo critico* | `m1` Il venditore di cavi | -10% |
 | 1 | *Fallimento critico* | `d2` Occhi sul cielo | +10% |
 
 ### `d1` Dalla al telefono
@@ -144,7 +164,7 @@ Deviazione. 22:30, Little Kabuki, sopra i tetti.
 |---|---|---|---|
 | A | Abbatti il drone con un colpo silenziato | `c2` Il Mercato Notturno | -5% |
 | B | Hackera il drone e dagli una rotta falsa | `c2` Il Mercato Notturno | -10% |
-| C | Segui il suo segnale fino all'operatore | `c3` Bancarella 41 | +5% |
+| C | Segui il suo segnale fino all'operatore | `m1` Il venditore di cavi | +5% |
 | D | Ignora il drone e vai avanti | `d2` Occhi sul cielo | +5% |
 | 10 | *Successo critico* | `c2` Il Mercato Notturno | -15% |
 | 1 | *Fallimento critico* | `d5` Inseguimento tra i banchi | +10% |
@@ -155,11 +175,11 @@ Deviazione. 22:50, Japantown.
 
 | | Scelta | Va a | Acid Rain |
 |---|---|---|---|
-| A | Mescolati alla folla e avvicinati alla bancarella 41 con calma | `c3` Bancarella 41 | 0% |
+| A | Mescolati alla folla e avvicinati alla bancarella 41 con calma | `m1` Il venditore di cavi | 0% |
 | B | Fendi la folla dritto verso la bancarella | `d3` Il borseggiatore | +5% |
 | C | Scansiona la folla con il deck | `d3` Il borseggiatore | +5% |
 | D | Osserva da un angolo prima di muoverti | `c2` Il Mercato Notturno | +5% |
-| 10 | *Successo critico* | `c3` Bancarella 41 | -10% |
+| 10 | *Successo critico* | `m1` Il venditore di cavi | -10% |
 | 1 | *Fallimento critico* | `d3` Il borseggiatore | +10% |
 
 ### `d3` Il borseggiatore
@@ -168,11 +188,11 @@ Deviazione. 23:00, Japantown.
 
 | | Scelta | Va a | Acid Rain |
 |---|---|---|---|
-| A | Segui il segnale dell'Agent con il deck | `c3` Bancarella 41 | -10% |
+| A | Segui il segnale dell'Agent con il deck | `m1` Il venditore di cavi | -10% |
 | B | Insegui il ragazzino tra la folla | `d5` Inseguimento tra i banchi | +5% |
-| C | Paga i venditori per bloccarlo | `c3` Bancarella 41 | -5% |
-| D | Lascia perdere l'Agent e vai alla bancarella | `c3` Bancarella 41 | +5% |
-| 10 | *Successo critico* | `c3` Bancarella 41 | -15% |
+| C | Paga i venditori per bloccarlo | `m1` Il venditore di cavi | -5% |
+| D | Lascia perdere l'Agent e vai alla bancarella | `m1` Il venditore di cavi | +5% |
+| 10 | *Successo critico* | `m1` Il venditore di cavi | -15% |
 | 1 | *Fallimento critico* | `d5` Inseguimento tra i banchi | +10% |
 
 ### `c3` Bancarella 41
@@ -181,9 +201,9 @@ Deviazione. 23:15, Mercato Notturno, Japantown.
 
 | | Scelta | Va a | Acid Rain |
 |---|---|---|---|
-| A | Mostrale la chiave e chiedile dove si nasconde Teo | `c4` Il furgone nero | 0% |
+| A | Mostrale la chiave e chiedile dove si nasconde Teo | `m2` Il ripper di Japantown | 0% |
 | B | Chiedile prima se qualcuno la sta cercando | `d4` Sib ha paura | +5% |
-| C | Pagala con 200 eddies per avere una risposta rapida | `c4` Il furgone nero | 0% |
+| C | Pagala con 200 eddies per avere una risposta rapida | `m2` Il ripper di Japantown | 0% |
 | D | Prendi la chiave e vai a cercare da solo | `d5` Inseguimento tra i banchi | +5% |
 | 10 | *Successo critico* | `c5` Combat Zone | -15% |
 | 1 | *Fallimento critico* | `d5` Inseguimento tra i banchi | +10% |
@@ -194,8 +214,8 @@ Deviazione. 23:20, Mercato Notturno, Japantown.
 
 | | Scelta | Va a | Acid Rain |
 |---|---|---|---|
-| A | Prendila per il polso e portala nel retro della bancarella | `c4` Il furgone nero | 0% |
-| B | Parlale con calma, abbassa la voce | `c4` Il furgone nero | -5% |
+| A | Prendila per il polso e portala nel retro della bancarella | `m2` Il ripper di Japantown | 0% |
+| B | Parlale con calma, abbassa la voce | `m2` Il ripper di Japantown | -5% |
 | C | Offri un lavoro: tienila lontana dal mercato per qualche ora | `c5` Combat Zone | +5% |
 | D | Lasciala andare e cercala dopo | `d5` Inseguimento tra i banchi | +5% |
 | 10 | *Successo critico* | `c5` Combat Zone | -15% |
@@ -208,7 +228,7 @@ Deviazione. 23:30, Mercato Notturno, Japantown.
 | | Scelta | Va a | Acid Rain |
 |---|---|---|---|
 | A | Corri verso il vicolo a sud | `c5` Combat Zone | 0% |
-| B | Spegni le luci del mercato con il deck | `c4` Il furgone nero | -5% |
+| B | Spegni le luci del mercato con il deck | `m2` Il ripper di Japantown | -5% |
 | C | Resta e affronta gli inseguitori | `d6` Il pedaggio dei Cani di Ferro | +10% |
 | D | Nasconditi in un banco di tessuti | `d5` Inseguimento tra i banchi | +5% |
 | 10 | *Successo critico* | `c5` Combat Zone | -20% |
@@ -237,7 +257,7 @@ Deviazione. 00:05, Confine del Combat Zone.
 | B | Di' che ti manda Sib e che stai andando da Haze | `c5` Combat Zone | -10% |
 | C | Attacca il capobanda per primo | `d7` Il dottor Haze | +10% |
 | D | Indietreggia e cerca un'altra strada | `d6` Il pedaggio dei Cani di Ferro | +5% |
-| 10 | *Successo critico* | `c6` La porta della clinica | -20% |
+| 10 | *Successo critico* | `m3` Il bar del confine | -20% |
 | 1 | *Fallimento critico* | `d7` Il dottor Haze | +10% |
 
 ### `c5` Combat Zone
@@ -246,9 +266,9 @@ Deviazione. 00:20, Combat Zone, Night City.
 
 | | Scelta | Va a | Acid Rain |
 |---|---|---|---|
-| A | Avvicinati con calma e bussa tre volte | `c6` La porta della clinica | 0% |
+| A | Avvicinati con calma e bussa tre volte | `m3` Il bar del confine | 0% |
 | B | Controlla prima che nessuno ti segua | `c5` Combat Zone | +5% |
-| C | Hackera la telecamera e guarda dentro | `c6` La porta della clinica | -5% |
+| C | Hackera la telecamera e guarda dentro | `m3` Il bar del confine | -5% |
 | D | Entra dal retro, per un vicolo laterale | `d7` Il dottor Haze | +5% |
 | 10 | *Successo critico* | `c7` Teo | -20% |
 | 1 | *Fallimento critico* | `d7` Il dottor Haze | +10% |
@@ -261,7 +281,7 @@ Deviazione. 00:35, Clinica di Haze, Combat Zone.
 |---|---|---|---|
 | A | Mostra la chiave di Teo e di' il tuo nome | `c7` Teo | -5% |
 | B | Di' che ti manda Sib | `c7` Teo | -10% |
-| C | Alza le mani e parla piano | `c6` La porta della clinica | 0% |
+| C | Alza le mani e parla piano | `m3` Il bar del confine | 0% |
 | D | Punta la pistola contro di lui | `d8` Il corridoio in fiamme | +10% |
 | 10 | *Successo critico* | `c7` Teo | -20% |
 | 1 | *Fallimento critico* | `d8` Il corridoio in fiamme | +10% |
@@ -287,7 +307,7 @@ Deviazione. 01:10, Clinica di Haze, Combat Zone.
 |---|---|---|---|
 | A | Corri attraverso le fiamme verso la voce | `c7` Teo | 0% |
 | B | Spegni l'impianto elettrico con il deck | `c7` Teo | -10% |
-| C | Torna indietro e cerca un'altra uscita | `c6` La porta della clinica | 0% |
+| C | Torna indietro e cerca un'altra uscita | `m3` Il bar del confine | 0% |
 | D | Aspetta che il fuoco si abbassi | `d8` Il corridoio in fiamme | +5% |
 | 10 | *Successo critico* | `c7` Teo | -20% |
 | 1 | *Fallimento critico* | `c7` Teo | +10% |
@@ -298,12 +318,12 @@ Deviazione. 01:20, Clinica di Haze, Combat Zone.
 
 | | Scelta | Va a | Acid Rain |
 |---|---|---|---|
-| A | Credigli e chiedigli il piano per uscire dal Combat Zone | `c8` Il blitz | 0% |
+| A | Credigli e chiedigli il piano per uscire dal Combat Zone | `m4` Il piano di Haze | 0% |
 | B | Chiedi a Haze di analizzare il chip prima di muoverti | `d8` Il corridoio in fiamme | +5% |
-| C | Esigi di sapere tutto di Dalla | `c8` Il blitz | +5% |
+| C | Esigi di sapere tutto di Dalla | `m4` Il piano di Haze | +5% |
 | D | Rifiuta di muoverti finché non dorme un po' | `c7` Teo | +5% |
-| 10 | *Successo critico* | `c8` Il blitz | -20% |
-| 1 | *Fallimento critico* | `c8` Il blitz | +10% |
+| 10 | *Successo critico* | `m4` Il piano di Haze | -20% |
+| 1 | *Fallimento critico* | `m4` Il piano di Haze | +10% |
 
 ### `c8` Il blitz
 
@@ -324,11 +344,11 @@ Deviazione. 02:10, Tunnel di servizio, Combat Zone.
 
 | | Scelta | Va a | Acid Rain |
 |---|---|---|---|
-| A | Prendi la strada a sinistra, verso il Mercato Notturno | `c10` Il ponte del mercato | 0% |
-| B | Metti fuori uso il quadro elettrico per fermare l'inseguimento | `c10` Il ponte del mercato | -5% |
+| A | Prendi la strada a sinistra, verso il Mercato Notturno | `m5` Il segnale di Mako | 0% |
+| B | Metti fuori uso il quadro elettrico per fermare l'inseguimento | `m5` Il segnale di Mako | -5% |
 | C | Prendi il collettore a destra e tenta di uscire dalla città | `d8` Il corridoio in fiamme | +10% |
 | D | Sfida la squadra in una zona di tiro dal tunnel | `d8` Il corridoio in fiamme | +10% |
-| 10 | *Successo critico* | `c10` Il ponte del mercato | -20% |
+| 10 | *Successo critico* | `m5` Il segnale di Mako | -20% |
 | 1 | *Fallimento critico* | `d8` Il corridoio in fiamme | +10% |
 
 ### `c10` Il ponte del mercato
@@ -343,6 +363,71 @@ Deviazione. 03:20, Ponte del Mercato Notturno, Japantown.
 | D | Lascia Teo e fuggi da sola | `e4` Teo è perso | 0% |
 | 10 | *Successo critico* | `e1` Il segnale su Night City | -20% |
 | 1 | *Fallimento critico* | `e5` Flatline sul ponte | +10% |
+
+### `m1` Il venditore di cavi
+
+Deviazione. 23:05, Mercato Notturno, Japantown.
+
+| | Scelta | Va a | Acid Rain |
+|---|---|---|---|
+| A | Ringrazialo e chiedigli chi la sta cercando | `c3` Bancarella 41 | 0% |
+| B | Compra un cavo e mettilo in tasca senza parlare | `c3` Bancarella 41 | +5% |
+| C | Chiedigli di avvisare Sib del tuo arrivo | `d3` Il borseggiatore | +5% |
+| D | Ignoralo e prosegui | `m1` Il venditore di cavi | +5% |
+| 10 | *Successo critico* | `c3` Bancarella 41 | -15% |
+| 1 | *Fallimento critico* | `d5` Inseguimento tra i banchi | +10% |
+
+### `m2` Il ripper di Japantown
+
+Deviazione. 23:35, Retro del Mercato, Japantown.
+
+| | Scelta | Va a | Acid Rain |
+|---|---|---|---|
+| A | Fai sistemare l'armorjack e paga | `c4` Il furgone nero | 0% |
+| B | Compra una dose di stimolanti per correre meglio | `c4` Il furgone nero | +5% |
+| C | Chiedi informazioni sulla clinica di Haze | `d5` Inseguimento tra i banchi | +5% |
+| D | Aspetta fuori dalla baracca | `m2` Il ripper di Japantown | +5% |
+| 10 | *Successo critico* | `c4` Il furgone nero | -15% |
+| 1 | *Fallimento critico* | `d5` Inseguimento tra i banchi | +10% |
+
+### `m3` Il bar del confine
+
+Deviazione. 00:25, Bordo del Combat Zone.
+
+| | Scelta | Va a | Acid Rain |
+|---|---|---|---|
+| A | Siediti e chiedigli cosa sa | `c6` La porta della clinica | 0% |
+| B | Paga da bere al barista in cambio di un favore | `c6` La porta della clinica | +5% |
+| C | Ignora l'uomo e vai avanti | `d6` Il pedaggio dei Cani di Ferro | +5% |
+| D | Aspetta e osserva chi entra e chi esce | `m3` Il bar del confine | +5% |
+| 10 | *Successo critico* | `c6` La porta della clinica | -15% |
+| 1 | *Fallimento critico* | `d6` Il pedaggio dei Cani di Ferro | +10% |
+
+### `m4` Il piano di Haze
+
+Deviazione. 01:30, Clinica di Haze, Combat Zone.
+
+| | Scelta | Va a | Acid Rain |
+|---|---|---|---|
+| A | Aiuta Haze a preparare il tunnel | `c8` Il blitz | 0% |
+| B | Aiuta Teo a rimettersi in piedi | `c8` Il blitz | +5% |
+| C | Controlla il tetto per eventuali pattuglie | `d8` Il corridoio in fiamme | +5% |
+| D | Resta in silenzio e ascolta | `m4` Il piano di Haze | +5% |
+| 10 | *Successo critico* | `c8` Il blitz | -15% |
+| 1 | *Fallimento critico* | `d8` Il corridoio in fiamme | +10% |
+
+### `m5` Il segnale di Mako
+
+Deviazione. 03:00, Tunnel sotto il Mercato.
+
+| | Scelta | Va a | Acid Rain |
+|---|---|---|---|
+| A | Ignora il messaggio e prosegui | `c10` Il ponte del mercato | 0% |
+| B | Rispondi a Mako e prendi tempo | `c10` Il ponte del mercato | +5% |
+| C | Traccia il segnale di Mako con il deck | `c9` La fuga nel tunnel | +5% |
+| D | Spegni l'Agent e aspetta nel buio | `m5` Il segnale di Mako | +5% |
+| 10 | *Successo critico* | `c10` Il ponte del mercato | -15% |
+| 1 | *Fallimento critico* | `c9` La fuga nel tunnel | +10% |
 
 ## Finali
 

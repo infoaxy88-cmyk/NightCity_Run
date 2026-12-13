@@ -10,7 +10,8 @@
     "patches.js",
     "outcomes1.js",
     "outcomes2.js",
-    "brief.js"
+    "brief.js",
+    "extra.js"
   ],
   "blurb": "Il deck di Teo al Molo 9"
 }
