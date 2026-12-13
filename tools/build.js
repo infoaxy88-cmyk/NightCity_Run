@@ -16,7 +16,7 @@ t = t.replace("{{HUB}}", process.env.HUB_URL || "index.html");
 t = t.replace("{{NEXT}}", String(meta.number + 1));
 t = t.replace('const KEY = "ncrun.ch1.v1";', `const KEY = "${meta.storageKey}";`);
 t = t.split('scene: "s1"').join(`scene: "${meta.start}"`);
-const full = '<!doctype html>\n<html lang="it">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n</head>\n<body>\n' + t + "\n</body>\n</html>\n";
+const full = '<!doctype html>\n<html lang="it">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<link rel="manifest" href="manifest.webmanifest">\n<meta name="theme-color" content="#090a10">\n<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">\n<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="mobile-web-app-capable" content="yes">\n</head>\n<body>\n' + t + "\n<script>if (\"serviceWorker\" in navigator && /^https?:$/.test(location.protocol)) window.addEventListener(\"load\", function () { navigator.serviceWorker.register(\"sw.js\").catch(function () {}); });</script>\n</body>\n</html>\n";
 const out = path.join(root, `ch${meta.number}.html`);
 fs.writeFileSync(out, full);
 if (process.env.FRAGMENT_OUT) fs.writeFileSync(process.env.FRAGMENT_OUT, t);

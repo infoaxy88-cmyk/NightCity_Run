@@ -1,0 +1,661 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#090a10">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+</head>
+<body>
+<title>Night City Run 6</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: one narrow story column over a fixed weather layer; the sky and rain follow the Acid Rain gauge.
+   Committed single look (night city), so the dark palette sits on bare :root. */
+:root {
+  --bg: #090a10;
+  --panel: #13131c;
+  --panel2: #1a1a26;
+  --line: #2b2b3a;
+  --ink: #e9e4da;
+  --muted: #9a97a8;
+  --red: #ff3355;
+  --red-dim: #3d1220;
+  --yellow: #f6d82b;
+  --cyan: #3ad6d0;
+  --green: #7be05c;
+  --display: "Chakra Petch", system-ui, sans-serif;
+  --body: "IBM Plex Sans", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --sky: 0;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg); color: var(--ink);
+  font: 16px/1.6 var(--body);
+  padding-block: 0;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+#sky, #rain { position: fixed; inset: 0; pointer-events: none; }
+#sky { z-index: 0; transition: opacity .8s; }
+#rain { z-index: 0; width: 100%; height: 100%; }
+.app { position: relative; z-index: 1; max-width: 760px; margin: 0 auto; padding-block: 16px 40px; display: grid; gap: 16px; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+
+.top { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: end; justify-content: space-between; }
+.brand h1 { margin: 0; font: 700 1.6rem/1 var(--display); letter-spacing: .05em; }
+.brand h1 span { color: var(--red); margin-left: .3em; }
+.brand p { margin: 4px 0 0; color: var(--muted); font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; }
+.ghost { background: transparent; border: 1px solid var(--line); border-radius: 4px; padding: 6px 12px; font-size: .85rem; transition: border-color .15s; }
+.tbtns { display: flex; flex-wrap: wrap; gap: 8px; }
+a.ghost { color: inherit; text-decoration: none; display: inline-block; }
+.ghost:hover { border-color: var(--red); }
+
+/* acid rain gauge */
+.gauge { background: #0d0e16cc; border: 1px solid var(--line); border-radius: 4px; padding: 10px 14px; display: grid; gap: 6px; backdrop-filter: blur(3px); }
+.gtop { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; font-family: var(--mono); font-size: .8rem; }
+.gtop b { font: 600 .8rem var(--display); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.gtop .pct { font-size: 1.3rem; font-weight: 500; color: var(--ink); }
+.gtop .state { margin-right: auto; color: var(--muted); }
+.gtop .delta { min-width: 3.4em; text-align: right; }
+.delta.up { color: #ff7088; } .delta.down { color: var(--green); }
+.track { position: relative; height: 10px; border: 1px solid var(--line); border-radius: 2px; background: var(--panel2); overflow: hidden; }
+.track i { position: absolute; inset: 0 auto 0 0; width: 0; background: linear-gradient(90deg, var(--cyan), var(--green) 55%, var(--yellow) 80%, var(--red)); transition: width .6s; }
+.ticks { display: flex; justify-content: space-between; font: .65rem var(--mono); color: var(--muted); }
+
+/* scene card */
+.card { background: #101018ee; border: 1px solid var(--line); border-top: 3px solid var(--red); border-radius: 4px; padding: 18px; display: grid; gap: 14px; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px; font: .72rem var(--mono); color: var(--cyan); letter-spacing: .08em; text-transform: uppercase; }
+.meta span { border: 1px solid var(--line); border-radius: 3px; padding: 2px 8px; }
+.card h2 { margin: 0; font: 600 1.45rem/1.2 var(--display); letter-spacing: .03em; text-wrap: balance; }
+.story p { margin: 0 0 .85em; max-width: 65ch; overflow-wrap: anywhere; }
+.story p:last-child { margin-bottom: 0; }
+.outcome { border: 1px solid var(--line); border-left: 3px solid var(--cyan); background: #0e1418; border-radius: 4px; padding: 10px 14px; display: grid; gap: 6px; }
+.outcome .oh { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font: .78rem var(--mono); color: var(--muted); }
+.outcome .oh .ok { font: 600 .9rem var(--display); color: var(--red); }
+.outcome .oh .pick { flex: 1 1 200px; min-width: 0; color: var(--ink); overflow-wrap: anywhere; }
+.outcome .oh .rl { color: var(--cyan); }
+.outcome .ot { font: 600 .72rem var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--cyan); }
+.outcome p { margin: 0; overflow-wrap: anywhere; }
+.outcome.cs { border-color: var(--yellow); border-left-color: var(--yellow); background: #1d1a0c; }
+.outcome.cs .ot, .outcome.cs .rl { color: var(--yellow); }
+.outcome.cf { border-color: var(--red); border-left-color: var(--red); background: var(--red-dim); }
+.outcome.cf .ot, .outcome.cf .rl { color: #ff7088; }
+.choices { display: grid; gap: 8px; }
+.choice { display: flex; gap: 12px; align-items: baseline; text-align: left; background: var(--panel2); border: 1px solid var(--line); border-radius: 4px; padding: 10px 14px; transition: border-color .15s, background .15s; }
+.choice:hover:not(:disabled) { border-color: var(--red); background: #211c2a; }
+.choice:disabled { opacity: .5; cursor: default; }
+.choice .k { font: 600 .9rem var(--display); color: var(--red); min-width: 1.2em; }
+.choice .l { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.choice.picked { border-color: var(--yellow); opacity: 1; }
+.dice { display: none; align-items: center; gap: 14px; border: 1px dashed var(--yellow); border-radius: 4px; padding: 10px 14px; }
+.dice.on { display: flex; }
+.die { width: 52px; height: 52px; display: grid; place-items: center; border: 2px solid var(--yellow); border-radius: 8px; font: 600 1.5rem var(--display); color: var(--yellow); background: #1d1a0c; flex: none; }
+.dice .msg { font: .85rem var(--mono); color: var(--muted); }
+.cont { justify-self: start; background: var(--red); border: 1px solid var(--red); color: #19040a; font: 600 .95rem var(--display); letter-spacing: .06em; border-radius: 4px; padding: 8px 18px; }
+.cont:hover { background: #ff5572; }
+.hint { color: var(--muted); font-size: .8rem; margin: 0; }
+.luckrow { display: flex; align-items: center; gap: 10px; font: .85rem var(--mono); color: var(--muted); border: 1px dashed var(--line); border-radius: 4px; padding: 8px 12px; cursor: pointer; }
+.luckrow input { width: 18px; height: 18px; accent-color: var(--yellow); flex: none; }
+.luckrow.off { opacity: .5; cursor: default; }
+.luckrow b { color: var(--yellow); font-weight: 500; }
+.brief { background: #0d0e16cc; border: 1px solid var(--line); border-left: 3px solid var(--cyan); border-radius: 4px; padding: 12px 14px; display: grid; gap: 8px; }
+.brief h3 { margin: 0; font: 600 .78rem var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--cyan); }
+.brief p { margin: 0; font-size: .92rem; color: var(--muted); }
+.charbox { background: #0d0e16cc; border: 1px solid var(--line); border-radius: 4px; padding: 8px 14px; }
+.charbox summary { cursor: pointer; font: 600 .85rem var(--display); letter-spacing: .12em; text-transform: uppercase; color: var(--cyan); }
+.charbox .cg { display: grid; gap: 12px; margin-top: 10px; }
+.charbox h3 { margin: 0 0 4px; font: 600 .72rem var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.charbox .st { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.charbox .st div { text-align: center; background: var(--panel2); border: 1px solid var(--line); border-radius: 3px; padding: 3px 0; }
+.charbox .st b { display: block; font: .65rem var(--display); color: var(--muted); letter-spacing: .1em; font-weight: 600; }
+.charbox .st span { font: 1rem var(--mono); }
+.charbox .st .up span { color: var(--green); }
+.charbox ul { margin: 0; padding-left: 1.2em; font-size: .88rem; display: grid; gap: 2px; }
+.charbox .sk { display: flex; flex-wrap: wrap; gap: 4px 6px; }
+.charbox .sk span { font: .75rem var(--mono); border: 1px solid var(--line); border-radius: 3px; padding: 2px 7px; }
+.charbox .sk span.up { border-color: var(--green); color: var(--green); }
+.charbox .note { color: var(--muted); font-size: .8rem; margin: 0; }
+.pickbtn { text-align: left; background: var(--panel2); border: 1px solid var(--line); border-radius: 4px; padding: 10px 14px; display: grid; gap: 2px; transition: border-color .15s; }
+.pickbtn:hover { border-color: var(--red); }
+.pickbtn b { font: 600 .95rem var(--display); }
+.pickbtn small { color: var(--muted); font-size: .8rem; }
+
+/* end screens */
+.end.storm { border-top-color: var(--yellow); }
+.end.good { border-top-color: var(--green); }
+.end.bad { border-top-color: var(--red); }
+.tag { font: 600 .78rem var(--display); letter-spacing: .16em; text-transform: uppercase; }
+.tag.good { color: var(--green); } .tag.mid { color: var(--cyan); } .tag.bad { color: #ff7088; } .tag.storm { color: var(--yellow); }
+.stats { display: flex; flex-wrap: wrap; gap: 6px 18px; font: .8rem var(--mono); color: var(--muted); }
+.stats b { color: var(--ink); font-weight: 500; }
+
+details.diary { background: #0d0e16cc; border: 1px solid var(--line); border-radius: 4px; padding: 8px 14px; color: var(--muted); }
+details.diary summary { cursor: pointer; font-size: .85rem; }
+.diary ol { margin: 10px 0 2px; padding-left: 1.4em; font: .8rem var(--mono); display: grid; gap: 3px; }
+.diary li span { color: var(--muted); }
+@media (max-width: 520px) { .card { padding: 14px; } .card h2 { font-size: 1.25rem; } .brand h1 { font-size: 1.35rem; } }
+@media (prefers-reduced-motion: reduce) { .track i, #sky { transition: none; } }
+</style>
+
+<div id="sky"></div>
+<canvas id="rain" aria-hidden="true"></canvas>
+<div class="app">
+  <header class="top">
+    <div class="brand"><h1>NIGHT CITY<span>RUN</span></h1><p>Capitolo 6 &middot; Il debito di Mira</p></div>
+    <div class="tbtns"><a class="ghost" id="hub" href="https://claude.ai/artifact/3r58iAmemctALjwPkf79Jv">Selezione Capitoli</a><button class="ghost" id="restart" type="button">Ricomincia</button></div>
+  </header>
+  <section class="gauge" aria-label="Acid Rain">
+    <div class="gtop"><b>Acid Rain</b><span class="state" id="gstate"></span><span class="delta" id="gdelta"></span><span class="pct" id="gpct">0%</span></div>
+    <div class="track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="gbar"><i id="gfill"></i></div>
+    <div class="ticks"><span>0</span><span>25</span><span>50</span><span>75</span><span>100 tifone</span></div>
+  </section>
+  <details class="charbox" id="charbox" hidden></details>
+  <main id="view"></main>
+  <details class="diary" id="diary"><summary>Diario della run</summary><ol id="dlist"></ol></details>
+</div>
+
+<script>
+(() => {
+"use strict";
+const SCENES = {}, ENDINGS = {}, INTROS = {}, START = [];
+let CHAR = null, TYPHOON = null, BRIEF = null;
+const FEAT = {"luck":6};
+Object.assign(SCENES, {
+c1: { t: "Un nome e un invito", time: "19:00", loc: "Officina, Little Kabuki",
+ txt: `Il nome che Teo ti ha dato sul ciglio della duna è anche quello che vedi sul tuo schermo: Adrian Kessler, vicepresidente della Redwood Consolidated. Sette anni fa ha commissionato il lavoro in cui è morta Mira, e poi ha pagato Voss per far dimenticare tutto a te.\n\nStasera dà un gala di beneficenza all'attico della sua torre, nella Corporate Zone: la «Serata della Memoria». Ironia a parte, è l'unica occasione in cui sarà circondato da ospiti e non da guardie.\n\nHai ancora poche ore per decidere come entrare.`,
+ ch: [["Cerca la lista degli invitati e scegli un'identità", "c2", 0, "Il deck apre la lista. Tra i nomi ce n'è uno che nessuno conosce: una donatrice anonima. Sarà il tuo nome per stasera."],
+      ["Chiama Teo e digli dove stai andando", "d1", 5, "Teo ascolta in silenzio, poi dice piano: «No.» E non è un consiglio, è una preghiera."],
+      ["Hackera il server del gala e cancella i controlli", "c2", -5, "Per mezz'ora il tuo deck lavora sul server degli eventi. I controlli all'ingresso saranno più leggeri di quanto Kessler immagina."],
+      ["Aspetta ancora un po' per essere sicura", "c1", 5, "Rimandi. La pioggia acida sfiora i vetri e l'orologio non aspetta nessuno."]],
+ cs: ["Un messaggio anonimo ti arriva sull'Agent: un invito personale e un percorso per la servitù. Qualcuno vuole che tu arrivi.", "c3", -15],
+ cf: ["Il deck segnala un'intrusione: Kessler ha un sistema che avvisa chi cerca il suo nome.", "d1", 10] },
+
+d1: { t: "La voce di Teo", time: "19:20", loc: "Officina, Little Kabuki",
+ txt: `Teo ti prega di non andare. «Kessler ha mezzo consiglio comunale nel salotto,» dice. «Se muori stasera, nessuno saprà mai perché. Aspetta. Facciamolo bene, io e te.»\n\nNon ha torto, ma ha anche sette anni di silenzio da farsi perdonare. Sullo sfondo senti la sua stanchezza.`,
+ ch: [["Ascoltalo e ti fai spiegare cosa sa di Kessler", "c2", 0, "Teo ti descrive gli uomini, le abitudini, il corridoio privato. Ti dà anche un nome: Hex, il capo della sicurezza."],
+      ["Digli che andrai comunque e riaggancia", "c2", -5, "Chiudi la chiamata. Il silenzio dell'officina ti pesa, ma ora sai che non ti fermerà."],
+      ["Chiedigli di venire con te", "d2", 5, "Teo esita, poi dice sì. Ma tra voi ora c'è una tensione che non c'era."],
+      ["Tienilo in linea e prendi tempo", "d1", 5, "Parlate ancora. Teo non smette di pregarti, e il tempo scivola."]],
+ cs: ["Teo ti manda una chiave di accesso alla rete della torre: «L'avevo da anni. Sperai di non doverla mai dare.»", "c3", -15],
+ cf: ["Teo urla il tuo nome, poi la linea cade. Qualcuno ha intercettato la chiamata.", "d2", 10] },
+
+d2: { t: "Il prezzo di Vesper", time: "20:00", loc: "Rooftop bar, Kabuki",
+ txt: `Vesper ti accoglie con un bicchiere di whisky e un sorriso stanco. «Per un attico del genere servono un abito, un nome e un invito,» dice. «Il tuo conto è già pesante, Nox.»\n\nSul tavolo ci sono tre buste, ognuna con un prezzo diverso. Dietro di lei, un cameriere si muove con troppa attenzione.`,
+ ch: [["Paga il prezzo pieno per la busta migliore", "c2", 0, "Vesper ti allunga una busta con un invito, un abito e un'identità di prima qualità. Non fa domande."],
+      ["Contratta e prendi la busta media", "c2", 5, "Vesper abbassa il prezzo, ma la busta media ha una piccola crepa nei dati. Qualcuno potrebbe notarla."],
+      ["Ruba una busta mentre lei guarda altrove", "d3", 10, "Le tue dita sono più veloci dei suoi occhi, ma non del cameriere. Qualcuno ti ha vista."],
+      ["Torna a casa e pensa a un altro piano", "d1", 0, "Torni in officina. Il tempo si accorcia e il telefono squilla."]],
+ cs: ["Vesper ti regala un invito personale: «Per Mira. L'ho conosciuta.» Le sue parole ti tolgono il fiato.", "c3", -20],
+ cf: ["Il cameriere era un agente di Kessler. Ti fa un cenno amichevole e sparisce.", "d3", 10] },
+
+c2: { t: "L'abito e il nome", time: "21:00", loc: "Boutique, Corporate Zone",
+ txt: `Una boutique aperta a quest'ora, dietro una vetrina di cristallo. Il sarto è un uomo anziano con le mani veloci e una giacca da ufficiale. Ha già il tuo abito pronto: nero, con le tasche nascoste e una stoffa che non fa rumore.\n\nSulla console c'è la tua nuova identità: Eleanor Voss-Lund, mecenate del settore tecnologico. Un nome costruito apposta per non farsi cercare troppo.`,
+ ch: [["Indossa l'abito e controlla l'identità con il deck", "c3", 0, "Il vestito ti sta come una seconda pelle. Il deck conferma che l'identità regge, almeno per una notte."],
+      ["Chiedi al sarto di nascondere una lama e un mini-deck", "c3", -5, "Il sarto non batte ciglio. Lama nel tacco, mini-deck nella manica. Sei pronta a tutto."],
+      ["Rifiuta l'abito e vai con i tuoi vestiti", "d3", 5, "Esci in giacca e stivali. I controlli all'ingresso ti guarderanno due volte."],
+      ["Aspetta che il sarto finisca altri lavori", "c2", 5, "Aspetti. Fuori la pioggia si fa più fitta e il tempo non perdona."]],
+ cs: ["Il sarto ti consegna anche una spilla: una chiave per l'ascensore privato. «Un regalo di Teo,» dice.", "c4", -20],
+ cf: ["Un campanello suona all'ingresso. Qualcuno ti ha seguita fin dentro la boutique.", "d3", 10] },
+
+d3: { t: "Il cancello", time: "21:40", loc: "Cancello della torre Redwood",
+ txt: `Un cancello di vetro blindato, due guardie in smoking e un lettore biometrico a regola d'arte. Davanti a te una fila di limousine, e dietro di te un uomo che ti ha guardato troppo a lungo.\n\nLa guardia più alta chiede il tuo invito. Se qualcosa non torna, lo capirà tra pochi secondi.`,
+ ch: [["Mostra l'invito con un sorriso sicuro", "c4", -5, "La guardia scansiona l'invito e annuisce. «Benvenuta, signora Voss-Lund.»"],
+      ["Falsifica il lettore con il deck", "c4", -10, "Il deck fa credere al lettore che il tuo volto sia quello di una donatrice nota. Il cancello si apre."],
+      ["Spingi oltre la guardia con un'aria annoiata", "d4", 10, "La guardia ti ferma con una mano. «Un momento, signora.» Il tono è cortese e freddo."],
+      ["Torna indietro e prova con un altro ingresso", "c3", 5, "Giri attorno alla torre. L'ingresso di servizio è peggio guardato, ma il tempo scorre."]],
+ cs: ["Una guardia riconosce la tua identità come quella di una famosa mecenate e ti scorta al piano senza chiedere nulla.", "c5", -20],
+ cf: ["Il lettore suona un allarme sordo. Due uomini in smoking ti prendono sotto braccio.", "d4", 10] },
+
+c3: { t: "Il salone del gala", time: "22:10", loc: "Attico Kessler, torre Redwood",
+ txt: `Il salone dell'attico è una cattedrale di vetro e luce calda, con cento invitati in abito da sera. Un quartetto d'archi suona vicino a una vetrata che affaccia su Night City. Camerieri in guanti bianchi servono champagne e sorrisi.\n\nAl centro, sotto un lampadario di cristallo, Adrian Kessler stringe mani con una calma che sembra studiata.`,
+ ch: [["Prendi un calice e muoviti tra gli ospiti con naturalezza", "c4", 0, "Ti mescoli al flusso degli ospiti. Nessuno ti guarda due volte: sei una donatrice come tante."],
+      ["Presentati a Kessler e dona un grosso assegno", "c4", 5, "Kessler ti stringe la mano, caldo e distratto. Ti ringrazia e ti guarda un attimo di troppo."],
+      ["Scansiona la stanza con il deck alla ricerca di sensori", "d4", 5, "Il deck mappa quaranta telecamere e sei uscite. Ma tre ospiti si voltano quando le mani ti si muovono sul polso."],
+      ["Osserva la sala da un angolo", "c3", 5, "Rimani vicino a una colonna. Ogni minuto in più è un'occasione persa."]],
+ cs: ["Una cameriera ti sfiora e ti sussurra: «Il suo ufficio è al piano di sopra.» Poi sparisce.", "c5", -20],
+ cf: ["Qualcuno nella folla ti riconosce: «Ma quella è la netrunner del file Halcyon!»", "d4", 10] },
+
+d4: { t: "Lo sguardo di Hex", time: "22:35", loc: "Attico Kessler, torre Redwood",
+ txt: `Un uomo alto, con un impianto oculare nero e un completo grigio, ti osserva dal fondo della sala. Si chiama Hex, il capo della sicurezza di Kessler. Si muove come un ragno: lentamente, poi di colpo.\n\nSe ti avvicina, ti riconosce. Se lo eviti, si insospettisce ancora di più.`,
+ ch: [["Vai incontro a Hex e fingi un saluto cortese", "c5", 0, "Gli porgi la mano. Hex la stringe, poi la lascia. «Benvenuta,» dice, e il suo occhio nero non ti molla."],
+      ["Allontanati verso la terrazza per perderlo", "c5", -5, "Esci sulla terrazza, nella pioggia sottile. Hex ti segue con lo sguardo ma non ti segue con i piedi."],
+      ["Confondi il suo impianto con un disturbo del deck", "c5", -10, "Un impulso silenzioso fa tremare l'occhio nero di Hex. Per un minuto non vede nulla."],
+      ["Resta immobile e spera che passi oltre", "d4", 5, "Resti ferma. Hex si avvicina di un metro, poi di un altro."]],
+ cs: ["Un ospite urta Hex e il suo bicchiere cade sull'impianto. Hex imprecia e perde un minuto prezioso.", "c6", -20],
+ cf: ["Hex ti afferra il polso: «Mi dica, signora. Chi è lei davvero?»", "d5", 10] },
+
+c4: { t: "I corridoi privati", time: "22:50", loc: "Attico Kessler, ala privata",
+ txt: `Dietro una porta a specchio il rumore del gala si smorza. Un corridoio a moquette, con ritratti di famiglia alle pareti e una telecamera ad ogni angolo. In fondo, un ascensore privato con un lettore e una guardia annoiata.\n\nL'ufficio di Kessler è al piano di sopra. Ti serve solo un modo per salire senza far suonare nulla.`,
+ ch: [["Usa la spilla del sarto per chiamare l'ascensore", "c5", 0, "La spilla lampeggia due volte. L'ascensore si apre in silenzio e la guardia guarda altrove."],
+      ["Hackera il lettore e fingi un guasto", "c5", -5, "Un breve cortocircuito fa spegnere il lettore. La guardia chiama un tecnico e si allontana."],
+      ["Distrai la guardia con una finta emergenza", "d5", 5, "Un urlo dalla sala fa correre la guardia. L'ascensore è libero, ma il rumore ha attirato Hex."],
+      ["Aspetta nell'ombra che la guardia cambi", "c4", 5, "Aspetti. La guardia non si muove, il tempo sì."]],
+ cs: ["L'ascensore è già al tuo piano, con le porte aperte e una luce verde. Sembra aspettarti.", "c6", -20],
+ cf: ["Un allarme lieve suona nel corridoio. La guardia estrae la pistola.", "d5", 10] },
+
+d5: { t: "Hex", time: "23:10", loc: "Attico Kessler, ala privata",
+ txt: `Hex ti ha raggiunta nel corridoio. Il suo occhio nero scintilla e dalla manica sinistra spunta una lama sottile. «Non sei una mecenate,» dice con calma. «Sei quella che mio capo temeva.»\n\nAlle sue spalle, l'ascensore privato. Alle tue, la porta del gala.`,
+ ch: [["Affrontalo con la pistola silenziata", "c6", 5, "Un colpo preciso alla spalla. Hex barcolla, ma la sua lama ti sfiora il fianco prima che tu scompaia."],
+      ["Accecalo con un impulso del deck", "c6", -10, "Il tuo impulso fa saltare l'impianto. Hex grida, e tu sali sull'ascensore mentre si tiene gli occhi."],
+      ["Parla e prova a convincerlo", "d5", 5, "«Kessler ti ha mentito,» dici. Hex esita un attimo, ma la lama resta alzata."],
+      ["Fuggi nella sala del gala", "c3", 0, "Corri tra gli ospiti, con Hex dietro. Il quartetto d'archi smette di suonare."]],
+ cs: ["Hex riconosce il nome di Mira e si ferma di colpo. «Sapevo che prima o poi sarebbe tornata,» dice. E si fa da parte.", "c6", -25],
+ cf: ["La lama di Hex ti taglia l'avambraccio. Il dolore ti piega in due.", "d6", 10] },
+
+c5: { t: "L'ascensore privato", time: "23:20", loc: "Torre Redwood",
+ txt: `L'ascensore sale con un fruscio di seta. Le pareti sono di specchio, e per la prima volta, in tutta la notte, vedi il tuo vero volto. Quello di una donna che ha pianto per una sorella che non ricordava.\n\nTra due piani la cabina rallenta. Il pannello mostra un messaggio: «Autenticazione secondaria richiesta.»`,
+ ch: [["Inserisci il codice che Teo ti ha dato", "c6", 0, "Il pannello accetta il codice. L'ascensore ricomincia a salire con un sospiro."],
+      ["Forza l'autenticazione con il deck", "c6", -5, "Il deck aggira il controllo in pochi secondi. L'ascensore sale a tutta velocità."],
+      ["Spegni l'ascensore e sali dal vano", "d6", 5, "Apri la botola e ti arrampichi lungo i cavi. L'aria sa di olio e di polvere."],
+      ["Torna al piano di sotto", "c4", 0, "Premi il pulsante. L'ascensore scende, e tutto ricomincia."]],
+ cs: ["Lo specchio si apre alle tue spalle: una porta nascosta. Ti porta direttamente nell'ufficio di Kessler.", "c7", -25],
+ cf: ["La cabina si ferma di botto. Una voce metallica annuncia: «Isolamento di sicurezza.»", "d6", 10] },
+
+d6: { t: "Il vano dei cavi", time: "23:40", loc: "Torre Redwood, vano ascensore",
+ txt: `Il vano è un pozzo nero di cavi e contrappesi. Sopra di te, un filo di luce segna il piano dell'ufficio. Sotto, il vuoto.\n\nIl motore dell'ascensore comincia a ronzare: qualcuno l'ha fatto ripartire. Hai pochi secondi per salire.`,
+ ch: [["Sali per i cavi con tutte le forze", "c6", 0, "Le mani ti bruciano, ma raggiungi la porta di servizio un attimo prima che la cabina passi."],
+      ["Blocca il motore con il deck", "c6", -10, "Il deck tiene fermo il motore. Ti arrampichi con calma fino al piano."],
+      ["Aspetta aggrappata a un cavo", "d6", 5, "Aspetti. Le braccia tremano, e la cabina sale sotto di te."],
+      ["Scendi di un piano e cerca un'altra porta", "c4", 0, "Scendi lungo i cavi, trovi una porta di servizio e ti ritrovi nel corridoio del piano inferiore."]],
+ cs: ["Un cavo si stacca e ti porta su di scatto, come un montacarichi. In un secondo sei fuori.", "c7", -25],
+ cf: ["Una carrucola scivola. Rimani appesa a una mano.", "c6", 10] }
+});
+
+Object.assign(SCENES, {
+c6: { t: "L'ufficio di Kessler", time: "23:50", loc: "Torre Redwood, ufficio privato",
+ txt: `L'ufficio è una stanza lunga con una vetrata sul vuoto e una scrivania di noce scura. Sulla parete, un acquario con pesci neri e silenziosi. Accanto alla scrivania, una cassaforte a muro con un lettore a impronta.\n\nSul piano, una foto incorniciata: un gruppo di uomini in giacca, e tra loro Kessler, Voss e, sullo sfondo, una ragazza giovane con un sorriso timido. Mira.`,
+ ch: [["Lascia la foto dov'è e passa alla cassaforte", "c7", 0, "Ti obblighi a distogliere lo sguardo. Alla cassaforte il deck legge il lettore con una pazienza meccanica."],
+      ["Prendi la foto e mettila in tasca", "c7", 5, "La foto è fredda tra le dita. Il tuo respiro si spezza, e perdi un minuto a ricomporti."],
+      ["Fotografa l'ufficio con l'Agent per le prove", "d7", 5, "Lo scatto parte con un lampo bianco. Il flash attiva un sensore nascosto nell'acquario."],
+      ["Siediti alla scrivania e aspetta che Kessler salga", "c6", 5, "Resti seduta, la pistola sulle ginocchia. I minuti scivolano e il gala, sotto, continua."]],
+ cs: ["Dentro l'acquario, dietro un pesce nero, c'è una chiavetta incollata con un nastro. Sopra, un'etichetta: «MIRA».", "c8", -25],
+ cf: ["La foto contiene un microchip: appena la sposti, un allarme muto parte dal soffitto.", "d7", 10] },
+
+d7: { t: "La stanza del panico", time: "00:15", loc: "Torre Redwood, ufficio privato",
+ txt: `Una parete scorre di lato e le luci diventano rosse. Una porta d'acciaio si chiude dietro di te, e un gas bianco comincia a uscire dalle bocchette del soffitto.\n\nKessler ha una stanza di sicurezza che si attiva da sola. Dall'altoparlante, una voce registrata: «Intrusione rilevata. Attendere le autorità.»`,
+ ch: [["Trattieni il fiato e forza la porta", "c7", 0, "Appoggi la spalla all'acciaio, spingi, e la porta cede con uno schianto. Il gas ti graffia la gola."],
+      ["Disattiva il sistema dal deck", "c7", -10, "Il deck taglia la ventilazione. Il gas si ferma e le luci tornano bianche."],
+      ["Rompi la vetrata e scendi per il cornicione", "d8", 10, "Il vetro esplode. Sotto di te, trenta piani di vuoto e il vento umido della notte."],
+      ["Aspetta che il gas si diradi", "d7", 5, "Aspetti con il fiato corto. Ogni minuto in più è un minuto in meno per uscire."]],
+ cs: ["Una botola nel pavimento si apre da sola: Hex, dal piano di sotto, ha deciso di aiutarti.", "c8", -25],
+ cf: ["Il gas ti stordisce per un attimo. Barcolli, e la pistola ti cade di mano.", "c7", 10] },
+
+c7: { t: "La cassaforte di Kessler", time: "00:30", loc: "Torre Redwood, ufficio privato",
+ txt: `La cassaforte si apre con un clic. Dentro, un solo oggetto: un disco di memoria con un'etichetta scritta a mano: «Lavoro Dune, registrazioni.» Il lavoro in cui è morta Mira.\n\nTe lo ricordi, ora: la rapina a un deposito, i dati da estrarre, un tradimento. E la voce di Kessler nel tuo auricolare, calma, che ti dice di fare un passo indietro.\n\nDietro di te, la porta dell'ufficio si apre piano.`,
+ ch: [["Prendi il disco e girati lentamente", "c8", 0, "Il disco è pesante come una pietra. Quando ti volti, Kessler è sulla soglia, con un bicchiere in mano e un sorriso sottile."],
+      ["Copia il disco con il deck e lascia l'originale", "c8", -5, "Il deck copia il contenuto in un minuto. Lasci l'originale dov'era, come se non fosse successo nulla."],
+      ["Spara a Kessler appena entra", "d8", 10, "Il colpo parte prima che tu pensi. Kessler si getta di lato e il bicchiere esplode sul pavimento."],
+      ["Nasconditi dietro la scrivania", "c7", 5, "Ti accovacci. I passi di Kessler si avvicinano, lenti e sicuri."]],
+ cs: ["Nel disco c'è anche la voce di Kessler che ordina il tradimento. Una prova che nessuno potrà negare.", "c9", -25],
+ cf: ["La cassaforte emette un suono grave. Una trappola scatta e il disco si cancella a metà.", "d7", 10] },
+
+d8: { t: "Il cornicione", time: "00:50", loc: "Torre Redwood, facciata",
+ txt: `Il vento ti spinge contro la parete di vetro. Il cornicione è largo trenta centimetri e bagnato di pioggia acida. Sotto di te Night City è un mare di luci tremolanti.\n\nDall'alto, i riflettori di due droni di sicurezza cominciano a spazzare la facciata.`,
+ ch: [["Avanza lungo il cornicione fino alla scala antincendio", "c9", 0, "Passo dopo passo, con la schiena contro il vetro. La scala antincendio ti accoglie con un cigolio."],
+      ["Hackera i droni e mandali via", "c9", -10, "I droni si fermano, inclinano il muso e volano via senza vederti."],
+      ["Spara ai droni", "d8", 10, "Un drone cade in fiamme. L'altro risponde con una raffica che ti strappa un lembo della giacca."],
+      ["Rientra nella finestra", "c7", 0, "Torni dentro. L'ufficio è vuoto, ma la porta è socchiusa."]],
+ cs: ["Un lavavetri è fermo sulla facciata, con la gabbia aperta. Ci salti dentro e scendi di dieci piani in silenzio.", "c9", -25],
+ cf: ["Il vento ti fa perdere l'equilibrio. Per un attimo, sei appesa a una mano.", "c9", 10] },
+
+c8: { t: "Kessler", time: "01:00", loc: "Torre Redwood, ufficio privato",
+ txt: `Adrian Kessler chiude la porta e si appoggia al muro. Ha sessant'anni, un abito perfetto e gli occhi stanchi. «Eleanor Voss-Lund non esiste,» dice. «Sei Nox. Ti ho riconosciuta dalla foto di Mira.»\n\nNon impugna un'arma. Parla piano, quasi gentile. «Non ho mai voluto che morisse. Quel lavoro doveva essere pulito. Qualcuno ha venduto il piano.»\n\nSul tavolo, il suo Agent lampeggia: ha già chiamato la sicurezza.`,
+ ch: [["Ascoltalo e chiedigli chi ha venduto il piano", "c9", 0, "Kessler pronuncia un nome sottovoce: «Non sono stato io. È stato chi ti ha dato il lavoro.» Poi si siede e aspetta."],
+      ["Mostragli la registrazione con la sua voce", "c9", 5, "Kessler la guarda a lungo. «È vero,» dice. «Ma non è tutta la verità.»"],
+      ["Puntagli la pistola alla fronte", "d8", 10, "La mano non trema, ma Kessler non si muove. «Fallo e non saprai mai chi è stato.»"],
+      ["Esci dall'ufficio senza rispondere", "c8", 5, "Gli volti le spalle. Kessler non ti ferma, ma la sua voce ti segue lungo il corridoio."]],
+ cs: ["Kessler si inginocchia e ti porge la chiave del suo archivio personale. «Fai quello che devi.»", "c10", -25],
+ cf: ["Hex entra dalla porta con il fucile in mano. «Basta così,» dice.", "d8", 10] },
+
+c9: { t: "Il lockdown", time: "01:20", loc: "Torre Redwood",
+ txt: `La torre intera è in lockdown. Le porte si chiudono, le luci pulsano in rosso, e la musica del gala si è spenta di colpo. Gli ospiti si accalcano nelle uscite, la sicurezza spinge in direzioni opposte.\n\nHai la prova, il disco, e il nome che Kessler ha sussurrato. Devi uscire da qui, e fare in fretta.`,
+ ch: [["Mescolati agli ospiti verso l'uscita principale", "c10", 0, "Cammini tra gli ospiti spaventati, a testa bassa. Le guardie guardano i volti, non le mani."],
+      ["Usa la scala di servizio e corri verso il tetto", "c10", -5, "Scale di cemento, pareti nude. In tre minuti sei al piano della terrazza."],
+      ["Spegni le luci della torre con il deck", "d8", 5, "Il buio cala. Le urla degli ospiti coprono ogni rumore, ma anche le guardie sparano a caso."],
+      ["Resta nascosta in un ripostiglio", "c9", 5, "Ti chiudi in un ripostiglio. I passi delle guardie passano e tornano."]],
+ cs: ["Un elicottero atterra sul tetto per evacuare i dirigenti. Ti infili nella confusione e salti a bordo.", "c10", -25],
+ cf: ["Una guardia ti riconosce in mezzo alla folla e grida di fermarti.", "d8", 10] },
+
+c10: { t: "L'eliporto", time: "01:50", loc: "Tetto, torre Redwood",
+ txt: `Il vento sul tetto è gelido, e la pioggia acida cade di sbieco sulle luci dell'eliporto. Davanti a te, Kessler è in piedi, con Hex alle spalle e un elicottero acceso a venti metri.\n\nTeo e Dalla compaiono dall'altra parte, con gli occhi stanchi di chi ha attraversato la notte per arrivare qui. Nessuno parla.\n\nIn mano hai il disco con le prove. Hai Kessler a un passo, disarmato. E il nome che ti ha dato, che cambia tutto.`,
+ ch: [["Consegna le prove ai media e alle autorità e lascia che Kessler risponda", "e1", 0, "Il deck lancia il segnale. I file arrivano a ogni redazione e al tribunale. Kessler sorride appena. «Era l'unico modo,» dice."],
+      ["Spara a Kessler per Mira", "e2", 0, "Il colpo è secco. Kessler cade senza una parola. Teo chiude gli occhi. Dalla, lontana, non si muove."],
+      ["Vendi le prove al miglior offerente", "e3", 0, "Un'offerta arriva sull'Agent. Il prezzo è altissimo, e sai chi sta dietro."],
+      ["Lascia le prove a Kessler e sparisci", "e4", 0, "Getti il disco ai suoi piedi e ti volti. Kessler non dice niente. Teo ti guarda andare via."]],
+ cs: ["Kessler ti dà il permesso di trasmettere tutto, con la propria voce. «Ti devo almeno questo,» sussurra.", "e1", -25],
+ cf: ["Un colpo di fucile dal tetto accanto: Hex ha tradito anche l'ultima promessa.", "e5", 10] }
+});
+
+Object.assign(ENDINGS, {
+e1: { kind: "good", t: "La verità di Kessler", time: "05:00", loc: "Night City, all'alba",
+ txt: `Alle sei del mattino, le redazioni di Night City aprono con lo stesso titolo. «Lavoro Dune: il tradimento che costò la vita a otto persone.» La registrazione con la voce di Kessler gira in ogni quartiere. Prima di mezzogiorno è in custodia, e il Consiglio Redwood sospende ogni suo incarico.\n\nTeo ti aspetta sul tetto fino all'alba. Dalla, per la prima volta, non scappa. «Mira lo sapeva,» dice. «Sapeva che qualcuno aveva venduto il piano. Aveva lasciato un messaggio.»\n\nIl messaggio è nel disco, in fondo, in una cartella senza nome. È una voce. «Nox, se senti questo, non cercarmi. Cerca chi aveva più da perdere di tutti.»\n\nIl sesto capitolo è chiuso. Il settimo comincia da una voce.` },
+e2: { kind: "mid", t: "Il conto saldato", time: "02:05", loc: "Tetto, torre Redwood",
+ txt: `Il corpo di Kessler resta sul cemento bagnato mentre il vento porta via il rumore dello sparo. Hex abbassa il fucile e si volta. Non ti ferma.\n\nTeo non dice niente. Dalla piange, in silenzio, e tu scendi la scala con la pistola ancora calda. Sei libera, e per la prima volta in sette anni non c'è più nessuno da cercare.\n\nÈ una vittoria che ha il sapore dell'acido. I giornali, domani, parleranno di un delitto. Nessuno dirà il perché.` },
+e3: { kind: "mid", t: "Il prezzo delle prove", time: "02:10", loc: "Tetto, torre Redwood",
+ txt: `L'offerta arriva da una società che non conosci, e il prezzo ti fa girare la testa. Accetti, e l'elicottero ti porta via con un assegno in tasca. Kessler cade sotto un'accusa, ma una di comodo: il vero tradimento resta sepolto.\n\nTeo non ti saluta. Dalla ti guarda dall'eliporto con un'espressione che non sai decifrare. Sei più ricca, e con un nuovo padrone.` },
+e4: { kind: "mid", t: "Il disco gettato", time: "02:00", loc: "Tetto, torre Redwood",
+ txt: `Il disco rimbalza due volte sul cemento prima di fermarsi ai piedi di Kessler. Lui lo raccoglie lentamente, come un oggetto fragile. «Grazie,» dice. «Non te lo meritavo.»\n\nScendi la scala senza voltarti. Teo e Dalla restano sul tetto, a guardarti sparire nella pioggia. Hai lasciato la verità in mano al colpevole. Forse è un atto di pietà. Forse è soltanto stanchezza.` },
+e5: { kind: "bad", t: "Flatline sull'eliporto", time: "01:55", loc: "Tetto, torre Redwood",
+ txt: `Il proiettile ti prende sotto la clavicola, e il cielo gira. Cadi sul cemento bagnato mentre le luci dell'eliporto si fanno sempre più piccole.\n\nTeo urla. Kessler resta immobile. Hex ricarica con calma, e non guarda nessuno.\n\nIl disco rotola sul bordo del tetto e cade nel vuoto, in mezzo alla pioggia.` }
+});
+
+Object.assign(INTROS, {
+i1: { t: "Un indirizzo a Night City", time: "19:00", loc: "Officina, Little Kabuki",
+ txt: `Il nastro con la voce di Mira lo ascolti ogni sera. Ricordi tutto, adesso: la cucina, il lavoro, il grido. Il dolore non passa, ma ha trovato un posto dove stare.\n\nNella cartella finale del modulo c'è un indirizzo a Night City, nella Corporate Zone. La torre di Adrian Kessler, vicepresidente della Redwood Consolidated: l'uomo che pagò Voss perché tu dimenticassi.\n\nStasera c'è un gala all'attico. Nessuno ti aspetta.`, to: "c1" },
+i2: { t: "Un nome sussurrato", time: "19:00", loc: "Officina, Little Kabuki",
+ txt: `Hai bruciato il modulo e hai scelto di non ricordare. Ma una sera Teo ti ha cercata e, con la voce di chi paga un debito, ti ha dato un nome: Adrian Kessler.\n\n«Non te lo dico per vendetta,» ha detto. «Te lo dico perché hai il diritto di decidere cosa farne.»\n\nStasera Kessler dà un gala all'attico della sua torre, nella Corporate Zone.`, to: "c1" },
+i3: { t: "Il favore di Mako", time: "19:00", loc: "Officina, Little Kabuki",
+ txt: `Mako ha il tuo passato in una valigetta di piombo e non ti ha mai chiesto di riaverlo indietro. Ma una sera ti ha mandato un messaggio: «Ho letto il modulo. Se vuoi giustizia, il nome è Adrian Kessler.»\n\nLo ha fatto perché gli conviene. Lo sai. Ma il nome è vero.\n\nStasera Kessler dà un gala all'attico della sua torre, nella Corporate Zone.`, to: "c1" },
+i4: { t: "Un frammento", time: "19:00", loc: "Officina, Little Kabuki",
+ txt: `Ricordi una cucina, una voce, un canto. Non il volto di chi ti ha tradita. Ma in un angolo del modulo che hai portato via c'è un nome, scritto a penna: «Kessler.»\n\nHai cercato in rete e hai trovato un uomo: Adrian Kessler, vicepresidente della Redwood Consolidated. Stasera dà un gala all'attico della sua torre, nella Corporate Zone.`, to: "c1" }
+});
+
+START.push(
+ { t: "Mira", sub: "Finale ideale del Capitolo 5. Parti da zero Acid Rain.", intro: "i1", acid: 0 },
+ { t: "Il fuoco nel bidone", sub: "Hai bruciato il modulo. Parti al 10%.", intro: "i2", acid: 10 },
+ { t: "Il prezzo del passato", sub: "Il tuo passato è di Mako. Parti al 10%.", intro: "i3", acid: 10 },
+ { t: "Metà di Mira", sub: "Ricordi solo a metà. Parti al 15%.", intro: "i4", acid: 15 }
+);
+
+TYPHOON = `Il cielo sopra la Corporate Zone vira al verde, poi al nero. Le vetrate delle torri tremano, i cartelli pubblicitari volano via come foglie e la pioggia acida scende in lamine che sciolgono le insegne. Le sirene d'allerta coprono i violini del gala.\n\nNon c'è più tempo per Kessler, per Mira, per la verità. Devi lasciare l'avventura e metterti in salvo, adesso, prima che la città ti inghiotta.`;
+
+Object.assign(SCENES, {
+m1: { t: "Il guardaroba", time: "22:00", loc: "Attico Kessler, ingresso",
+ txt: `Prima del salone c'è un guardaroba con una ragazza in divisa che ritira cappotti e borse. Dietro di lei, un metal detector a forma di arco di cristallo, e un uomo con un auricolare che osserva ogni ospite.\n\nHai la lama nel tacco e il mini-deck nella manica. Se passano, il piano regge. Altrimenti, no.`,
+ ch: [["Lascia il cappotto e passa sotto l'arco con calma", "c3", 0, "L'arco non suona. Il tuo mini-deck è stato schermato dal sarto, e la lama è di ceramica."],
+      ["Fai una battuta alla ragazza del guardaroba", "c3", 5, "La ragazza sorride e ti dà il numero del cappotto. Ma l'uomo con l'auricolare ti ha sentita ridere troppo."],
+      ["Disturba l'arco con il deck mentre passi", "d4", 5, "L'arco lampeggia di verde, ma l'uomo con l'auricolare si volta verso di te."],
+      ["Aspetta che la fila si accorci", "m1", 5, "Aspetti. La fila si fa più rada e i controlli più attenti."]],
+ cs: ["La ragazza del guardaroba ti sussurra: «Il signor Kessler odia le giacche nere. Vada dritta in sala.» E ti lascia passare.", "c3", -15],
+ cf: ["L'arco suona. L'uomo con l'auricolare ti fa cenno di fermarti.", "d4", 10] },
+
+m2: { t: "La cucina di servizio", time: "23:15", loc: "Attico Kessler, cucina",
+ txt: `Un corridoio laterale porta alla cucina: vapore, pentole, camerieri che corrono con vassoi d'argento. Nessuno ti guarda, nessuno ti ferma. Da qui, una scala porta al piano degli uffici senza passare dal corridoio dei ritratti.\n\nUn cuoco ti fissa e sembra volerti dire qualcosa.`,
+ ch: [["Chiedi al cuoco di indicarti la scala", "c5", 0, "Il cuoco ti guarda, annuisce e ti indica una porta di servizio. «Non l'ha vista nessuno,» dice."],
+      ["Prendi un vassoio e attraversa la cucina fingendoti una cameriera", "c5", 5, "Con un vassoio in mano nessuno ti nota. Ma un cameriere ti urta e rovescia lo champagne."],
+      ["Intercetta il cuoco e chiedigli cosa sa di Kessler", "d5", 5, "Il cuoco si spaventa e chiama qualcuno. «Hex!» grida."],
+      ["Resta nascosta dietro un frigorifero", "m2", 5, "Aspetti. Il vapore ti appiccica i capelli al viso, e il tempo scorre."]],
+ cs: ["Il cuoco ti consegna un grembiule e una chiave: «Mia figlia conosceva Mira. Vada.»", "c5", -15],
+ cf: ["Un cameriere grida: «Quella non è dello staff!»", "d5", 10] },
+
+m3: { t: "La galleria dei ritratti", time: "00:20", loc: "Torre Redwood, galleria",
+ txt: `Un lungo corridoio tappezzato di ritratti: i direttori della Redwood, uno dopo l'altro, con occhi di vernice a olio. In fondo, un ritratto più recente: Kessler e una ragazza giovane. Non è Mira, ma ha lo stesso sorriso timido.\n\nDietro il quadro, una porta nascosta. O forse è solo una cornice.`,
+ ch: [["Studia il ritratto e cerca la porta nascosta", "c7", 0, "Una leggera pressione sul bordo della cornice e la parete scorre di lato. Dietro, la cassaforte."],
+      ["Scansiona la galleria con il deck", "c7", -5, "Il deck trova un cavo nascosto sotto il tappeto, che porta dritto all'ufficio."],
+      ["Tocca il ritratto con la mano", "d7", 10, "Il ritratto è collegato a un sensore. Sotto di te, il pavimento si illumina di rosso."],
+      ["Resta a guardare i volti dei direttori", "m3", 5, "Guardi ogni occhio dipinto. Ti sembra che ti guardino a loro volta."]],
+ cs: ["Il ritratto si apre da solo: una scala segreta ti porta direttamente al piano della cassaforte.", "c7", -15],
+ cf: ["Una luce rossa si accende nel corridoio. Una voce metallica avvisa: «Presenza non autorizzata.»", "d7", 10] },
+
+m4: { t: "La scala di servizio", time: "01:10", loc: "Torre Redwood, scala",
+ txt: `La scala di servizio scende nel buio per dieci piani, con una luce d'emergenza ogni due rampe. Dal basso salgono passi pesanti e voci in codice; dall'alto, il rumore dei droni che battono i corridoi.\n\nSei nel mezzo, con il disco in tasca.`,
+ ch: [["Scendi a due gradini per volta e cerca un'uscita laterale", "c9", 0, "Scendi con attenzione, fiato corto. Al sesto piano trovi una porta senza lettore."],
+      ["Rimani vicina al muro e lasciali passare", "c9", 5, "Due guardie salgono senza vederti. Ma il tempo che perdi qui pesa."],
+      ["Disattiva le luci d'emergenza e corri", "d8", 5, "Il buio ti ingoia, ma anche i tuoi inseguitori. Qualcuno spara a caso."],
+      ["Torna all'ufficio", "c8", 0, "Risali la scala. L'ufficio è come l'hai lasciato, ma la porta è socchiusa."]],
+ cs: ["Una botola nel pianerottolo ti porta direttamente al tetto, con un cavo da calata già teso.", "c10", -20],
+ cf: ["Una guardia ti vede da due rampe più in basso e urla di fermarti.", "d8", 10] },
+
+m5: { t: "Il montacarichi", time: "01:40", loc: "Torre Redwood, terrazza",
+ txt: `Un montacarichi sale lentamente al tetto, tra due pareti di vetro. Dal basso, le luci rosse del lockdown illuminano il tuo riflesso: una donna con un abito nero rovinato e un disco in mano.\n\nQuando arriverà in cima, vedrai Kessler. O lui vedrà te.`,
+ ch: [["Preparati e controlla il disco", "c10", 0, "Controlli ogni cosa: pistola, deck, disco. Quando le porte si aprono sei pronta."],
+      ["Manda un messaggio a Teo per avvisarlo", "c10", 5, "«Sto salendo,» scrivi. Teo risponde subito: «Anch'io.» La sua risposta ti scalda e ti rallenta."],
+      ["Ferma il montacarichi tra due piani", "d8", 5, "Il montacarichi si blocca. Dall'alto, i droni ti trovano dopo pochi minuti."],
+      ["Torna indietro al piano di sotto", "m5", 5, "Il montacarichi scende. Più ti allontani, più il tempo si accorcia."]],
+ cs: ["Il montacarichi si ferma da solo davanti a Kessler. Lui ti aspettava, a mani nude.", "c10", -20],
+ cf: ["Le porte si aprono su un cecchino. Il suo laser ti sfiora la fronte.", "d8", 10] }
+});
+(function () {
+  const map = { c3: "m1", c5: "m2", c7: "m3", c9: "m4", c10: "m5" };
+  Object.keys(SCENES).forEach((id) => {
+    if (/^m\d/.test(id)) return;
+    const sc = SCENES[id];
+    const fix = (e) => { if (map[e[1]] && e[1] !== id) e[1] = map[e[1]]; };
+    sc.ch.forEach(fix); fix(sc.cs); fix(sc.cf);
+  });
+})();
+
+
+const KEY = "ncrun.ch6.v1";
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const KEYS = ["A", "B", "C", "D"];
+
+let S = { scene: "__start", acid: 0, turn: 0, log: [], over: null, delta: 0, luck: FEAT.luck || 0 };
+let busy = false;
+
+/* ---------- persistence ---------- */
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* storage blocked */ } }
+function load() {
+  try {
+    const o = JSON.parse(localStorage.getItem(KEY) || "null");
+    if (o && (SCENES[o.scene] || ENDINGS[o.scene] || INTROS[o.scene] || o.scene === "__start") && typeof o.acid === "number") { S = Object.assign(S, o); return true; }
+  } catch (e) { /* ignore */ }
+  return false;
+}
+function reset() { S = { scene: "__start", acid: 0, turn: 0, log: [], over: null, delta: 0, last: null, luck: FEAT.luck || 0 }; save(); busy = false; render(); window.scrollTo({ top: 0 }); }
+
+/* ---------- dice ---------- */
+function rnd() { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] / 4294967296; }
+function d10() {
+  const a = new Uint32Array(1);
+  crypto.getRandomValues(a);
+  return (a[0] % 10) + 1;
+}
+
+/* ---------- weather ---------- */
+function stateName(a) {
+  if (a < 10) return "Cielo sereno";
+  if (a < 30) return "Nuvole basse";
+  if (a < 55) return "Pioggia acida";
+  if (a < 75) return "Temporale";
+  if (a < 90) return "Tempesta forte";
+  return "Allerta tifone";
+}
+function paintGauge() {
+  const a = S.acid;
+  $("#gpct").textContent = a + "%";
+  $("#gfill").style.width = a + "%";
+  $("#gbar").setAttribute("aria-valuenow", String(a));
+  $("#gstate").textContent = stateName(a);
+  const d = $("#gdelta");
+  d.textContent = S.delta ? (S.delta > 0 ? "+" : "") + S.delta + "%" : "";
+  d.className = "delta " + (S.delta > 0 ? "up" : S.delta < 0 ? "down" : "");
+  // sky tint: clear blue-black -> sickly green -> bruise red
+  const t = a / 100;
+  const hue = 225 - 150 * Math.min(1, t * 1.4) + (t > .7 ? -((t - .7) / .3) * 80 : 0);
+  const sat = 40 + 30 * t, lig = 8 + 9 * t;
+  $("#sky").style.background = "radial-gradient(120% 80% at 50% 0%, hsl(" + hue + " " + sat + "% " + lig + "%) 0%, transparent 70%)";
+  $("#sky").style.opacity = String(0.55 + 0.45 * t);
+  rain.target = a;
+}
+
+/* ---------- rain canvas ---------- */
+const rain = { target: 0, drops: [], flash: 0, ctx: null, w: 0, h: 0 };
+function rainSetup() {
+  const c = $("#rain");
+  rain.ctx = c.getContext("2d");
+  const fit = () => { rain.w = c.width = innerWidth; rain.h = c.height = innerHeight; };
+  fit(); addEventListener("resize", fit);
+  if (reduce) return;
+  let last = 0;
+  const frame = (ts) => {
+    requestAnimationFrame(frame);
+    if (document.hidden || ts - last < 33) return;
+    last = ts;
+    const a = rain.target, want = Math.round(a * 3.2);
+    const ctx = rain.ctx;
+    ctx.clearRect(0, 0, rain.w, rain.h);
+    while (rain.drops.length < want) rain.drops.push({ x: Math.random() * rain.w, y: Math.random() * rain.h, v: 10 + Math.random() * 10 });
+    if (rain.drops.length > want) rain.drops.length = want;
+    const wind = 2 + a * 0.12;
+    ctx.lineWidth = 1;
+    const g = Math.round(150 + a), r = Math.round(120 + a * 0.4);
+    ctx.strokeStyle = "rgba(" + (170 - a) + "," + g + "," + (150 - a) + ",.35)";
+    ctx.beginPath();
+    for (const p of rain.drops) {
+      ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - wind, p.y + p.v * 1.2);
+      p.y += p.v * 1.4; p.x -= wind * 0.6;
+      if (p.y > rain.h) { p.y = -20; p.x = Math.random() * (rain.w + 60); }
+      if (p.x < -10) p.x = rain.w;
+    }
+    ctx.stroke();
+    if (a >= 70 && Math.random() < 0.004 + (a - 70) * 0.0004) rain.flash = 1;
+    if (rain.flash > 0) { ctx.fillStyle = "rgba(220,255,200," + (rain.flash * 0.18) + ")"; ctx.fillRect(0, 0, rain.w, rain.h); rain.flash -= 0.18; }
+  };
+  requestAnimationFrame(frame);
+}
+
+/* ---------- rendering ---------- */
+function paras(t) { return t.split(/\n\n/).map((p) => "<p>" + esc(p) + "</p>").join(""); }
+function render() {
+  paintGauge();
+  paintChar();
+  const v = $("#view");
+  if (S.scene === "__start") {
+    renderStart(v);
+  } else if (INTROS[S.scene]) {
+    renderIntro(v);
+  } else if (S.over === "typhoon") {
+    v.innerHTML = '<article class="card end storm"><div class="tag storm">Game over</div><h2>Il tifone su Night City</h2>' + outcomeHTML(S.last) + '<div class="story">' +
+      paras(TYPHOON || "Il cielo sopra il porto diventa verde, poi nero. Il vento strappa le insegne dalle facciate di Little Kabuki e le sirene d'allerta coprono ogni altra voce. L'acido scende ormai in lenzuoli, e l'intero Molo 9 sembra voler scivolare in mare.\n\nNon c'è più tempo per l'asta, per i Claws, per Teo. Devi lasciare l'avventura e metterti in salvo, adesso, prima che la città ti inghiotta.") +
+      '</div><div class="stats"><span>Scene giocate: <b>' + S.turn + '</b></span><span>Acid Rain: <b>100%</b></span></div><button class="cont" id="again" type="button">Riprova dall\'inizio</button></article>';
+    $("#again").onclick = reset;
+  } else if (ENDINGS[S.scene]) {
+    const e = ENDINGS[S.scene];
+    const label = e.kind === "good" ? "Finale ideale" : e.kind === "mid" ? "Finale alternativo" : "Finale tragico";
+    v.innerHTML = '<article class="card end ' + e.kind + '"><div class="tag ' + e.kind + '">' + label + '</div><div class="meta"><span>' + esc(e.time) + '</span><span>' + esc(e.loc) + '</span></div><h2>' + esc(e.t) + '</h2>' +
+      outcomeHTML(S.last) + '<div class="story">' + paras(e.txt) + '</div><div class="stats"><span>Scene giocate: <b>' + S.turn + '</b></span><span>Acid Rain finale: <b>' + S.acid + '%</b></span></div>' +
+      '<p class="hint">Il Capitolo 7 comincerà da qui. Puoi riprovare per vedere gli altri finali.</p><button class="cont" id="again" type="button">Gioca di nuovo</button></article>';
+    $("#again").onclick = reset;
+  } else {
+    const sc = SCENES[S.scene];
+    if (!S.perm || S.permTurn !== S.turn || S.permScene !== S.scene || S.perm.length !== sc.ch.length) {
+      const a = sc.ch.map((_, k) => k);
+      for (let k = a.length - 1; k > 0; k--) { const j = Math.floor(rnd() * (k + 1)); const t = a[k]; a[k] = a[j]; a[j] = t; }
+      S.perm = a; S.permTurn = S.turn; S.permScene = S.scene; save();
+    }
+    const brief = BRIEF && S.turn === 0 ? '<aside class="brief"><h3>' + esc(BRIEF.t) + "</h3>" + paras(BRIEF.txt) + "</aside>" : "";
+    v.innerHTML = '<article class="card"><div class="meta"><span>' + esc(sc.time) + '</span><span>' + esc(sc.loc) + '</span></div><h2>' + esc(sc.t) + '</h2>' +
+      outcomeHTML(S.last) + brief + '<div class="story">' + paras(sc.txt) + '</div>' +
+      '<div class="dice" id="dice" aria-live="polite"><div class="die" id="die">d10</div><div class="msg" id="dmsg"></div></div>' +
+      luckRow() + '<div class="choices" id="choices">' + S.perm.map((i, pos) => '<button type="button" class="choice" data-i="' + i + '"><span class="k">' + KEYS[pos] + '</span><span class="l">' + esc(sc.ch[i][0]) + "</span></button>").join("") + "</div>" +
+      '<p class="hint">Dopo ogni scelta il destino tira un d10. Il 10 e l\'1 possono cambiare tutto.</p></article>';
+    v.querySelectorAll(".choice").forEach((b) => b.addEventListener("click", () => choose(Number(b.dataset.i))));
+  }
+  paintDiary();
+}
+function luckRow() {
+  if (!FEAT.luck) return "";
+  const off = S.luck <= 0;
+  return '<label class="luckrow' + (off ? " off" : "") + '"><input type="checkbox" id="luckbox"' + (off ? " disabled" : "") + '><span>Usa un punto <b>Luck</b>: il destino tira due d10 e tieni il migliore. Rimasti: <b>' + S.luck + "</b></span></label>";
+}
+function renderStart(v) {
+  v.innerHTML = '<article class="card"><div class="meta"><span>Prologo</span></div><h2>Come è finito il Capitolo 1?</h2><div class="story"><p>La storia riparte dal tuo finale. Scegli quello che hai raggiunto: cambia l\'inizio e quanta pioggia acida ti aspetta già addosso.</p></div><div class="choices">' +
+    START.map((s, k) => '<button type="button" class="pickbtn" data-k="' + k + '"><b>' + esc(s.t) + "</b><small>" + esc(s.sub) + "</small></button>").join("") +
+    '</div><p class="hint">Se nel Capitolo 1 sei morto sul molo, il Capitolo 2 non ti riguarda: rigioca il primo e scegli un altro percorso.</p></article>';
+  v.querySelectorAll(".pickbtn").forEach((b) => b.addEventListener("click", () => {
+    const s = START[Number(b.dataset.k)];
+    S.scene = s.intro; S.acid = s.acid; S.delta = 0; S.log.push({ t: "Prologo: " + s.t, roll: 0, acid: S.acid });
+    save(); render(); window.scrollTo({ top: 0 });
+  }));
+}
+function renderIntro(v) {
+  const e = INTROS[S.scene];
+  v.innerHTML = '<article class="card"><div class="meta"><span>' + esc(e.time) + "</span><span>" + esc(e.loc) + "</span></div><h2>" + esc(e.t) + '</h2><div class="story">' + paras(e.txt) + '</div><button class="cont" id="go" type="button">Continua</button></article>';
+  $("#go").onclick = () => { S.scene = e.to; S.last = null; save(); render(); window.scrollTo({ top: 0 }); };
+}
+function paintChar() {
+  const box = $("#charbox");
+  if (!CHAR) { box.hidden = true; return; }
+  box.hidden = false;
+  if (box.dataset.ready) { const lk = $("#charluck"); if (lk) lk.textContent = String(S.luck); return; }
+  box.dataset.ready = "1";
+  const up = (CHAR.up || []);
+  const stats = CHAR.stats.map((s) => '<div class="' + (up.includes(s[0]) ? "up" : "") + '"><b>' + esc(s[0]) + "</b><span>" + s[1] + "</span></div>").join("");
+  const skills = CHAR.skills.map((s) => '<span class="' + (s[2] ? "up" : "") + '">' + esc(s[0]) + " " + s[1] + "</span>").join("");
+  box.innerHTML = "<summary>Scheda di " + esc(CHAR.name) + "</summary><div class=\"cg\"><p class=\"note\">" + esc(CHAR.intro) + "</p><div><h3>STAT</h3><div class=\"st\">" + stats + "</div></div><div><h3>Skill</h3><div class=\"sk\">" + skills + "</div></div>" +
+    "<div><h3>Cyberware</h3><ul>" + CHAR.cyberware.map((x) => "<li>" + esc(x) + "</li>").join("") + "</ul></div><div><h3>Equipaggiamento</h3><ul>" + CHAR.gear.map((x) => "<li>" + esc(x) + "</li>").join("") + "</ul></div>" +
+    (FEAT.luck ? "<p class=\"note\">Luck: <b id=\"charluck\">" + S.luck + "</b> punti per questa run. Spendine uno prima di una scelta per tirare due d10 e tenere il migliore.</p>" : "") + "</div>";
+}
+function outcomeHTML(o) {
+  if (!o) return "";
+  const title = o.kind === "cs" ? "Successo critico" : o.kind === "cf" ? "Fallimento critico" : "Esito";
+  const cls = o.kind === "n" ? "" : " " + o.kind;
+  return '<div class="outcome' + cls + '"><div class="oh"><span class="ok">' + esc(o.key) + '</span><span class="pick">' + esc(o.label) + '</span><span class="rl">d10 = ' + o.roll + (o.alt ? " (Luck: " + o.alt + " e " + o.roll + ")" : "") + '</span></div>' +
+    '<div class="ot">' + title + '</div><p>' + esc(o.text) + '</p></div>';
+}
+function paintDiary() {
+  $("#dlist").innerHTML = S.log.map((l) => "<li>" + esc(l.t) + " <span>" + (l.roll ? "d10 " + l.roll + " &middot; " : "") + l.acid + "%</span></li>").join("") || "<li>La run è appena iniziata.</li>";
+}
+
+/* ---------- play ---------- */
+function choose(i) {
+  if (busy) return;
+  const sc = SCENES[S.scene];
+  if (!sc) return;
+  busy = true;
+  document.querySelectorAll(".choice").forEach((b, j) => { b.disabled = true; if (j === i) b.classList.add("picked"); });
+  const dice = $("#dice"), die = $("#die"), msg = $("#dmsg");
+  dice.classList.add("on");
+  msg.textContent = "Il destino tira...";
+  const lk = !!(FEAT.luck && S.luck > 0 && $("#luckbox") && $("#luckbox").checked);
+  let roll = d10(), alt = 0;
+  if (lk) { alt = d10(); S.luck -= 1; if (alt > roll) { const x = roll; roll = alt; alt = x; } }
+  let n = 0;
+  const finish = () => {
+    die.textContent = String(roll);
+    let kind = "n", to, delta, text = "";
+    if (roll === 10) { kind = "cs"; [text, to, delta] = sc.cs; msg.textContent = (lk ? "Luck. " : "") + "10! Successo critico."; }
+    else if (roll === 1) { kind = "cf"; [text, to, delta] = sc.cf; msg.textContent = (lk ? "Luck. " : "") + "1. Fallimento critico."; }
+    else { [, to, delta] = sc.ch[i]; msg.textContent = (lk ? "Luck (" + roll + " e " + alt + "). " : "") + roll + ". L'azione va come previsto."; }
+    const go = () => advance(sc, i, roll, kind, text, to, delta, lk ? alt : 0);
+    setTimeout(go, kind === "n" ? 700 : 1100);
+  };
+  if (reduce) { finish(); return; }
+  const spin = setInterval(() => { die.textContent = String(1 + Math.floor(Math.random() * 10)); if (++n > 9) { clearInterval(spin); finish(); } }, 70);
+}
+function advance(sc, i, roll, kind, text, to, delta, alt) {
+  const before = S.acid;
+  const pos = Math.max(0, (S.perm || []).indexOf(i));
+  S.acid = clamp(S.acid + delta, 0, 100);
+  S.delta = S.acid - before;
+  S.turn += 1;
+  S.log.push({ t: sc.t + " > " + KEYS[pos] + (kind === "n" ? "" : kind === "cs" ? " (critico)" : " (disastro)"), roll, acid: S.acid });
+  S.last = { key: KEYS[pos], label: sc.ch[i][0], roll, alt, kind, text: kind === "n" ? (sc.ch[i][3] || "") : text };
+  if (S.acid >= 100) { S.over = "typhoon"; S.scene = to; }
+  else S.scene = to;
+  save();
+  busy = false;
+  render();
+  window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+}
+
+$("#restart").addEventListener("click", () => {
+  const b = $("#restart");
+  if (b.dataset.armed) { delete b.dataset.armed; b.textContent = "Ricomincia"; reset(); return; }
+  b.dataset.armed = "1"; b.textContent = "Conferma: cancella la run";
+  setTimeout(() => { delete b.dataset.armed; b.textContent = "Ricomincia"; }, 3500);
+});
+
+rainSetup();
+load();
+S.last = S.last || null;
+render();
+})();
+</script>
+
+<script>if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });</script>
+</body>
+</html>

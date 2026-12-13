@@ -1,0 +1,10 @@
+{
+  "number": 6,
+  "title": "Il debito di Mira",
+  "blurb": "Il gala del traditore, nella Corporate Zone",
+  "pageTitle": "Night City Run 6",
+  "storageKey": "ncrun.ch6.v1",
+  "start": "__start",
+  "features": { "luck": 6 },
+  "files": ["part1.js", "part2.js", "part3.js", "extra.js"]
+}

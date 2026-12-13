@@ -2,6 +2,8 @@
 
 Avventura testuale a scelta multipla ambientata nella Night City di *Cyberpunk RED*. Un solo file HTML, nessuna dipendenza e nessuna chiamata a servizi esterni: si gioca aprendo `index.html` (elenco dei capitoli) oppure direttamente `ch1.html` / `ch2.html` in un browser.
 
+**Capitolo 6: Il debito di Mira.** Al gala di Adrian Kessler, nella Corporate Zone, Nox cerca il traditore del lavoro in cui è morta sua sorella.
+
 **Capitolo 5: Soggetto Zero.** Nei Badlands, alla Stazione Aurora, Nox cerca la memoria di sette anni fa che qualcuno ha cancellato.
 
 **Capitolo 4: L'istituto Lete.** Pacifica, sei mesi dopo: Nox cerca Dalla in una clinica dove i ricchi pagano per dimenticare.
@@ -69,3 +71,7 @@ I tre numeri sono la variazione di Acid Rain. La scelta A è sempre la serie ide
 ## Licenza e note
 
 Progetto di fan, senza scopo di lucro. *Cyberpunk RED* è un marchio di R. Talsorian Games.
+
+## Installazione come app (PWA)
+
+Il sito è installabile su smartphone: `manifest.webmanifest`, `icons/` e `sw.js` (generato da `tools/build-all.js`, funziona anche offline). Va servito via HTTPS, per esempio con GitHub Pages (Settings, Pages, branch `main`, cartella root). Dalla home, su smartphone, compare il pulsante «Installa come app». Su iPhone si usa Safari, Condividi, Aggiungi alla schermata Home.
