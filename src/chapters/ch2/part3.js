@@ -1,0 +1,37 @@
+Object.assign(SCENES, {
+c7: { t: "Teo", time: "01:20", loc: "Clinica di Haze, Combat Zone",
+ txt: `Teo è seduto sul bordo di un lettino, con una flebo al braccio e la barba di una settimana. È più magro di come lo ricordavi. Ti guarda come se fossi un fantasma.\n\n«Sapevo che l'avresti trovata,» dice. Ti racconta in poche frasi quello che è successo: la Sable Ridge Biotech gli aveva commissionato un lavoro, un chip neurale chiamato Halcyon, capace di cancellare ricordi. Quando ha capito a cosa serviva, l'ha rubato. Da allora lo cercano.\n\n«E Dalla?» chiedi. Teo abbassa lo sguardo. «Dalla lavora per loro. Da sempre.»`,
+ ch: [["Credigli e chiedigli il piano per uscire dal Combat Zone", "c8", 0, "Teo ti guarda grato. «C'è un tunnel di servizio sotto la clinica. Ci porta al Mercato in venti minuti. Ma dobbiamo partire subito.»"],
+      ["Chiedi a Haze di analizzare il chip prima di muoverti", "d8", 5, "Haze collega il chip a una macchina, e per un attimo lo schermo mostra il logo di Sable Ridge. Un secondo dopo, una sirena silenziosa si accende sul tetto."],
+      ["Esigi di sapere tutto di Dalla", "c8", 5, "Teo ti racconta il resto: Dalla gli pagava le fatture, lo controllava, lo teneva vicino. «Ti ha usata come esca, Nox. Era lei a volere che ti trovassero.»"],
+      ["Rifiuta di muoverti finché non dorme un po'", "c7", 5, "Teo ha bisogno di riposo, ma il tempo non ti aiuta. Fuori, i droni passano a bassa quota sui tetti."]],
+ cs: ["Teo apre la mano: nel palmo ha il chip Halcyon, già pronto, e un secondo disco con le prove. «Ti ho preparato tutto, Nox.»", "c8", -20],
+ cf: ["Mentre parlate, Haze cade a terra: un colpo silenziato dal soffitto l'ha preso alla spalla. Il tetto non è più sicuro.", "c8", 10] },
+
+c8: { t: "Il blitz", time: "01:45", loc: "Clinica di Haze, Combat Zone",
+ txt: `Le luci si spengono tutte insieme. Dal soffitto arriva il rumore di una pattuglia che scende con delle corde. Voci radio, stivali, il click di un fucile che si arma.\n\n«Sono loro,» sussurra Teo. «Sable Ridge.»\n\nLa squadra è composta da sei uomini in tuta nera. Non è una banda: è una squadra privata, addestrata per recuperare il chip. Haze si butta dietro un tavolo di acciaio, con il fucile in mano. Hai pochi secondi.`,
+ ch: [["Prendi Teo e fuggi dal tunnel sotto la clinica", "c9", 0, "Spingi Teo davanti a te e ti butti nella botola. Dietro di voi, Haze copre la ritirata con due colpi di fucile. Le grida dei mercenari si perdono nel buio."],
+      ["Hackera le armi della squadra", "c9", -5, "Il deck entra nelle armi connesse della squadra. Tre fucili si inceppano insieme, due uomini inciampano per il panico. Hai guadagnato quanto basta per fuggire."],
+      ["Resisti e spara dalla porta", "d8", 10, "Spari dalla soglia con la pistola silenziata. Due mercenari cadono, ma gli altri rispondono con una raffica che ti fa ritirare. Il corridoio comincia a bruciare."],
+      ["Nasconditi con Teo e aspetta", "c8", 5, "Vi accucciate dietro un lettino. I passi si avvicinano e le torce spazzano la stanza. Aspettare è un azzardo."]],
+ cs: ["Le luci di emergenza si accendono sulla squadra, accecandola. Con un gesto trascini Teo nella botola e sparisci.", "c9", -20],
+ cf: ["Una granata fumogena rotola ai tuoi piedi. Il gas ti brucia gli occhi e per un secondo non vedi più niente.", "d8", 10] },
+
+c9: { t: "La fuga nel tunnel", time: "02:10", loc: "Tunnel di servizio, Combat Zone",
+ txt: `Il tunnel è alto un metro e mezzo, pieno di tubi e acqua fino alle caviglie. Teo corre curvo davanti a te, con il chip stretto nel pugno. Dietro di voi, la squadra ha già calato una scala nella botola.\n\nIl tunnel si divide in due: a sinistra, la strada per il Mercato Notturno, a destra un collettore che porta fuori dalla città. Al muro è appeso un vecchio quadro elettrico, ancora vivo.`,
+ ch: [["Prendi la strada a sinistra, verso il Mercato Notturno", "c10", 0, "Correte a sinistra. Il tunnel si allarga, poi sale. Dopo dieci minuti respirate l'odore del mercato: noodle, olio, pioggia."],
+      ["Metti fuori uso il quadro elettrico per fermare l'inseguimento", "c10", -5, "Colleghi il deck al quadro e fai saltare l'impianto del tunnel. Le luci esplodono dietro di voi e una paratia si chiude, bloccando la squadra."],
+      ["Prendi il collettore a destra e tenta di uscire dalla città", "d8", 10, "Il collettore è stretto e scivoloso, e l'acqua si alza. Dopo un po' vi accorgete di essere nel posto sbagliato."],
+      ["Sfida la squadra in una zona di tiro dal tunnel", "d8", 10, "Ti fermi, ti appoggi a un pilastro e spari verso la scala. Il rumore echeggia ovunque e la squadra raddoppia i passi."]],
+ cs: ["Un vecchio carrello da manutenzione è fermo sul binario. Ci salite e vi lascia sul mercato in un minuto.", "c10", -20],
+ cf: ["Il tunnel si allaga. L'acqua vi arriva al petto e la corrente trascina Teo via da te.", "d8", 10] },
+
+c10: { t: "Il ponte del mercato", time: "03:20", loc: "Ponte del Mercato Notturno, Japantown",
+ txt: `Il mercato è deserto. Le bancarelle sono chiuse, i neon sfarfallano, e dall'alto del ponte pedonale il cielo ha il colore di un livido. La pioggia acida picchia sui teloni.\n\nAl centro del ponte vi aspettano due figure. Una è Dalla, avvolta in un impermeabile bianco, con la voce di sempre: «Nox, finalmente.» L'altra è Mako Ibuki, con una tazza di tè in mano.\n\nTeo ti stringe il braccio. Il chip Halcyon pulsa tra le sue dita. Dalla vuole il chip. Mako vuole Teo e i suoi debiti. E tu hai una sola occasione per decidere come va a finire.`,
+ ch: [["Trasmetti le prove di Sable Ridge sugli schermi del mercato", "e1", 0, "Colleghi il deck alla rete pubblicitaria del mercato. Ogni schermo, ogni insegna, ogni totem mostra il logo di Sable Ridge e i file di Halcyon. Dalla ti guarda con orrore. Mako si volta e se ne va, ridendo piano."],
+      ["Offri il chip a Mako in cambio della libertà di Teo", "e3", 0, "Allunghi il chip. Mako lo prende con la punta delle dita e sorride. «Affare fatto. Ma tu lavorerai per me, Nox.»"],
+      ["Consegna il chip a Dalla e ottieni la sua protezione", "e2", 0, "Dalla ti prende il chip dalle mani, con una dolcezza falsa. «Brava, tesoro.» Dietro di lei i suoi uomini abbassano le armi, ma il tuo nome è ormai nel loro libro paga."],
+      ["Lascia Teo e fuggi da sola", "e4", 0, "Ti volti. Corri. Dietro di te, Teo grida il tuo nome, e poi più niente. La pioggia ti sembra leggera, mentre sparisci nel mercato."]],
+ cs: ["Il segnale è già pronto: Teo ha preparato tutto. In un solo tocco, le prove vanno in onda su ogni schermo di Night City.", "e1", -20],
+ cf: ["Dalla ha già un cecchino sul tetto. Il colpo ti prende al petto prima che tu abbia finito di parlare.", "e5", 10] }
+});

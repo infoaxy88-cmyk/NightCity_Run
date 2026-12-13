@@ -1,4 +1,4 @@
-<title>Night City Run</title>
+<title>{{TITLE}}</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
@@ -89,6 +89,28 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .cont { justify-self: start; background: var(--red); border: 1px solid var(--red); color: #19040a; font: 600 .95rem var(--display); letter-spacing: .06em; border-radius: 4px; padding: 8px 18px; }
 .cont:hover { background: #ff5572; }
 .hint { color: var(--muted); font-size: .8rem; margin: 0; }
+.luckrow { display: flex; align-items: center; gap: 10px; font: .85rem var(--mono); color: var(--muted); border: 1px dashed var(--line); border-radius: 4px; padding: 8px 12px; cursor: pointer; }
+.luckrow input { width: 18px; height: 18px; accent-color: var(--yellow); flex: none; }
+.luckrow.off { opacity: .5; cursor: default; }
+.luckrow b { color: var(--yellow); font-weight: 500; }
+.charbox { background: #0d0e16cc; border: 1px solid var(--line); border-radius: 4px; padding: 8px 14px; }
+.charbox summary { cursor: pointer; font: 600 .85rem var(--display); letter-spacing: .12em; text-transform: uppercase; color: var(--cyan); }
+.charbox .cg { display: grid; gap: 12px; margin-top: 10px; }
+.charbox h3 { margin: 0 0 4px; font: 600 .72rem var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.charbox .st { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.charbox .st div { text-align: center; background: var(--panel2); border: 1px solid var(--line); border-radius: 3px; padding: 3px 0; }
+.charbox .st b { display: block; font: .65rem var(--display); color: var(--muted); letter-spacing: .1em; font-weight: 600; }
+.charbox .st span { font: 1rem var(--mono); }
+.charbox .st .up span { color: var(--green); }
+.charbox ul { margin: 0; padding-left: 1.2em; font-size: .88rem; display: grid; gap: 2px; }
+.charbox .sk { display: flex; flex-wrap: wrap; gap: 4px 6px; }
+.charbox .sk span { font: .75rem var(--mono); border: 1px solid var(--line); border-radius: 3px; padding: 2px 7px; }
+.charbox .sk span.up { border-color: var(--green); color: var(--green); }
+.charbox .note { color: var(--muted); font-size: .8rem; margin: 0; }
+.pickbtn { text-align: left; background: var(--panel2); border: 1px solid var(--line); border-radius: 4px; padding: 10px 14px; display: grid; gap: 2px; transition: border-color .15s; }
+.pickbtn:hover { border-color: var(--red); }
+.pickbtn b { font: 600 .95rem var(--display); }
+.pickbtn small { color: var(--muted); font-size: .8rem; }
 
 /* end screens */
 .end.storm { border-top-color: var(--yellow); }
@@ -119,6 +141,7 @@ details.diary summary { cursor: pointer; font-size: .85rem; }
     <div class="track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="gbar"><i id="gfill"></i></div>
     <div class="ticks"><span>0</span><span>25</span><span>50</span><span>75</span><span>100 tifone</span></div>
   </section>
+  <details class="charbox" id="charbox" hidden></details>
   <main id="view"></main>
   <details class="diary" id="diary"><summary>Diario della run</summary><ol id="dlist"></ol></details>
 </div>
@@ -126,7 +149,9 @@ details.diary summary { cursor: pointer; font-size: .85rem; }
 <script>
 (() => {
 "use strict";
-const SCENES = {}, ENDINGS = {};
+const SCENES = {}, ENDINGS = {}, INTROS = {}, START = [];
+let CHAR = null, TYPHOON = null;
+const FEAT = /*FEATURES*/{};
 /*DATA*/
 
 const KEY = "ncrun.ch1.v1";
@@ -136,7 +161,7 @@ const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const KEYS = ["A", "B", "C", "D"];
 
-let S = { scene: "s1", acid: 0, turn: 0, log: [], over: null, delta: 0 };
+let S = { scene: "s1", acid: 0, turn: 0, log: [], over: null, delta: 0, luck: FEAT.luck || 0 };
 let busy = false;
 
 /* ---------- persistence ---------- */
@@ -144,11 +169,11 @@ function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e
 function load() {
   try {
     const o = JSON.parse(localStorage.getItem(KEY) || "null");
-    if (o && (SCENES[o.scene] || ENDINGS[o.scene]) && typeof o.acid === "number") { S = Object.assign(S, o); return true; }
+    if (o && (SCENES[o.scene] || ENDINGS[o.scene] || INTROS[o.scene] || o.scene === "__start") && typeof o.acid === "number") { S = Object.assign(S, o); return true; }
   } catch (e) { /* ignore */ }
   return false;
 }
-function reset() { S = { scene: "s1", acid: 0, turn: 0, log: [], over: null, delta: 0, last: null }; save(); busy = false; render(); window.scrollTo({ top: 0 }); }
+function reset() { S = { scene: "s1", acid: 0, turn: 0, log: [], over: null, delta: 0, last: null, luck: FEAT.luck || 0 }; save(); busy = false; render(); window.scrollTo({ top: 0 }); }
 
 /* ---------- dice ---------- */
 function d10() {
@@ -224,10 +249,15 @@ function rainSetup() {
 function paras(t) { return t.split(/\n\n/).map((p) => "<p>" + esc(p) + "</p>").join(""); }
 function render() {
   paintGauge();
+  paintChar();
   const v = $("#view");
-  if (S.over === "typhoon") {
+  if (S.scene === "__start") {
+    renderStart(v);
+  } else if (INTROS[S.scene]) {
+    renderIntro(v);
+  } else if (S.over === "typhoon") {
     v.innerHTML = '<article class="card end storm"><div class="tag storm">Game over</div><h2>Il tifone su Night City</h2>' + outcomeHTML(S.last) + '<div class="story">' +
-      paras("Il cielo sopra il porto diventa verde, poi nero. Il vento strappa le insegne dalle facciate di Little Kabuki e le sirene d'allerta coprono ogni altra voce. L'acido scende ormai in lenzuoli, e l'intero Molo 9 sembra voler scivolare in mare.\n\nNon c'è più tempo per l'asta, per i Claws, per Teo. Devi lasciare l'avventura e metterti in salvo, adesso, prima che la città ti inghiotta.") +
+      paras(TYPHOON || "Il cielo sopra il porto diventa verde, poi nero. Il vento strappa le insegne dalle facciate di Little Kabuki e le sirene d'allerta coprono ogni altra voce. L'acido scende ormai in lenzuoli, e l'intero Molo 9 sembra voler scivolare in mare.\n\nNon c'è più tempo per l'asta, per i Claws, per Teo. Devi lasciare l'avventura e metterti in salvo, adesso, prima che la città ti inghiotta.") +
       '</div><div class="stats"><span>Scene giocate: <b>' + S.turn + '</b></span><span>Acid Rain: <b>100%</b></span></div><button class="cont" id="again" type="button">Riprova dall\'inizio</button></article>';
     $("#again").onclick = reset;
   } else if (ENDINGS[S.scene]) {
@@ -235,24 +265,57 @@ function render() {
     const label = e.kind === "good" ? "Finale ideale" : e.kind === "mid" ? "Finale alternativo" : "Finale tragico";
     v.innerHTML = '<article class="card end ' + e.kind + '"><div class="tag ' + e.kind + '">' + label + '</div><div class="meta"><span>' + esc(e.time) + '</span><span>' + esc(e.loc) + '</span></div><h2>' + esc(e.t) + '</h2>' +
       outcomeHTML(S.last) + '<div class="story">' + paras(e.txt) + '</div><div class="stats"><span>Scene giocate: <b>' + S.turn + '</b></span><span>Acid Rain finale: <b>' + S.acid + '%</b></span></div>' +
-      '<p class="hint">Il Capitolo 2 comincerà da qui. Puoi riprovare per vedere gli altri finali.</p><button class="cont" id="again" type="button">Gioca di nuovo</button></article>';
+      '<p class="hint">Il Capitolo {{NEXT}} comincerà da qui. Puoi riprovare per vedere gli altri finali.</p><button class="cont" id="again" type="button">Gioca di nuovo</button></article>';
     $("#again").onclick = reset;
   } else {
     const sc = SCENES[S.scene];
     v.innerHTML = '<article class="card"><div class="meta"><span>' + esc(sc.time) + '</span><span>' + esc(sc.loc) + '</span></div><h2>' + esc(sc.t) + '</h2>' +
       outcomeHTML(S.last) + '<div class="story">' + paras(sc.txt) + '</div>' +
       '<div class="dice" id="dice" aria-live="polite"><div class="die" id="die">d10</div><div class="msg" id="dmsg"></div></div>' +
-      '<div class="choices" id="choices">' + sc.ch.map((c, i) => '<button type="button" class="choice" data-i="' + i + '"><span class="k">' + KEYS[i] + '</span><span class="l">' + esc(c[0]) + "</span></button>").join("") + "</div>" +
+      luckRow() + '<div class="choices" id="choices">' + sc.ch.map((c, i) => '<button type="button" class="choice" data-i="' + i + '"><span class="k">' + KEYS[i] + '</span><span class="l">' + esc(c[0]) + "</span></button>").join("") + "</div>" +
       '<p class="hint">Dopo ogni scelta il destino tira un d10. Il 10 e l\'1 possono cambiare tutto.</p></article>';
     v.querySelectorAll(".choice").forEach((b) => b.addEventListener("click", () => choose(Number(b.dataset.i))));
   }
   paintDiary();
 }
+function luckRow() {
+  if (!FEAT.luck) return "";
+  const off = S.luck <= 0;
+  return '<label class="luckrow' + (off ? " off" : "") + '"><input type="checkbox" id="luckbox"' + (off ? " disabled" : "") + '><span>Usa un punto <b>Luck</b>: il destino tira due d10 e tieni il migliore. Rimasti: <b>' + S.luck + "</b></span></label>";
+}
+function renderStart(v) {
+  v.innerHTML = '<article class="card"><div class="meta"><span>Prologo</span></div><h2>Come è finito il Capitolo 1?</h2><div class="story"><p>La storia riparte dal tuo finale. Scegli quello che hai raggiunto: cambia l\'inizio e quanta pioggia acida ti aspetta già addosso.</p></div><div class="choices">' +
+    START.map((s, k) => '<button type="button" class="pickbtn" data-k="' + k + '"><b>' + esc(s.t) + "</b><small>" + esc(s.sub) + "</small></button>").join("") +
+    '</div><p class="hint">Se nel Capitolo 1 sei morto sul molo, il Capitolo 2 non ti riguarda: rigioca il primo e scegli un altro percorso.</p></article>';
+  v.querySelectorAll(".pickbtn").forEach((b) => b.addEventListener("click", () => {
+    const s = START[Number(b.dataset.k)];
+    S.scene = s.intro; S.acid = s.acid; S.delta = 0; S.log.push({ t: "Prologo: " + s.t, roll: 0, acid: S.acid });
+    save(); render(); window.scrollTo({ top: 0 });
+  }));
+}
+function renderIntro(v) {
+  const e = INTROS[S.scene];
+  v.innerHTML = '<article class="card"><div class="meta"><span>' + esc(e.time) + "</span><span>" + esc(e.loc) + "</span></div><h2>" + esc(e.t) + '</h2><div class="story">' + paras(e.txt) + '</div><button class="cont" id="go" type="button">Continua</button></article>';
+  $("#go").onclick = () => { S.scene = e.to; S.last = null; save(); render(); window.scrollTo({ top: 0 }); };
+}
+function paintChar() {
+  const box = $("#charbox");
+  if (!CHAR) { box.hidden = true; return; }
+  box.hidden = false;
+  if (box.dataset.ready) { const lk = $("#charluck"); if (lk) lk.textContent = String(S.luck); return; }
+  box.dataset.ready = "1";
+  const up = (CHAR.up || []);
+  const stats = CHAR.stats.map((s) => '<div class="' + (up.includes(s[0]) ? "up" : "") + '"><b>' + esc(s[0]) + "</b><span>" + s[1] + "</span></div>").join("");
+  const skills = CHAR.skills.map((s) => '<span class="' + (s[2] ? "up" : "") + '">' + esc(s[0]) + " " + s[1] + "</span>").join("");
+  box.innerHTML = "<summary>Scheda di " + esc(CHAR.name) + "</summary><div class=\"cg\"><p class=\"note\">" + esc(CHAR.intro) + "</p><div><h3>STAT</h3><div class=\"st\">" + stats + "</div></div><div><h3>Skill</h3><div class=\"sk\">" + skills + "</div></div>" +
+    "<div><h3>Cyberware</h3><ul>" + CHAR.cyberware.map((x) => "<li>" + esc(x) + "</li>").join("") + "</ul></div><div><h3>Equipaggiamento</h3><ul>" + CHAR.gear.map((x) => "<li>" + esc(x) + "</li>").join("") + "</ul></div>" +
+    (FEAT.luck ? "<p class=\"note\">Luck: <b id=\"charluck\">" + S.luck + "</b> punti per questa run. Spendine uno prima di una scelta per tirare due d10 e tenere il migliore.</p>" : "") + "</div>";
+}
 function outcomeHTML(o) {
   if (!o) return "";
   const title = o.kind === "cs" ? "Successo critico" : o.kind === "cf" ? "Fallimento critico" : "Esito";
   const cls = o.kind === "n" ? "" : " " + o.kind;
-  return '<div class="outcome' + cls + '"><div class="oh"><span class="ok">' + esc(o.key) + '</span><span class="pick">' + esc(o.label) + '</span><span class="rl">d10 = ' + o.roll + '</span></div>' +
+  return '<div class="outcome' + cls + '"><div class="oh"><span class="ok">' + esc(o.key) + '</span><span class="pick">' + esc(o.label) + '</span><span class="rl">d10 = ' + o.roll + (o.alt ? " (Luck: " + o.alt + " e " + o.roll + ")" : "") + '</span></div>' +
     '<div class="ot">' + title + '</div><p>' + esc(o.text) + '</p></div>';
 }
 function paintDiary() {
@@ -269,27 +332,29 @@ function choose(i) {
   const dice = $("#dice"), die = $("#die"), msg = $("#dmsg");
   dice.classList.add("on");
   msg.textContent = "Il destino tira...";
-  const roll = d10();
+  const lk = !!(FEAT.luck && S.luck > 0 && $("#luckbox") && $("#luckbox").checked);
+  let roll = d10(), alt = 0;
+  if (lk) { alt = d10(); S.luck -= 1; if (alt > roll) { const x = roll; roll = alt; alt = x; } }
   let n = 0;
   const finish = () => {
     die.textContent = String(roll);
     let kind = "n", to, delta, text = "";
-    if (roll === 10) { kind = "cs"; [text, to, delta] = sc.cs; msg.textContent = "10! Successo critico."; }
-    else if (roll === 1) { kind = "cf"; [text, to, delta] = sc.cf; msg.textContent = "1. Fallimento critico."; }
-    else { [, to, delta] = sc.ch[i]; msg.textContent = roll + ". L'azione va come previsto."; }
-    const go = () => advance(sc, i, roll, kind, text, to, delta);
+    if (roll === 10) { kind = "cs"; [text, to, delta] = sc.cs; msg.textContent = (lk ? "Luck. " : "") + "10! Successo critico."; }
+    else if (roll === 1) { kind = "cf"; [text, to, delta] = sc.cf; msg.textContent = (lk ? "Luck. " : "") + "1. Fallimento critico."; }
+    else { [, to, delta] = sc.ch[i]; msg.textContent = (lk ? "Luck (" + roll + " e " + alt + "). " : "") + roll + ". L'azione va come previsto."; }
+    const go = () => advance(sc, i, roll, kind, text, to, delta, lk ? alt : 0);
     setTimeout(go, kind === "n" ? 700 : 1100);
   };
   if (reduce) { finish(); return; }
   const spin = setInterval(() => { die.textContent = String(1 + Math.floor(Math.random() * 10)); if (++n > 9) { clearInterval(spin); finish(); } }, 70);
 }
-function advance(sc, i, roll, kind, text, to, delta) {
+function advance(sc, i, roll, kind, text, to, delta, alt) {
   const before = S.acid;
   S.acid = clamp(S.acid + delta, 0, 100);
   S.delta = S.acid - before;
   S.turn += 1;
   S.log.push({ t: sc.t + " > " + KEYS[i] + (kind === "n" ? "" : kind === "cs" ? " (critico)" : " (disastro)"), roll, acid: S.acid });
-  S.last = { key: KEYS[i], label: sc.ch[i][0], roll, kind, text: kind === "n" ? (sc.ch[i][3] || "") : text };
+  S.last = { key: KEYS[i], label: sc.ch[i][0], roll, alt, kind, text: kind === "n" ? (sc.ch[i][3] || "") : text };
   if (S.acid >= 100) { S.over = "typhoon"; S.scene = to; }
   else S.scene = to;
   save();

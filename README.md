@@ -1,6 +1,8 @@
 # Night City Run
 
-Avventura testuale a scelta multipla ambientata nella Night City di *Cyberpunk RED*. Un solo file HTML, nessuna dipendenza e nessuna chiamata a servizi esterni: si gioca aprendo `index.html` in un browser.
+Avventura testuale a scelta multipla ambientata nella Night City di *Cyberpunk RED*. Un solo file HTML, nessuna dipendenza e nessuna chiamata a servizi esterni: si gioca aprendo `index.html` (elenco dei capitoli) oppure direttamente `ch1.html` / `ch2.html` in un browser.
+
+**Capitolo 2: Il fantasma di Teo.** Qualche settimana dopo, con una Nox potenziata (scheda del personaggio e punti **Luck** per tirare due d10). Si parte scegliendo il finale del Capitolo 1.
 
 **Capitolo 1: Il deck di Teo.** Nox, netrunner di Little Kabuki, deve recuperare dal Molo 9 il vecchio cyberdeck di Teo prima che i Tyger Claws lo mettano all'asta all'alba.
 
@@ -14,25 +16,27 @@ Avventura testuale a scelta multipla ambientata nella Night City di *Cyberpunk R
 ## Struttura
 
 ```
-index.html                     gioco già compilato (apribile da solo, adatto a GitHub Pages)
+index.html                     elenco dei capitoli (adatto a GitHub Pages)
+ch1.html ch2.html              capitoli già compilati, apribili da soli
 src/template.html              motore: interfaccia, dado, Acid Rain, pioggia
-src/chapters/ch1/              contenuti del Capitolo 1
+src/chapters/ch1/ ch2/         contenuti dei capitoli
   meta.json                    numero, titolo, chiave di salvataggio, file da caricare
   part1.js part2.js part3.js   scene, scelte, esiti critici, finali
   patches.js                   correzioni di continuità sulle scene
   outcomes1.js outcomes2.js    testi di esito di ogni scelta (4 per scena)
-tools/build.js                 compila index.html
+tools/build.js <cartella>       compila chN.html
+tools/build-all.js             compila tutti i capitoli e index.html
 tools/validate.js              controlla grafo, esiti, raggiungibilità, tifone
 tools/gen-tree.js              genera docs/albero-capitolo-N.md
-docs/albero-capitolo-1.md      mappa dell'albero (diagramma, tabelle, finali)
+docs/albero-capitolo-N.md      mappa dell'albero (diagramma, tabelle, finali)
 ```
 
 ## Comandi
 
 ```sh
-node tools/validate.js    # struttura e raggiungibilità
-node tools/build.js       # rigenera index.html
-node tools/gen-tree.js    # rigenera la mappa in docs/
+node tools/validate.js src/chapters/ch2   # struttura e raggiungibilità
+node tools/build-all.js                   # rigenera chN.html e index.html
+node tools/gen-tree.js src/chapters/ch2   # rigenera la mappa in docs/
 ```
 
 Servono solo Node 16+ e nessun pacchetto.
