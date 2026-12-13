@@ -2,9 +2,9 @@
 
 Avventura testuale a scelta multipla ambientata nella Night City di *Cyberpunk RED*. Un solo file HTML, nessuna dipendenza e nessuna chiamata a servizi esterni: si gioca aprendo `index.html` (elenco dei capitoli) oppure direttamente `ch1.html` / `ch2.html` in un browser.
 
-**Capitolo 3: Il secondo nome.** Quattro mesi dopo: Nox infiltra la Torre Ostrander della Meridian Group per recuperare le prove di Halcyon-2 (Luck a 5, scheda potenziata).
+**Capitolo 3: Il secondo nome.** Quattro mesi dopo: Nox infiltra la Torre Ostrander della Meridian Group per recuperare le prove di Halcyon-2 (Luck a 5).
 
-**Capitolo 2: Il fantasma di Teo.** Qualche settimana dopo, con una Nox potenziata (scheda del personaggio e punti **Luck** per tirare due d10). Si parte scegliendo il finale del Capitolo 1.
+**Capitolo 2: Il fantasma di Teo.** Qualche settimana dopo, con una Nox potenziata (punti **Luck** per tirare due d10). Si parte scegliendo il finale del Capitolo 1.
 
 **Capitolo 1: Il deck di Teo.** Nox, netrunner di Little Kabuki, deve recuperare dal Molo 9 il vecchio cyberdeck di Teo prima che i Tyger Claws lo mettano all'asta all'alba.
 

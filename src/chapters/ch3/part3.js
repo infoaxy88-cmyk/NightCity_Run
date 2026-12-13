@@ -29,13 +29,4 @@ START.push(
  { t: "Teo è perso", sub: "Hai perso Teo. Parti al 15%.", intro: "i4", acid: 15 }
 );
 
-CHAR = {
- name: "Nox", intro: "Netrunner. Quattro mesi di lavoro e di allenamento hanno rafforzato le sue stat. In verde sono quelle cresciute dal Capitolo 2.",
- stats: [["INT", 9], ["REF", 8], ["DEX", 7], ["TECH", 8], ["COOL", 7], ["WILL", 8], ["LUCK", 7], ["MOVE", 5], ["BODY", 5], ["EMP", 5]],
- up: ["INT", "REF", "TECH", "COOL", "WILL", "LUCK", "BODY"],
- skills: [["Interface", 7, true], ["Stealth", 7, true], ["Electronics/Security Tech", 7, true], ["Evasion", 6, true], ["Handgun", 5, true], ["Perception", 4, true], ["Cryptography", 5, true], ["Streetwise", 4, true], ["Basic Tech", 4, true], ["Persuasion", 3, true]],
- cyberware: ["Neural Link", "Interface Plugs", "Chipware Socket", "Neural Coprocessor (nuovo)"],
- gear: ["Cyberdeck a 7 slot (nuovo)", "Armorjack Heavy SP 13 (nuova)", "Heavy Pistol silenziata", "Agent", "Circa 1.800 eddies"]
-};
-
 TYPHOON = `Il cielo sopra Downtown vira al verde, poi al nero. La pioggia acida scende ormai in lamine e il vento sbatte le facciate di vetro della Torre Ostrander come tamburi. Le sirene d'allerta coprono ogni altra voce, e le strade si allagano di un liquido che corrode le suole.\n\nNon c'è più tempo per Teo, per Dalla, per la Meridian. Devi lasciare l'avventura e metterti in salvo, adesso, prima che la città ti inghiotta.`;
