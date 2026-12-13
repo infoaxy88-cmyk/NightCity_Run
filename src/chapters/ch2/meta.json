@@ -4,6 +4,14 @@
   "pageTitle": "Night City Run 2",
   "storageKey": "ncrun.ch2.v1",
   "start": "__start",
-  "features": { "luck": 4 },
-  "files": ["part1.js", "part2.js", "part3.js", "part4.js"]
+  "features": {
+    "luck": 4
+  },
+  "files": [
+    "part1.js",
+    "part2.js",
+    "part3.js",
+    "part4.js"
+  ],
+  "blurb": "Qualche settimana dopo, con Nox potenziata"
 }

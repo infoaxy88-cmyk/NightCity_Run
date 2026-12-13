@@ -1,0 +1,16 @@
+{
+  "number": 3,
+  "title": "Il secondo nome",
+  "pageTitle": "Night City Run 3",
+  "storageKey": "ncrun.ch3.v1",
+  "start": "__start",
+  "features": {
+    "luck": 5
+  },
+  "files": [
+    "part1.js",
+    "part2.js",
+    "part3.js"
+  ],
+  "blurb": "Quattro mesi dopo, la torre della Meridian"
+}

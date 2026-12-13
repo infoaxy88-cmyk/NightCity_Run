@@ -1,0 +1,595 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+</head>
+<body>
+<title>Night City Run 3</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: one narrow story column over a fixed weather layer; the sky and rain follow the Acid Rain gauge.
+   Committed single look (night city), so the dark palette sits on bare :root. */
+:root {
+  --bg: #090a10;
+  --panel: #13131c;
+  --panel2: #1a1a26;
+  --line: #2b2b3a;
+  --ink: #e9e4da;
+  --muted: #9a97a8;
+  --red: #ff3355;
+  --red-dim: #3d1220;
+  --yellow: #f6d82b;
+  --cyan: #3ad6d0;
+  --green: #7be05c;
+  --display: "Chakra Petch", system-ui, sans-serif;
+  --body: "IBM Plex Sans", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --sky: 0;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg); color: var(--ink);
+  font: 16px/1.6 var(--body);
+  padding-block: 0;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+#sky, #rain { position: fixed; inset: 0; pointer-events: none; }
+#sky { z-index: 0; transition: opacity .8s; }
+#rain { z-index: 0; width: 100%; height: 100%; }
+.app { position: relative; z-index: 1; max-width: 760px; margin: 0 auto; padding-block: 16px 40px; display: grid; gap: 16px; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+
+.top { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: end; justify-content: space-between; }
+.brand h1 { margin: 0; font: 700 1.6rem/1 var(--display); letter-spacing: .05em; }
+.brand h1 span { color: var(--red); margin-left: .3em; }
+.brand p { margin: 4px 0 0; color: var(--muted); font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; }
+.ghost { background: transparent; border: 1px solid var(--line); border-radius: 4px; padding: 6px 12px; font-size: .85rem; transition: border-color .15s; }
+.ghost:hover { border-color: var(--red); }
+
+/* acid rain gauge */
+.gauge { background: #0d0e16cc; border: 1px solid var(--line); border-radius: 4px; padding: 10px 14px; display: grid; gap: 6px; backdrop-filter: blur(3px); }
+.gtop { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; font-family: var(--mono); font-size: .8rem; }
+.gtop b { font: 600 .8rem var(--display); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.gtop .pct { font-size: 1.3rem; font-weight: 500; color: var(--ink); }
+.gtop .state { margin-right: auto; color: var(--muted); }
+.gtop .delta { min-width: 3.4em; text-align: right; }
+.delta.up { color: #ff7088; } .delta.down { color: var(--green); }
+.track { position: relative; height: 10px; border: 1px solid var(--line); border-radius: 2px; background: var(--panel2); overflow: hidden; }
+.track i { position: absolute; inset: 0 auto 0 0; width: 0; background: linear-gradient(90deg, var(--cyan), var(--green) 55%, var(--yellow) 80%, var(--red)); transition: width .6s; }
+.ticks { display: flex; justify-content: space-between; font: .65rem var(--mono); color: var(--muted); }
+
+/* scene card */
+.card { background: #101018ee; border: 1px solid var(--line); border-top: 3px solid var(--red); border-radius: 4px; padding: 18px; display: grid; gap: 14px; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px; font: .72rem var(--mono); color: var(--cyan); letter-spacing: .08em; text-transform: uppercase; }
+.meta span { border: 1px solid var(--line); border-radius: 3px; padding: 2px 8px; }
+.card h2 { margin: 0; font: 600 1.45rem/1.2 var(--display); letter-spacing: .03em; text-wrap: balance; }
+.story p { margin: 0 0 .85em; max-width: 65ch; overflow-wrap: anywhere; }
+.story p:last-child { margin-bottom: 0; }
+.outcome { border: 1px solid var(--line); border-left: 3px solid var(--cyan); background: #0e1418; border-radius: 4px; padding: 10px 14px; display: grid; gap: 6px; }
+.outcome .oh { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font: .78rem var(--mono); color: var(--muted); }
+.outcome .oh .ok { font: 600 .9rem var(--display); color: var(--red); }
+.outcome .oh .pick { flex: 1 1 200px; min-width: 0; color: var(--ink); overflow-wrap: anywhere; }
+.outcome .oh .rl { color: var(--cyan); }
+.outcome .ot { font: 600 .72rem var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--cyan); }
+.outcome p { margin: 0; overflow-wrap: anywhere; }
+.outcome.cs { border-color: var(--yellow); border-left-color: var(--yellow); background: #1d1a0c; }
+.outcome.cs .ot, .outcome.cs .rl { color: var(--yellow); }
+.outcome.cf { border-color: var(--red); border-left-color: var(--red); background: var(--red-dim); }
+.outcome.cf .ot, .outcome.cf .rl { color: #ff7088; }
+.choices { display: grid; gap: 8px; }
+.choice { display: flex; gap: 12px; align-items: baseline; text-align: left; background: var(--panel2); border: 1px solid var(--line); border-radius: 4px; padding: 10px 14px; transition: border-color .15s, background .15s; }
+.choice:hover:not(:disabled) { border-color: var(--red); background: #211c2a; }
+.choice:disabled { opacity: .5; cursor: default; }
+.choice .k { font: 600 .9rem var(--display); color: var(--red); min-width: 1.2em; }
+.choice .l { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.choice.picked { border-color: var(--yellow); opacity: 1; }
+.dice { display: none; align-items: center; gap: 14px; border: 1px dashed var(--yellow); border-radius: 4px; padding: 10px 14px; }
+.dice.on { display: flex; }
+.die { width: 52px; height: 52px; display: grid; place-items: center; border: 2px solid var(--yellow); border-radius: 8px; font: 600 1.5rem var(--display); color: var(--yellow); background: #1d1a0c; flex: none; }
+.dice .msg { font: .85rem var(--mono); color: var(--muted); }
+.cont { justify-self: start; background: var(--red); border: 1px solid var(--red); color: #19040a; font: 600 .95rem var(--display); letter-spacing: .06em; border-radius: 4px; padding: 8px 18px; }
+.cont:hover { background: #ff5572; }
+.hint { color: var(--muted); font-size: .8rem; margin: 0; }
+.luckrow { display: flex; align-items: center; gap: 10px; font: .85rem var(--mono); color: var(--muted); border: 1px dashed var(--line); border-radius: 4px; padding: 8px 12px; cursor: pointer; }
+.luckrow input { width: 18px; height: 18px; accent-color: var(--yellow); flex: none; }
+.luckrow.off { opacity: .5; cursor: default; }
+.luckrow b { color: var(--yellow); font-weight: 500; }
+.charbox { background: #0d0e16cc; border: 1px solid var(--line); border-radius: 4px; padding: 8px 14px; }
+.charbox summary { cursor: pointer; font: 600 .85rem var(--display); letter-spacing: .12em; text-transform: uppercase; color: var(--cyan); }
+.charbox .cg { display: grid; gap: 12px; margin-top: 10px; }
+.charbox h3 { margin: 0 0 4px; font: 600 .72rem var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.charbox .st { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.charbox .st div { text-align: center; background: var(--panel2); border: 1px solid var(--line); border-radius: 3px; padding: 3px 0; }
+.charbox .st b { display: block; font: .65rem var(--display); color: var(--muted); letter-spacing: .1em; font-weight: 600; }
+.charbox .st span { font: 1rem var(--mono); }
+.charbox .st .up span { color: var(--green); }
+.charbox ul { margin: 0; padding-left: 1.2em; font-size: .88rem; display: grid; gap: 2px; }
+.charbox .sk { display: flex; flex-wrap: wrap; gap: 4px 6px; }
+.charbox .sk span { font: .75rem var(--mono); border: 1px solid var(--line); border-radius: 3px; padding: 2px 7px; }
+.charbox .sk span.up { border-color: var(--green); color: var(--green); }
+.charbox .note { color: var(--muted); font-size: .8rem; margin: 0; }
+.pickbtn { text-align: left; background: var(--panel2); border: 1px solid var(--line); border-radius: 4px; padding: 10px 14px; display: grid; gap: 2px; transition: border-color .15s; }
+.pickbtn:hover { border-color: var(--red); }
+.pickbtn b { font: 600 .95rem var(--display); }
+.pickbtn small { color: var(--muted); font-size: .8rem; }
+
+/* end screens */
+.end.storm { border-top-color: var(--yellow); }
+.end.good { border-top-color: var(--green); }
+.end.bad { border-top-color: var(--red); }
+.tag { font: 600 .78rem var(--display); letter-spacing: .16em; text-transform: uppercase; }
+.tag.good { color: var(--green); } .tag.mid { color: var(--cyan); } .tag.bad { color: #ff7088; } .tag.storm { color: var(--yellow); }
+.stats { display: flex; flex-wrap: wrap; gap: 6px 18px; font: .8rem var(--mono); color: var(--muted); }
+.stats b { color: var(--ink); font-weight: 500; }
+
+details.diary { background: #0d0e16cc; border: 1px solid var(--line); border-radius: 4px; padding: 8px 14px; color: var(--muted); }
+details.diary summary { cursor: pointer; font-size: .85rem; }
+.diary ol { margin: 10px 0 2px; padding-left: 1.4em; font: .8rem var(--mono); display: grid; gap: 3px; }
+.diary li span { color: var(--muted); }
+@media (max-width: 520px) { .card { padding: 14px; } .card h2 { font-size: 1.25rem; } .brand h1 { font-size: 1.35rem; } }
+@media (prefers-reduced-motion: reduce) { .track i, #sky { transition: none; } }
+</style>
+
+<div id="sky"></div>
+<canvas id="rain" aria-hidden="true"></canvas>
+<div class="app">
+  <header class="top">
+    <div class="brand"><h1>NIGHT CITY<span>RUN</span></h1><p>Capitolo 3 &middot; Il secondo nome</p></div>
+    <button class="ghost" id="restart" type="button">Ricomincia</button>
+  </header>
+  <section class="gauge" aria-label="Acid Rain">
+    <div class="gtop"><b>Acid Rain</b><span class="state" id="gstate"></span><span class="delta" id="gdelta"></span><span class="pct" id="gpct">0%</span></div>
+    <div class="track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="gbar"><i id="gfill"></i></div>
+    <div class="ticks"><span>0</span><span>25</span><span>50</span><span>75</span><span>100 tifone</span></div>
+  </section>
+  <details class="charbox" id="charbox" hidden></details>
+  <main id="view"></main>
+  <details class="diary" id="diary"><summary>Diario della run</summary><ol id="dlist"></ol></details>
+</div>
+
+<script>
+(() => {
+"use strict";
+const SCENES = {}, ENDINGS = {}, INTROS = {}, START = [];
+let CHAR = null, TYPHOON = null;
+const FEAT = {"luck":5};
+Object.assign(SCENES, {
+c1: { t: "Il secondo nome", time: "23:30", loc: "Officina, Little Kabuki",
+ txt: `Sono passati quattro mesi. Hai un deck di fascia alta, un coprocessore neurale nuovo e un'armorjack che non senti più addosso. Ti muovi in rete come in una stanza di casa.\n\nSul banco c'è il fascicolo che non hai mai chiuso: la firma sul file di Halcyon, il secondo nome. Si chiama Meridian Ostrander Group, grattacielo a Downtown, piano 61 in zona server. Questa sera un contatto anonimo ti ha mandato la planimetria con una frase sola: «Domani spostano l'archivio. Stanotte è l'ultima occasione.»\n\nSe vuoi arrivare alle prove, devi entrare nella torre.`,
+ ch: [["Studia la planimetria e prepara un piano di ingresso", "c2", 0, "Passi un'ora sulle mappe: accessi di servizio, turni dei guardiani, un'unica finestra di manutenzione dopo mezzanotte. Il piano prende forma."],
+      ["Chiama subito il fixer Vesper per procurarti un badge", "d1", 5, "Vesper risponde al primo squillo e, sentendo la fretta nella tua voce, alza il prezzo prima ancora di sapere cosa ti serve."],
+      ["Chiedi aiuto a Teo, ovunque sia ora", "c2", -5, "Teo risponde dopo tre squilli, la voce roca di chi non dorme da giorni. «Vai a Downtown. Ti mando i codici dei turni.» Riaggancia prima che tu possa chiedergli altro."],
+      ["Aspetta il mattino per decidere", "c1", 5, "Rimandi. Le ore passano e le notizie sull'archivio si fanno più nervose. Ogni ora in più rende la torre più difficile."]],
+ cs: ["Nel fascicolo trovi un codice di accesso che nessuno ha ancora cambiato. Una porta di servizio ti aspetta aperta.", "c3", -15],
+ cf: ["Il deck segnala un'intrusione: qualcuno ha letto il tuo fascicolo mentre lo leggevi tu.", "d1", 10] },
+
+d1: { t: "Il prezzo di Vesper", time: "23:50", loc: "Rooftop bar, Kabuki",
+ txt: `Vesper ti aspetta al tavolo d'angolo di un bar sul tetto, con un bicchiere di whisky e un sorriso da giocatrice di poker. Ha capito che ti serve un badge e che hai poco tempo.\n\n«Duemila eddies,» dice. «Il triplo del solito. Ma stanotte il mio nome vale di più.» Sotto il tavolo un drone la inquadra con una luce rossa. Qualcuno la sta guardando.`,
+ ch: [["Paga i duemila", "c3", 0, "Conti gli eddies. Vesper li fa sparire e ti passa un badge ancora caldo di stampante. «Buona fortuna, Nox.»"],
+      ["Contratta fino a mille", "c3", 5, "Dopo dieci minuti di sorrisi tirati, scendi a milleduecento. Vesper accetta, ma ti guarda un po' troppo a lungo."],
+      ["Hackera il suo Agent e prendi il badge", "d2", 10, "Il tuo deck entra nell'Agent di Vesper in un secondo. Scarichi il badge, ma lei se ne accorge e il drone sopra di voi cambia colore."],
+      ["Vai via e cerca un altro fornitore", "d1", 5, "Ti alzi. Vesper ti segue con lo sguardo, il drone ti segue con la luce. Perdere tempo ora ti costa."]],
+ cs: ["Vesper abbassa la voce: «Per te è gratis. La mia sorellina lavora alla Meridian.» Ti passa anche una mappa interna.", "c3", -15],
+ cf: ["Vesper sparisce dal tavolo. Un secondo dopo, due uomini in giacca ti bloccano le uscite.", "d3", 10] },
+
+d2: { t: "Il badge sbagliato", time: "00:10", loc: "Lobby, Torre Ostrander",
+ txt: `Il lettore del tornello lampeggia di giallo. Il badge ha letto, ma il nome che mostra sullo schermo non è quello sul tuo viso. Una guardia sbadiglia, poi alza lo sguardo.\n\n«Un momento, signora,» dice. «Il sistema dice che lei è in ferie.»\n\nAlle sue spalle, un secondo agente sta già guardando il tuo volto sul monitor.`,
+ ch: [["Sorridi e di' che sei rientrata prima", "c4", -5, "Con un'aria stanca e un po' scocciata, chiedi alla guardia di sbrigarsi. Lui scrolla le spalle e ti fa passare con un sospiro."],
+      ["Modifica il badge con il deck mentre parli", "c4", -10, "Il deck passa un nuovo nome e un nuovo turno al lettore. La luce diventa verde. La guardia sbatte le palpebre e ti lascia passare."],
+      ["Corri verso l'uscita laterale", "d3", 10, "Ti giri e corri. Le guardie gridano, ma il tornello laterale è vecchio e si apre al primo spintone."],
+      ["Chiedi un caffè alla guardia per distrarla", "d2", 5, "Fai l'amichevole. La guardia sorride, ma il collega continua a fissare il tuo volto sul monitor."]],
+ cs: ["Il lettore sbaglia da solo e mostra «Direttrice Operations». La guardia si raddrizza e ti apre il passaggio.", "c4", -15],
+ cf: ["Suona un allarme silenzioso. Due guardie escono dalla loggia con le armi.", "d3", 10] },
+
+c2: { t: "La finestra di manutenzione", time: "00:00", loc: "Downtown, Torre Ostrander",
+ txt: `La torre è un ago di vetro nero con il logo Meridian che pulsa in bianco. Intorno, la piazza è quasi vuota: poche auto di lusso, un robot che lava il selciato, due guardie che fumano sotto una tettoia.\n\nSecondo la planimetria, hai una finestra di manutenzione di dieci minuti dalle 00:10, quando l'impianto di raffreddamento riavvia i sensori del piano terra.`,
+ ch: [["Aspetta la finestra e attraversa la piazza con un passo da dipendente", "c3", 0, "Alle 00:10 le luci dei sensori calano di un'ottava. Attraversi la piazza con la giacca da ufficio e il badge al collo. Nessuno ti guarda."],
+      ["Anticipa e rendi tu stessa cieca la piazza", "c3", -5, "Il deck si aggancia ai sensori e li spegne in anticipo. Hai venti minuti di vantaggio, e un'impronta digitale invisibile nel sistema."],
+      ["Aggira la piazza dal vicolo di servizio", "d3", 5, "Il vicolo è stretto e pieno di cassonetti. Alla fine incontri una porta antincendio e due telecamere che non erano sulla mappa."],
+      ["Resta nell'ombra a osservare i turni", "c2", 5, "Passano i minuti. Impari i ritmi delle guardie, ma la pioggia acida sta già corrodendo i marciapiedi della piazza."]],
+ cs: ["Un furgone di consegne si ferma davanti all'ingresso. Ti infili nella scia e passi il controllo come parte dell'equipaggio.", "c4", -20],
+ cf: ["Una guardia ti nota e ti viene incontro con la torcia in mano.", "d3", 10] },
+
+c3: { t: "Il badge di Vesper", time: "00:20", loc: "Ingresso di servizio, Torre Ostrander",
+ txt: `La porta di servizio sa di ozono e detersivo. Sul tornello c'è un lettore con una luce blu, e dietro, un corridoio di acciaio con due telecamere che ruotano in senso opposto.\n\nHai in mano il badge, o il codice, o una promessa. Se qualcosa non funziona, sei già dentro la torre senza una via di ritorno.`,
+ ch: [["Passa il badge e prosegui senza fretta", "c4", 0, "La luce diventa verde. Il tornello ti lascia entrare senza un suono. Cammini nel corridoio come se ci lavorassi da sempre."],
+      ["Fai passare il deck davanti al lettore per sicurezza", "c4", -5, "Il deck verifica il badge, ne corregge un campo, e lo riscrive in un attimo. Il tornello si apre senza esitazioni."],
+      ["Aggira le telecamere con una scia di fumo", "d3", 5, "Il fumo ti nasconde, ma fa scattare un sensore antincendio. Per un attimo senti scattare un relè in lontananza."],
+      ["Aspetta che le telecamere voltino le spalle", "c3", 5, "Aspetti. Le telecamere ruotano, si incrociano, si riallineano. Ogni ciclo ti costa pioggia e pazienza."]],
+ cs: ["Il corridoio ha una porta senza lettore. La spingi, e sei già all'ascensore di servizio.", "c5", -20],
+ cf: ["Il lettore suona un tono grave. Un monitor lampeggia con la tua foto segnaletica.", "d2", 10] },
+
+d3: { t: "L'interrogatorio", time: "00:40", loc: "Lobby, Torre Ostrander",
+ txt: `Tre guardie ti circondano senza puntarti nulla addosso. Il più alto ha un bracciale di chrome e uno sguardo da funzionario. «Documenti,» dice, «e la ragione per cui questa notte, tra tutte, lei è qui.»\n\nSe racconti una storia sbagliata, chiamano la sicurezza armata. Se ne racconti una troppo perfetta, sembrerà preparata.`,
+ ch: [["Spiega che sei una tecnica del turno notte", "c4", -5, "Con un tono annoiato e il badge in mano, racconti la tua noia di turno. La guardia alza un sopracciglio, poi annuisce e firma il registro."],
+      ["Mostra un ordine di lavoro falso creato con il deck", "c4", -10, "Il deck produce un ordine con data, firma e codice a barre. La guardia lo scansiona, annuisce e ti fa strada."],
+      ["Colpisci la guardia più vicina e corri", "d6", 10, "Il pugno arriva basso e preciso. La guardia cade, ma gli altri due alzano le armi e premono i pulsanti degli allarmi."],
+      ["Cerca di temporeggiare con domande", "d3", 5, "Fai domande vaghe sulla procedura. Le guardie non sembrano sospettare, ma controllano due volte il tuo viso."]],
+ cs: ["Una guardia riconosce nel tuo badge il nome di sua cugina e ti lascia passare, imbarazzata.", "c5", -20],
+ cf: ["Ti riconosce un agente della sicurezza: «È la netrunner del file Halcyon!»", "d6", 10] },
+
+c4: { t: "L'ascensore", time: "00:55", loc: "Torre Ostrander, piano terra",
+ txt: `L'ascensore di servizio è un cubo di acciaio con un unico pulsante luminoso. Sul pannello, un pulsante di emergenza coperto da un vetro e una porta per cavi di manutenzione.\n\nIl pannello legge il badge e chiede un secondo codice: l'autenticazione del reparto. Se non ce l'hai, l'ascensore ti porterà al piano sbagliato.`,
+ ch: [["Inserisci il codice di Teo e premi il piano 40", "c5", 0, "Il pannello accetta il codice e si illumina. L'ascensore sale con un ronzio quasi musicale."],
+      ["Collega il deck al pannello e riscrivi il piano", "c5", -5, "In due secondi il deck cambia le regole del pannello. L'ascensore sale diretto al piano 40, senza fermate."],
+      ["Prendi le scale antincendio", "d4", 5, "Sali un piano dopo l'altro con il fiato che si accorcia. Al ventesimo senti già i passi delle ronde dall'alto."],
+      ["Aspetta un altro dipendente per salire con lui", "c4", 5, "Aspetti. Passano due minuti, poi altri due. Nessuno scende, e il pannello continua a leggere il tuo badge come un sospetto."]],
+ cs: ["Il pannello si apre su un ascensore esecutivo, con tappeti e luci calde. Sali di venti piani in un minuto.", "c6", -20],
+ cf: ["L'ascensore si blocca. Una voce metallica annuncia: «Verifica di sicurezza in corso.»", "d4", 10] },
+
+d4: { t: "Fra due piani", time: "01:10", loc: "Torre Ostrander, vano ascensore",
+ txt: `L'ascensore è fermo, sospeso nel buio di un vano alto settanta metri. Il pannello mostra una scritta: «Isolamento di sicurezza.» Qualcuno ha riconosciuto un'anomalia e ha fermato tutto.\n\nSopra di te, una botola di servizio. Sotto, il silenzio. Non puoi restare qui: tra pochi minuti arriveranno i tecnici.`,
+ ch: [["Esci dalla botola e sali per i cavi", "c5", 0, "Ti arrampichi sui cavi, scivolando sui contrappesi. Dopo un po' trovi una porta di manutenzione e ti fai strada nel piano 40."],
+      ["Hackera l'isolamento di sicurezza", "c5", -10, "Il deck trova la stringa dell'isolamento e la annulla. L'ascensore riparte come se niente fosse."],
+      ["Chiama i tecnici fingendoti dipendente", "d3", 5, "Premi il tasto di emergenza. Una voce annoiata risponde, e dopo qualche domanda comincia a diffidare."],
+      ["Aspetta in silenzio", "d4", 5, "Resti immobile. Il vano è freddo, l'aria sa di grasso e polvere. Il tempo ti scorre via."]],
+ cs: ["La botola dà su un piano deserto con la porta già aperta. Un tecnico ha dimenticato un passe-partout.", "c6", -20],
+ cf: ["Il cavo cede di qualche metro. Per un secondo sei nel vuoto, poi lo stringi di nuovo.", "d6", 10] }
+});
+
+Object.assign(SCENES, {
+c5: { t: "Piano 40", time: "01:15", loc: "Torre Ostrander, piano 40",
+ txt: `Il piano 40 è un open space vuoto, con schermi accesi sui tavoli e l'odore di caffè freddo. Un corridoio porta alla scala interna per il 61. Su ogni porta c'è un lettore, su ogni soffitto un sensore di movimento.\n\nQualcuno, da qualche parte sopra di te, sta guardando un monitor.`,
+ ch: [["Attraversa l'open space e sali per la scala interna", "c6", 0, "Cammini tra le scrivanie come una collega in ritardo. Alla scala interna il lettore accetta il tuo badge e si apre con un clic."],
+      ["Disattiva i sensori con il deck e corri", "c6", -5, "I sensori del piano si spengono tutti insieme. Corri senza fermarti fino alla scala e sali tre gradini alla volta."],
+      ["Controlla le scrivanie in cerca di un secondo badge", "d7", 5, "In un cassetto trovi un badge direttivo. Lo prendi, ma sul retro c'è un biglietto scritto a mano con una frase che ti gela."],
+      ["Aspetta nell'ombra che passi la ronda", "c5", 5, "Dalla porta in fondo esce una ronda. Aspetti che passi, ma resti senza respiro."]],
+ cs: ["Su una scrivania c'è un portatile aperto con il vaglio dei server già in corso. Ti basta un tasto per ottenere l'accesso diretto.", "c7", -20],
+ cf: ["Un sensore che avevi ignorato suona un allarme basso. Sei ancora dentro, ma qualcuno si sta muovendo.", "d6", 10] },
+
+d5: { t: "Il cane di ghiaccio", time: "01:40", loc: "NET, architettura Ostrander",
+ txt: `Nel NET la torre ha l'aspetto di una cattedrale di vetro nero. Ai piedi della scala, una creatura di cavi e luce bianca drizza la testa: un Hellhound, ICE nera di quelle che bruciano il cervello.\n\nNon è un'illusione. Se ti tocca, il tuo corpo, a sessanta piani di distanza, lo sentirà.`,
+ ch: [["Lancia un virus di dissolvenza e passa", "c7", -5, "Il virus si apre come un fiore bianco sul muso del cane. L'ICE perde la forma, e tu scivoli oltre la scala."],
+      ["Usa un programma di Eraser per cancellarlo", "c7", -10, "Il tuo Eraser non lascia nemmeno un'ombra: il cane si sgretola in polvere di luce."],
+      ["Combattilo corpo a corpo con il tuo avatar", "d5", 10, "Il tuo avatar si lancia sul cane. Colpi e morsi riempiono la scena, e il tuo corpo, nella torre, perde sangue dal naso."],
+      ["Scollegati e ritenta fra un minuto", "c6", 5, "Esci dal NET con il cuore in gola. Il tempo che passa è tempo perso."]],
+ cs: ["Il cane si siede e china la testa. Il tuo coprocessore ha riscritto il suo ordine di attacco in un comando di fedeltà.", "c7", -20],
+ cf: ["Il cane ti morde il braccio digitale. Nella torre, il tuo braccio vero sussulta e perdi il controllo per un attimo.", "d5", 10] },
+
+c6: { t: "Il piano dei server", time: "01:30", loc: "Torre Ostrander, piano 61",
+ txt: `La sala server è una grande stanza fredda, piena di armadi che respirano. Al centro, una postazione con un'unica presa neurale e un monitor con il logo Meridian.\n\nÈ da qui che si entra nell'archivio. L'accesso al NET sembra facile, il che significa che qualcosa non lo è.`,
+ ch: [["Collega i plug e scendi nel NET dalla postazione", "c7", 0, "Inserisci i plug nella presa. Il mondo si piega, e ti ritrovi sulla facciata nera della torre digitale, davanti al primo livello di architettura."],
+      ["Aggira la postazione con il deck portatile", "c7", -5, "Il deck si collega a una porta laterale e apre una scorciatoia: salti il primo livello e arrivi quasi dentro all'archivio."],
+      ["Controlla prima la stanza per trappole fisiche", "c6", 5, "Perlustri la stanza: sensori, trappole, una piastra sensibile al peso. Hai evitato un disastro, ma hai perso minuti."],
+      ["Entra in rete dall'armadio più vicino", "d5", 5, "Il cavo si infila in un armadio. Il NET si apre davanti a te con un ringhio: un Hellhound ti ha già sentito."]],
+ cs: ["La postazione si accende da sola e ti saluta con una voce che conosci: Teo, da remoto, ti ha aperto la strada.", "c8", -20],
+ cf: ["Una scarica ti attraversa i plug. Per un attimo vedi soltanto bianco.", "d5", 10] },
+
+d7: { t: "La voce di Dalla", time: "01:50", loc: "Torre Ostrander, piano 61",
+ txt: `Dalla è lì, seduta su una scrivania come se l'ufficio fosse suo. Ha i capelli più corti e un impermeabile grigio al posto di quello bianco. Non ha armi in mano.\n\n«Sapevo che saresti arrivata, Nox,» dice. «Meridian mi ha comprata dopo Sable Ridge. Ma ho cambiato idea. Quello che c'è nell'archivio brucerà anche me.»\n\nNon sai se crederle. Dietro di lei, un monitor mostra un conto alla rovescia.`,
+ ch: [["Ascoltala e chiedi cosa vuole", "c7", 0, "«Voglio uscire,» dice Dalla. «E voglio che tu distrugga quello che sta là dentro. Poi sparisco.» Ti porge un codice per l'archivio."],
+      ["Chiedile il codice e poi mandala via", "c7", -5, "Dalla alza le mani e ti consegna un codice per l'archivio. «Non ti seguirò. Ma ricordati chi ti ha aiutata.»"],
+      ["Puntale la pistola", "d6", 10, "Dalla non si muove. «Fallo e sentirai le sirene dall'altra parte della città.» La tua mano trema, e nell'istante dopo le luci si spengono."],
+      ["Tira dritto senza risponderle", "d7", 5, "Passi accanto a lei senza guardarla. Il conto alla rovescia sul monitor scende a ogni passo."]],
+ cs: ["Dalla ti passa una chiave fisica: «Apre la sala di controllo. Teo sa dove.» In un attimo sei nell'archivio.", "c7", -20],
+ cf: ["Dalla preme un tasto. La stanza si chiude e l'aria comincia a farsi pesante.", "d6", 10] },
+
+c7: { t: "L'archivio Halcyon", time: "02:10", loc: "NET, archivio Ostrander",
+ txt: `L'archivio è una sala immensa, con milioni di cartelle sospese nel vuoto come vetrate. Al centro brilla un file: HALCYON-2. Il nome della Meridian è in calce a ogni pagina.\n\nIl progetto ha una finalità precisa: riscrivere i ricordi di intere squadre di lavoro, per farne dipendenti perfetti. Sable Ridge non era che il laboratorio. Teo ne è stato la cavia.\n\nDevi scegliere come portare fuori le prove: copiarle, trasmetterle, o cancellare l'archivio per sempre.`,
+ ch: [["Copia tutto su un disco sicuro e scollegati", "c8", 0, "Il disco si riempie di cartelle. Quando scolleghi i plug, senti un sospiro di sollievo e una sirena che parte in lontananza."],
+      ["Invia una copia a Teo e una a un giornalista", "c8", -5, "Spedisci i file con due canali diversi. Nel NET, l'archivio si accende come un albero di Natale: l'allarme è partito."],
+      ["Cancella l'archivio dopo averne letto un campione", "d6", 10, "Ordini la cancellazione. L'archivio si sgretola in una pioggia di luce, ma ogni sensore della torre ha già lanciato l'allarme."],
+      ["Resta a leggere il contenuto prima di decidere", "c7", 5, "Leggi un file dopo l'altro. Ogni pagina è un colpo allo stomaco, ma il tempo scorre e la sicurezza ti sta già cercando."]],
+ cs: ["L'archivio contiene una versione del file già impacchettata per la stampa. Basta un comando per inviarla ovunque.", "c9", -25],
+ cf: ["Un tentacolo di ICE ti afferra per la caviglia digitale e ti trascina giù di un livello.", "d5", 10] },
+
+d6: { t: "Il corridoio blindato", time: "02:25", loc: "Torre Ostrander, piano 61",
+ txt: `L'allarme ha chiuso ogni porta del piano. Le pareti si abbassano, le luci diventano rosse, e in fondo al corridoio due torrette automatiche si alzano dal pavimento con un clic.\n\nHai pochi secondi prima che tutto il piano diventi una gabbia. Dietro di te, passi pesanti. Davanti, le torrette.`,
+ ch: [["Corri lungo il muro, sotto il tiro delle torrette", "c8", 0, "Ti schiacci al muro e corri. Le torrette sparano, ma i colpi vanno a vuoto contro l'acciaio del soffitto."],
+      ["Hackera le torrette", "c8", -10, "Il deck entra nel sistema delle torrette e le ruota l'una contro l'altra. Il corridoio si riempie di fumo e scintille."],
+      ["Nasconditi in una nicchia e aspetta", "d6", 5, "Ti infili in una nicchia. Il fuoco si ferma, poi riprende. Aspettare ti fa solo perdere secondi."],
+      ["Torna indietro e cerca un'altra uscita", "c5", 0, "Torni sui tuoi passi fino al piano 40 attraverso una scala che ancora si apre. Ricominci da una posizione peggiore."]],
+ cs: ["Un cavo di alimentazione si stacca dal soffitto e blocca le torrette con un lampo bianco.", "c8", -20],
+ cf: ["Una torretta ti prende di striscio. L'armorjack regge, ma il dolore ti piega in due.", "c8", 10] },
+
+c8: { t: "Lockdown", time: "02:40", loc: "Torre Ostrander",
+ txt: `Tutta la torre è in allarme. Le sirene suonano a ogni piano, le porte si chiudono con un rumore di ghigliottina, e dalle scale salgono squadre armate.\n\nDevi uscire dalla torre. Hai il disco con le prove, il fiato corto e un unico vantaggio: conosci la pianta meglio di chi ti dà la caccia.`,
+ ch: [["Scendi con la gabbia dei lavavetri sul fianco della torre", "c9", 0, "Apri una finestra di servizio, ti agganci alla gabbia dei lavavetri e scendi nel buio, a cento metri dal suolo."],
+      ["Spegni l'impianto elettrico con il deck", "c9", -5, "Con un solo comando la torre sprofonda nel buio. Nella confusione, scendi senza che nessuno ti veda."],
+      ["Combatti nel corridoio fino alla scala", "d6", 10, "Spari dalle porte, ti riempi di polvere e di fumo. Riesci a uscire dal piano, ma ti restano pochi caricatori."],
+      ["Nasconditi in un ufficio e aspetta", "c8", 5, "Ti chiudi in un ufficio. Le squadre passano davanti alla porta, ma ogni minuto in più è un minuto che lavora contro di te."]],
+ cs: ["Un elicottero della Meridian atterra sul tetto per evacuare i dirigenti. Ti infili nella scia e scappi con loro.", "c10", -25],
+ cf: ["Ti ritrovi faccia a faccia con una squadra. Il capo urla: «È lei! Fermatela!»", "d6", 10] },
+
+c9: { t: "La discesa", time: "03:00", loc: "Facciata, Torre Ostrander",
+ txt: `La gabbia dei lavavetri oscilla nel vento. Sotto di te Night City è una scacchiera di luci e di pioggia acida. Sopra, dalle finestre aperte, gli uomini della sicurezza si sporgono con i riflettori.\n\nIl cavo cigola. Se continui a scendere, arriverai sul tetto di un grattacielo vicino. Se ti fermi, ti raggiungono.`,
+ ch: [["Salta sul tetto del grattacielo accanto", "c10", 0, "Prendi la rincorsa sulla piattaforma e salti. L'aria ti fischia nelle orecchie, il tetto ti viene incontro e atterri con una capriola sporca."],
+      ["Taglia il cavo e lasciati cadere sul ponte pedonale", "c10", -5, "Tagli il cavo con il coltello. La gabbia cade di tre piani e si ferma su un ponte pedonale in una nuvola di scintille."],
+      ["Usa il deck per prendere il controllo di un drone da trasporto", "d8", 5, "Il deck si aggancia a un drone da trasporto e lo trasforma in una zattera volante. Ma i droni della torre ti stanno già inseguendo."],
+      ["Resta nella gabbia e scendi fino al suolo", "c9", 5, "Scendi con calma. A metà strada un faro ti illumina e senti la voce amplificata di una guardia."]],
+ cs: ["Dalla ti aspetta sul tetto vicino con un paracadute da base jump e un sorriso storto. «Salta!»", "c10", -25],
+ cf: ["Una raffica colpisce la gabbia. Un cavo si spezza e rimani appesa a un solo moschettone.", "d8", 10] },
+
+d8: { t: "I droni della torre", time: "03:15", loc: "Cieli di Downtown",
+ txt: `Cinque droni di sorveglianza ti seguono come uccelli di ferro. Hanno armi a tiro limitato, ma troppo vicine per non fare male. Il vento ti porta da una facciata all'altra, e la pioggia acida ti sfregia il viso.\n\nSe ne abbatti uno, gli altri si avvicinano. Se scappi, ti seguono.`,
+ ch: [["Abbatti i droni uno alla volta con la pistola", "c10", 0, "Spari con la calma di chi ha il fiato corto. Due droni cadono, gli altri si disperdono nella pioggia."],
+      ["Prendi il controllo di uno e fallo schiantare contro gli altri", "c10", -10, "Il tuo drone prende velocità e si lancia sul gruppo. Una nuvola di scintille illumina la notte."],
+      ["Lasciati cadere su un balcone e nasconditi", "c9", 5, "Ti lasci scivolare su un balcone. I droni ti passano sopra come una mandria, senza vederti."],
+      ["Continua a fuggire senza reagire", "d8", 5, "Scappi attraverso un dedalo di passerelle. I droni ti seguono, sempre più vicini."]],
+ cs: ["Una folata di vento rovescia i droni uno contro l'altro. Cadono giù come foglie.", "c10", -20],
+ cf: ["Un drone ti colpisce alla spalla e ti fa cadere sul tetto, rotolando a un passo dal vuoto.", "c10", 10] },
+
+c10: { t: "Il tetto del mondo", time: "04:00", loc: "Tetto, Downtown",
+ txt: `Sul tetto di un palazzo di fronte alla torre ti aspettano due figure: Teo, con una giacca troppo grande per lui, e Dalla, qualche passo più in là, con un impermeabile grigio. Dietro di loro, il cielo comincia a farsi verde.\n\nIn mano hai il disco con le prove di Halcyon-2. Teo lo vuole per finire quello che ha iniziato. Dalla lo vuole per cancellare il passato. Qualcuno, dalla torre, sta ancora salendo.\n\nÈ ora di scegliere cosa farne.`,
+ ch: [["Trasmetti tutto alla rete pubblica e alle redazioni", "e1", 0, "Il deck lancia il segnale. In pochi secondi, ogni schermo di Night City e ogni redazione ricevono i file di Halcyon-2. La Meridian non ha più un posto dove nascondersi."],
+      ["Consegna il disco a Teo e lascia che sia lui a decidere", "e2", 0, "Teo prende il disco con mani tremanti. «Grazie,» sussurra. Poi lo spezza in due, lentamente, e ti guarda negli occhi."],
+      ["Vendi il disco a Mako e ottieni protezione", "e3", 0, "Mako compare su un elicottero privato e prende il disco con un sorriso. «Un affare, Nox. Anche per me.»"],
+      ["Distruggi il disco e sparisci dalla città", "e4", 0, "Getti il disco nel vuoto. Mentre ricade, ti volti e corri verso la scala. Alle tue spalle senti Teo e Dalla gridare."]],
+ cs: ["Il disco si accende da solo: Teo aveva già preparato un canale di trasmissione. Basta il tuo consenso e tutto va in onda.", "e1", -25],
+ cf: ["Un elicottero della Meridian compare dal buio e un cecchino prende la mira.", "e5", 10] }
+});
+
+Object.assign(ENDINGS, {
+e1: { kind: "good", t: "La verità di Halcyon-2", time: "06:00", loc: "Alba su Downtown",
+ txt: `All'alba, ogni schermo di Night City mostra la stessa pagina: Halcyon-2, i contratti, le firme, i nomi. La Meridian Ostrander Group perde in un'ora un quinto del suo valore, e due dei suoi dirigenti vengono arrestati prima di mezzogiorno.\n\nTeo ti abbraccia sul tetto, la prima volta da mesi che lo vedi sorridere davvero. Dalla stringe la mano a entrambi e se ne va senza dire dove. Ti lascia una cosa sola: un biglietto con un indirizzo a Pacifica.\n\nLa città non è cambiata. Ma, per una notte, ha guardato tutta nella stessa direzione.\n\nIl terzo capitolo è chiuso. Il quarto ha già una pista: Pacifica, e chi ha tenuto in vita Halcyon da prima della Meridian.` },
+e2: { kind: "mid", t: "Il disco spezzato", time: "05:30", loc: "Tetto, Downtown",
+ txt: `Teo tiene i due pezzi del disco in mano come se fossero ossa. «Se resta in giro, qualcuno lo userà,» dice. «Meglio che sia finito.»\n\nLa Meridian sopravvive, ma senza prove nessuno può toccarla. Dalla sparisce per sempre, e Teo e tu vi ritrovate in un bar di Little Kabuki a bere caffè, senza una parola di troppo.\n\nÈ una vittoria piccola e strana. Il segreto di Halcyon-2 resterà tuo.` },
+e3: { kind: "mid", t: "Il prezzo di Mako", time: "05:40", loc: "Tetto, Downtown",
+ txt: `L'elicottero di Mako sale nella pioggia con il disco a bordo. Ti ha lasciato una busta con cinquantamila eddies e un nuovo contatto in rubrica.\n\n«Il tuo nome ora vale qualcosa, Nox,» ha detto. «Non sprecarlo.»\n\nTeo non ti guarda. Dalla ride, piano, e ti saluta con una mano. Sei più ricca, e più legata a Mako che mai.` },
+e4: { kind: "mid", t: "Il fantasma di Night City", time: "05:20", loc: "Strade di Downtown",
+ txt: `Corri per la scala antincendio con il cuore che martella. Quando ti fermi, a due isolati dal tetto, senti sirene, elicotteri, e un silenzio improvviso dal punto in cui hai gettato il disco.\n\nIl giorno dopo la Meridian smentisce tutto. Teo e Dalla sono spariti. Tu ti prepari a lasciare la città, con il nome falso che hai usato per entrare.\n\nNight City dimentica in fretta.` },
+e5: { kind: "bad", t: "Flatline sul tetto", time: "04:05", loc: "Tetto, Downtown",
+ txt: `Il colpo del cecchino ti prende alla nuca, un colpo secco e pulito. Il disco rotola sul tetto e si ferma davanti ai piedi di Teo.\n\nLa pioggia acida ti brucia gli occhi per l'ultima volta. Dalla corre verso di te, ma è troppo tardi. Sull'edificio di fronte, le luci della torre Ostrander si spengono una dopo l'altra.\n\nNessuno saprà mai che cosa avevi in mano.` }
+});
+
+Object.assign(INTROS, {
+i1: { t: "Quattro mesi dopo", time: "22:00", loc: "Officina, Little Kabuki",
+ txt: `Quattro mesi dopo la notte del ponte, il segnale che avevi mandato su ogni schermo è stato dimenticato dai più. Non da te. Dalla è sparita, Sable Ridge è stata assorbita da un gruppo più grande, e Teo lavora ancora con te, di nascosto.\n\nHai speso quei mesi ad allenarti: un deck più potente, un coprocessore neurale nuovo, riflessi più veloci. Teo non ha voluto riposare: ha continuato a seguire una pista, la firma sul file di Halcyon.\n\nStanotte l'ha trovata.`, to: "c1" },
+i2: { t: "Il libro paga", time: "22:00", loc: "Officina, Little Kabuki",
+ txt: `Per quattro mesi hai lavorato per Sable Ridge, poi per chi l'ha rilevata. Dalla non si è più fatta vedere, ma i bonifici sono arrivati puntuali. Con quei soldi hai comprato un deck migliore, un coprocessore neurale e settimane di allenamento.\n\nNessuno ti ha chiesto di ricordare Teo. Tu l'hai ricordato lo stesso, e hai continuato a cercare il secondo nome sul file Halcyon.\n\nStanotte l'hai trovato.`, to: "c1" },
+i3: { t: "Il runner di Mako", time: "22:00", loc: "Officina, Little Kabuki",
+ txt: `Per quattro mesi sei stata il runner di Mako Ibuki. Hai imparato a entrare dove non dovresti, a uscirne senza lasciare tracce, e a non fare domande. In cambio, Mako ti ha dato un deck da fascia alta e un coprocessore neurale.\n\nMa nelle notti libere hai continuato a cercare il secondo nome sul file Halcyon, senza dirlo a nessuno.\n\nStanotte l'hai trovato.`, to: "c1" },
+i4: { t: "Un'altra città", time: "22:00", loc: "Officina, Little Kabuki",
+ txt: `Quattro mesi fa hai lasciato Teo nelle mani di Sable Ridge. Da allora non hai smesso di pensarci. Hai lavorato, risparmiato, studiato. Hai comprato un deck di fascia alta, un coprocessore neurale e un nuovo cuore freddo.\n\nNon hai mai trovato Teo. Ma hai trovato il file con cui lo avevano comprato, e la firma di una seconda azienda.\n\nStanotte hai il nome.`, to: "c1" }
+});
+
+START.push(
+ { t: "Il segnale su Night City", sub: "Finale ideale del Capitolo 2. Parti da zero Acid Rain.", intro: "i1", acid: 0 },
+ { t: "La protezione di Dalla", sub: "Lavori per Sable Ridge. Parti al 10%.", intro: "i2", acid: 10 },
+ { t: "Il runner di Mako", sub: "Lavori per Mako Ibuki. Parti al 10%.", intro: "i3", acid: 10 },
+ { t: "Teo è perso", sub: "Hai perso Teo. Parti al 15%.", intro: "i4", acid: 15 }
+);
+
+CHAR = {
+ name: "Nox", intro: "Netrunner. Quattro mesi di lavoro e di allenamento hanno rafforzato le sue stat. In verde sono quelle cresciute dal Capitolo 2.",
+ stats: [["INT", 9], ["REF", 8], ["DEX", 7], ["TECH", 8], ["COOL", 7], ["WILL", 8], ["LUCK", 7], ["MOVE", 5], ["BODY", 5], ["EMP", 5]],
+ up: ["INT", "REF", "TECH", "COOL", "WILL", "LUCK", "BODY"],
+ skills: [["Interface", 7, true], ["Stealth", 7, true], ["Electronics/Security Tech", 7, true], ["Evasion", 6, true], ["Handgun", 5, true], ["Perception", 4, true], ["Cryptography", 5, true], ["Streetwise", 4, true], ["Basic Tech", 4, true], ["Persuasion", 3, true]],
+ cyberware: ["Neural Link", "Interface Plugs", "Chipware Socket", "Neural Coprocessor (nuovo)"],
+ gear: ["Cyberdeck a 7 slot (nuovo)", "Armorjack Heavy SP 13 (nuova)", "Heavy Pistol silenziata", "Agent", "Circa 1.800 eddies"]
+};
+
+TYPHOON = `Il cielo sopra Downtown vira al verde, poi al nero. La pioggia acida scende ormai in lamine e il vento sbatte le facciate di vetro della Torre Ostrander come tamburi. Le sirene d'allerta coprono ogni altra voce, e le strade si allagano di un liquido che corrode le suole.\n\nNon c'è più tempo per Teo, per Dalla, per la Meridian. Devi lasciare l'avventura e metterti in salvo, adesso, prima che la città ti inghiotta.`;
+
+
+const KEY = "ncrun.ch3.v1";
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const KEYS = ["A", "B", "C", "D"];
+
+let S = { scene: "__start", acid: 0, turn: 0, log: [], over: null, delta: 0, luck: FEAT.luck || 0 };
+let busy = false;
+
+/* ---------- persistence ---------- */
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* storage blocked */ } }
+function load() {
+  try {
+    const o = JSON.parse(localStorage.getItem(KEY) || "null");
+    if (o && (SCENES[o.scene] || ENDINGS[o.scene] || INTROS[o.scene] || o.scene === "__start") && typeof o.acid === "number") { S = Object.assign(S, o); return true; }
+  } catch (e) { /* ignore */ }
+  return false;
+}
+function reset() { S = { scene: "__start", acid: 0, turn: 0, log: [], over: null, delta: 0, last: null, luck: FEAT.luck || 0 }; save(); busy = false; render(); window.scrollTo({ top: 0 }); }
+
+/* ---------- dice ---------- */
+function d10() {
+  const a = new Uint32Array(1);
+  crypto.getRandomValues(a);
+  return (a[0] % 10) + 1;
+}
+
+/* ---------- weather ---------- */
+function stateName(a) {
+  if (a < 10) return "Cielo sereno";
+  if (a < 30) return "Nuvole basse";
+  if (a < 55) return "Pioggia acida";
+  if (a < 75) return "Temporale";
+  if (a < 90) return "Tempesta forte";
+  return "Allerta tifone";
+}
+function paintGauge() {
+  const a = S.acid;
+  $("#gpct").textContent = a + "%";
+  $("#gfill").style.width = a + "%";
+  $("#gbar").setAttribute("aria-valuenow", String(a));
+  $("#gstate").textContent = stateName(a);
+  const d = $("#gdelta");
+  d.textContent = S.delta ? (S.delta > 0 ? "+" : "") + S.delta + "%" : "";
+  d.className = "delta " + (S.delta > 0 ? "up" : S.delta < 0 ? "down" : "");
+  // sky tint: clear blue-black -> sickly green -> bruise red
+  const t = a / 100;
+  const hue = 225 - 150 * Math.min(1, t * 1.4) + (t > .7 ? -((t - .7) / .3) * 80 : 0);
+  const sat = 40 + 30 * t, lig = 8 + 9 * t;
+  $("#sky").style.background = "radial-gradient(120% 80% at 50% 0%, hsl(" + hue + " " + sat + "% " + lig + "%) 0%, transparent 70%)";
+  $("#sky").style.opacity = String(0.55 + 0.45 * t);
+  rain.target = a;
+}
+
+/* ---------- rain canvas ---------- */
+const rain = { target: 0, drops: [], flash: 0, ctx: null, w: 0, h: 0 };
+function rainSetup() {
+  const c = $("#rain");
+  rain.ctx = c.getContext("2d");
+  const fit = () => { rain.w = c.width = innerWidth; rain.h = c.height = innerHeight; };
+  fit(); addEventListener("resize", fit);
+  if (reduce) return;
+  let last = 0;
+  const frame = (ts) => {
+    requestAnimationFrame(frame);
+    if (document.hidden || ts - last < 33) return;
+    last = ts;
+    const a = rain.target, want = Math.round(a * 3.2);
+    const ctx = rain.ctx;
+    ctx.clearRect(0, 0, rain.w, rain.h);
+    while (rain.drops.length < want) rain.drops.push({ x: Math.random() * rain.w, y: Math.random() * rain.h, v: 10 + Math.random() * 10 });
+    if (rain.drops.length > want) rain.drops.length = want;
+    const wind = 2 + a * 0.12;
+    ctx.lineWidth = 1;
+    const g = Math.round(150 + a), r = Math.round(120 + a * 0.4);
+    ctx.strokeStyle = "rgba(" + (170 - a) + "," + g + "," + (150 - a) + ",.35)";
+    ctx.beginPath();
+    for (const p of rain.drops) {
+      ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - wind, p.y + p.v * 1.2);
+      p.y += p.v * 1.4; p.x -= wind * 0.6;
+      if (p.y > rain.h) { p.y = -20; p.x = Math.random() * (rain.w + 60); }
+      if (p.x < -10) p.x = rain.w;
+    }
+    ctx.stroke();
+    if (a >= 70 && Math.random() < 0.004 + (a - 70) * 0.0004) rain.flash = 1;
+    if (rain.flash > 0) { ctx.fillStyle = "rgba(220,255,200," + (rain.flash * 0.18) + ")"; ctx.fillRect(0, 0, rain.w, rain.h); rain.flash -= 0.18; }
+  };
+  requestAnimationFrame(frame);
+}
+
+/* ---------- rendering ---------- */
+function paras(t) { return t.split(/\n\n/).map((p) => "<p>" + esc(p) + "</p>").join(""); }
+function render() {
+  paintGauge();
+  paintChar();
+  const v = $("#view");
+  if (S.scene === "__start") {
+    renderStart(v);
+  } else if (INTROS[S.scene]) {
+    renderIntro(v);
+  } else if (S.over === "typhoon") {
+    v.innerHTML = '<article class="card end storm"><div class="tag storm">Game over</div><h2>Il tifone su Night City</h2>' + outcomeHTML(S.last) + '<div class="story">' +
+      paras(TYPHOON || "Il cielo sopra il porto diventa verde, poi nero. Il vento strappa le insegne dalle facciate di Little Kabuki e le sirene d'allerta coprono ogni altra voce. L'acido scende ormai in lenzuoli, e l'intero Molo 9 sembra voler scivolare in mare.\n\nNon c'è più tempo per l'asta, per i Claws, per Teo. Devi lasciare l'avventura e metterti in salvo, adesso, prima che la città ti inghiotta.") +
+      '</div><div class="stats"><span>Scene giocate: <b>' + S.turn + '</b></span><span>Acid Rain: <b>100%</b></span></div><button class="cont" id="again" type="button">Riprova dall\'inizio</button></article>';
+    $("#again").onclick = reset;
+  } else if (ENDINGS[S.scene]) {
+    const e = ENDINGS[S.scene];
+    const label = e.kind === "good" ? "Finale ideale" : e.kind === "mid" ? "Finale alternativo" : "Finale tragico";
+    v.innerHTML = '<article class="card end ' + e.kind + '"><div class="tag ' + e.kind + '">' + label + '</div><div class="meta"><span>' + esc(e.time) + '</span><span>' + esc(e.loc) + '</span></div><h2>' + esc(e.t) + '</h2>' +
+      outcomeHTML(S.last) + '<div class="story">' + paras(e.txt) + '</div><div class="stats"><span>Scene giocate: <b>' + S.turn + '</b></span><span>Acid Rain finale: <b>' + S.acid + '%</b></span></div>' +
+      '<p class="hint">Il Capitolo 4 comincerà da qui. Puoi riprovare per vedere gli altri finali.</p><button class="cont" id="again" type="button">Gioca di nuovo</button></article>';
+    $("#again").onclick = reset;
+  } else {
+    const sc = SCENES[S.scene];
+    v.innerHTML = '<article class="card"><div class="meta"><span>' + esc(sc.time) + '</span><span>' + esc(sc.loc) + '</span></div><h2>' + esc(sc.t) + '</h2>' +
+      outcomeHTML(S.last) + '<div class="story">' + paras(sc.txt) + '</div>' +
+      '<div class="dice" id="dice" aria-live="polite"><div class="die" id="die">d10</div><div class="msg" id="dmsg"></div></div>' +
+      luckRow() + '<div class="choices" id="choices">' + sc.ch.map((c, i) => '<button type="button" class="choice" data-i="' + i + '"><span class="k">' + KEYS[i] + '</span><span class="l">' + esc(c[0]) + "</span></button>").join("") + "</div>" +
+      '<p class="hint">Dopo ogni scelta il destino tira un d10. Il 10 e l\'1 possono cambiare tutto.</p></article>';
+    v.querySelectorAll(".choice").forEach((b) => b.addEventListener("click", () => choose(Number(b.dataset.i))));
+  }
+  paintDiary();
+}
+function luckRow() {
+  if (!FEAT.luck) return "";
+  const off = S.luck <= 0;
+  return '<label class="luckrow' + (off ? " off" : "") + '"><input type="checkbox" id="luckbox"' + (off ? " disabled" : "") + '><span>Usa un punto <b>Luck</b>: il destino tira due d10 e tieni il migliore. Rimasti: <b>' + S.luck + "</b></span></label>";
+}
+function renderStart(v) {
+  v.innerHTML = '<article class="card"><div class="meta"><span>Prologo</span></div><h2>Come è finito il Capitolo 1?</h2><div class="story"><p>La storia riparte dal tuo finale. Scegli quello che hai raggiunto: cambia l\'inizio e quanta pioggia acida ti aspetta già addosso.</p></div><div class="choices">' +
+    START.map((s, k) => '<button type="button" class="pickbtn" data-k="' + k + '"><b>' + esc(s.t) + "</b><small>" + esc(s.sub) + "</small></button>").join("") +
+    '</div><p class="hint">Se nel Capitolo 1 sei morto sul molo, il Capitolo 2 non ti riguarda: rigioca il primo e scegli un altro percorso.</p></article>';
+  v.querySelectorAll(".pickbtn").forEach((b) => b.addEventListener("click", () => {
+    const s = START[Number(b.dataset.k)];
+    S.scene = s.intro; S.acid = s.acid; S.delta = 0; S.log.push({ t: "Prologo: " + s.t, roll: 0, acid: S.acid });
+    save(); render(); window.scrollTo({ top: 0 });
+  }));
+}
+function renderIntro(v) {
+  const e = INTROS[S.scene];
+  v.innerHTML = '<article class="card"><div class="meta"><span>' + esc(e.time) + "</span><span>" + esc(e.loc) + "</span></div><h2>" + esc(e.t) + '</h2><div class="story">' + paras(e.txt) + '</div><button class="cont" id="go" type="button">Continua</button></article>';
+  $("#go").onclick = () => { S.scene = e.to; S.last = null; save(); render(); window.scrollTo({ top: 0 }); };
+}
+function paintChar() {
+  const box = $("#charbox");
+  if (!CHAR) { box.hidden = true; return; }
+  box.hidden = false;
+  if (box.dataset.ready) { const lk = $("#charluck"); if (lk) lk.textContent = String(S.luck); return; }
+  box.dataset.ready = "1";
+  const up = (CHAR.up || []);
+  const stats = CHAR.stats.map((s) => '<div class="' + (up.includes(s[0]) ? "up" : "") + '"><b>' + esc(s[0]) + "</b><span>" + s[1] + "</span></div>").join("");
+  const skills = CHAR.skills.map((s) => '<span class="' + (s[2] ? "up" : "") + '">' + esc(s[0]) + " " + s[1] + "</span>").join("");
+  box.innerHTML = "<summary>Scheda di " + esc(CHAR.name) + "</summary><div class=\"cg\"><p class=\"note\">" + esc(CHAR.intro) + "</p><div><h3>STAT</h3><div class=\"st\">" + stats + "</div></div><div><h3>Skill</h3><div class=\"sk\">" + skills + "</div></div>" +
+    "<div><h3>Cyberware</h3><ul>" + CHAR.cyberware.map((x) => "<li>" + esc(x) + "</li>").join("") + "</ul></div><div><h3>Equipaggiamento</h3><ul>" + CHAR.gear.map((x) => "<li>" + esc(x) + "</li>").join("") + "</ul></div>" +
+    (FEAT.luck ? "<p class=\"note\">Luck: <b id=\"charluck\">" + S.luck + "</b> punti per questa run. Spendine uno prima di una scelta per tirare due d10 e tenere il migliore.</p>" : "") + "</div>";
+}
+function outcomeHTML(o) {
+  if (!o) return "";
+  const title = o.kind === "cs" ? "Successo critico" : o.kind === "cf" ? "Fallimento critico" : "Esito";
+  const cls = o.kind === "n" ? "" : " " + o.kind;
+  return '<div class="outcome' + cls + '"><div class="oh"><span class="ok">' + esc(o.key) + '</span><span class="pick">' + esc(o.label) + '</span><span class="rl">d10 = ' + o.roll + (o.alt ? " (Luck: " + o.alt + " e " + o.roll + ")" : "") + '</span></div>' +
+    '<div class="ot">' + title + '</div><p>' + esc(o.text) + '</p></div>';
+}
+function paintDiary() {
+  $("#dlist").innerHTML = S.log.map((l) => "<li>" + esc(l.t) + " <span>" + (l.roll ? "d10 " + l.roll + " &middot; " : "") + l.acid + "%</span></li>").join("") || "<li>La run è appena iniziata.</li>";
+}
+
+/* ---------- play ---------- */
+function choose(i) {
+  if (busy) return;
+  const sc = SCENES[S.scene];
+  if (!sc) return;
+  busy = true;
+  document.querySelectorAll(".choice").forEach((b, j) => { b.disabled = true; if (j === i) b.classList.add("picked"); });
+  const dice = $("#dice"), die = $("#die"), msg = $("#dmsg");
+  dice.classList.add("on");
+  msg.textContent = "Il destino tira...";
+  const lk = !!(FEAT.luck && S.luck > 0 && $("#luckbox") && $("#luckbox").checked);
+  let roll = d10(), alt = 0;
+  if (lk) { alt = d10(); S.luck -= 1; if (alt > roll) { const x = roll; roll = alt; alt = x; } }
+  let n = 0;
+  const finish = () => {
+    die.textContent = String(roll);
+    let kind = "n", to, delta, text = "";
+    if (roll === 10) { kind = "cs"; [text, to, delta] = sc.cs; msg.textContent = (lk ? "Luck. " : "") + "10! Successo critico."; }
+    else if (roll === 1) { kind = "cf"; [text, to, delta] = sc.cf; msg.textContent = (lk ? "Luck. " : "") + "1. Fallimento critico."; }
+    else { [, to, delta] = sc.ch[i]; msg.textContent = (lk ? "Luck (" + roll + " e " + alt + "). " : "") + roll + ". L'azione va come previsto."; }
+    const go = () => advance(sc, i, roll, kind, text, to, delta, lk ? alt : 0);
+    setTimeout(go, kind === "n" ? 700 : 1100);
+  };
+  if (reduce) { finish(); return; }
+  const spin = setInterval(() => { die.textContent = String(1 + Math.floor(Math.random() * 10)); if (++n > 9) { clearInterval(spin); finish(); } }, 70);
+}
+function advance(sc, i, roll, kind, text, to, delta, alt) {
+  const before = S.acid;
+  S.acid = clamp(S.acid + delta, 0, 100);
+  S.delta = S.acid - before;
+  S.turn += 1;
+  S.log.push({ t: sc.t + " > " + KEYS[i] + (kind === "n" ? "" : kind === "cs" ? " (critico)" : " (disastro)"), roll, acid: S.acid });
+  S.last = { key: KEYS[i], label: sc.ch[i][0], roll, alt, kind, text: kind === "n" ? (sc.ch[i][3] || "") : text };
+  if (S.acid >= 100) { S.over = "typhoon"; S.scene = to; }
+  else S.scene = to;
+  save();
+  busy = false;
+  render();
+  window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+}
+
+$("#restart").addEventListener("click", () => {
+  const b = $("#restart");
+  if (b.dataset.armed) { delete b.dataset.armed; b.textContent = "Ricomincia"; reset(); return; }
+  b.dataset.armed = "1"; b.textContent = "Conferma: cancella la run";
+  setTimeout(() => { delete b.dataset.armed; b.textContent = "Ricomincia"; }, 3500);
+});
+
+rainSetup();
+load();
+S.last = S.last || null;
+render();
+})();
+</script>
+
+</body>
+</html>
