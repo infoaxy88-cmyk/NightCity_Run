@@ -1,0 +1,10 @@
+{
+  "number": 5,
+  "title": "Soggetto Zero",
+  "blurb": "Nei Badlands, la memoria che Nox non ha più",
+  "pageTitle": "Night City Run 5",
+  "storageKey": "ncrun.ch5.v1",
+  "start": "__start",
+  "features": { "luck": 6 },
+  "files": ["part1.js", "part2.js", "part3.js"]
+}

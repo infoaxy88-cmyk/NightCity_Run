@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+</head>
+<body>
+<title>Night City Run 5</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: one narrow story column over a fixed weather layer; the sky and rain follow the Acid Rain gauge.
+   Committed single look (night city), so the dark palette sits on bare :root. */
+:root {
+  --bg: #090a10;
+  --panel: #13131c;
+  --panel2: #1a1a26;
+  --line: #2b2b3a;
+  --ink: #e9e4da;
+  --muted: #9a97a8;
+  --red: #ff3355;
+  --red-dim: #3d1220;
+  --yellow: #f6d82b;
+  --cyan: #3ad6d0;
+  --green: #7be05c;
+  --display: "Chakra Petch", system-ui, sans-serif;
+  --body: "IBM Plex Sans", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --sky: 0;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg); color: var(--ink);
+  font: 16px/1.6 var(--body);
+  padding-block: 0;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+#sky, #rain { position: fixed; inset: 0; pointer-events: none; }
+#sky { z-index: 0; transition: opacity .8s; }
+#rain { z-index: 0; width: 100%; height: 100%; }
+.app { position: relative; z-index: 1; max-width: 760px; margin: 0 auto; padding-block: 16px 40px; display: grid; gap: 16px; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+
+.top { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: end; justify-content: space-between; }
+.brand h1 { margin: 0; font: 700 1.6rem/1 var(--display); letter-spacing: .05em; }
+.brand h1 span { color: var(--red); margin-left: .3em; }
+.brand p { margin: 4px 0 0; color: var(--muted); font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; }
+.ghost { background: transparent; border: 1px solid var(--line); border-radius: 4px; padding: 6px 12px; font-size: .85rem; transition: border-color .15s; }
+.tbtns { display: flex; flex-wrap: wrap; gap: 8px; }
+a.ghost { color: inherit; text-decoration: none; display: inline-block; }
+.ghost:hover { border-color: var(--red); }
+
+/* acid rain gauge */
+.gauge { background: #0d0e16cc; border: 1px solid var(--line); border-radius: 4px; padding: 10px 14px; display: grid; gap: 6px; backdrop-filter: blur(3px); }
+.gtop { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; font-family: var(--mono); font-size: .8rem; }
+.gtop b { font: 600 .8rem var(--display); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.gtop .pct { font-size: 1.3rem; font-weight: 500; color: var(--ink); }
+.gtop .state { margin-right: auto; color: var(--muted); }
+.gtop .delta { min-width: 3.4em; text-align: right; }
+.delta.up { color: #ff7088; } .delta.down { color: var(--green); }
+.track { position: relative; height: 10px; border: 1px solid var(--line); border-radius: 2px; background: var(--panel2); overflow: hidden; }
+.track i { position: absolute; inset: 0 auto 0 0; width: 0; background: linear-gradient(90deg, var(--cyan), var(--green) 55%, var(--yellow) 80%, var(--red)); transition: width .6s; }
+.ticks { display: flex; justify-content: space-between; font: .65rem var(--mono); color: var(--muted); }
+
+/* scene card */
+.card { background: #101018ee; border: 1px solid var(--line); border-top: 3px solid var(--red); border-radius: 4px; padding: 18px; display: grid; gap: 14px; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px; font: .72rem var(--mono); color: var(--cyan); letter-spacing: .08em; text-transform: uppercase; }
+.meta span { border: 1px solid var(--line); border-radius: 3px; padding: 2px 8px; }
+.card h2 { margin: 0; font: 600 1.45rem/1.2 var(--display); letter-spacing: .03em; text-wrap: balance; }
+.story p { margin: 0 0 .85em; max-width: 65ch; overflow-wrap: anywhere; }
+.story p:last-child { margin-bottom: 0; }
+.outcome { border: 1px solid var(--line); border-left: 3px solid var(--cyan); background: #0e1418; border-radius: 4px; padding: 10px 14px; display: grid; gap: 6px; }
+.outcome .oh { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font: .78rem var(--mono); color: var(--muted); }
+.outcome .oh .ok { font: 600 .9rem var(--display); color: var(--red); }
+.outcome .oh .pick { flex: 1 1 200px; min-width: 0; color: var(--ink); overflow-wrap: anywhere; }
+.outcome .oh .rl { color: var(--cyan); }
+.outcome .ot { font: 600 .72rem var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--cyan); }
+.outcome p { margin: 0; overflow-wrap: anywhere; }
+.outcome.cs { border-color: var(--yellow); border-left-color: var(--yellow); background: #1d1a0c; }
+.outcome.cs .ot, .outcome.cs .rl { color: var(--yellow); }
+.outcome.cf { border-color: var(--red); border-left-color: var(--red); background: var(--red-dim); }
+.outcome.cf .ot, .outcome.cf .rl { color: #ff7088; }
+.choices { display: grid; gap: 8px; }
+.choice { display: flex; gap: 12px; align-items: baseline; text-align: left; background: var(--panel2); border: 1px solid var(--line); border-radius: 4px; padding: 10px 14px; transition: border-color .15s, background .15s; }
+.choice:hover:not(:disabled) { border-color: var(--red); background: #211c2a; }
+.choice:disabled { opacity: .5; cursor: default; }
+.choice .k { font: 600 .9rem var(--display); color: var(--red); min-width: 1.2em; }
+.choice .l { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.choice.picked { border-color: var(--yellow); opacity: 1; }
+.dice { display: none; align-items: center; gap: 14px; border: 1px dashed var(--yellow); border-radius: 4px; padding: 10px 14px; }
+.dice.on { display: flex; }
+.die { width: 52px; height: 52px; display: grid; place-items: center; border: 2px solid var(--yellow); border-radius: 8px; font: 600 1.5rem var(--display); color: var(--yellow); background: #1d1a0c; flex: none; }
+.dice .msg { font: .85rem var(--mono); color: var(--muted); }
+.cont { justify-self: start; background: var(--red); border: 1px solid var(--red); color: #19040a; font: 600 .95rem var(--display); letter-spacing: .06em; border-radius: 4px; padding: 8px 18px; }
+.cont:hover { background: #ff5572; }
+.hint { color: var(--muted); font-size: .8rem; margin: 0; }
+.luckrow { display: flex; align-items: center; gap: 10px; font: .85rem var(--mono); color: var(--muted); border: 1px dashed var(--line); border-radius: 4px; padding: 8px 12px; cursor: pointer; }
+.luckrow input { width: 18px; height: 18px; accent-color: var(--yellow); flex: none; }
+.luckrow.off { opacity: .5; cursor: default; }
+.luckrow b { color: var(--yellow); font-weight: 500; }
+.brief { background: #0d0e16cc; border: 1px solid var(--line); border-left: 3px solid var(--cyan); border-radius: 4px; padding: 12px 14px; display: grid; gap: 8px; }
+.brief h3 { margin: 0; font: 600 .78rem var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--cyan); }
+.brief p { margin: 0; font-size: .92rem; color: var(--muted); }
+.charbox { background: #0d0e16cc; border: 1px solid var(--line); border-radius: 4px; padding: 8px 14px; }
+.charbox summary { cursor: pointer; font: 600 .85rem var(--display); letter-spacing: .12em; text-transform: uppercase; color: var(--cyan); }
+.charbox .cg { display: grid; gap: 12px; margin-top: 10px; }
+.charbox h3 { margin: 0 0 4px; font: 600 .72rem var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.charbox .st { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.charbox .st div { text-align: center; background: var(--panel2); border: 1px solid var(--line); border-radius: 3px; padding: 3px 0; }
+.charbox .st b { display: block; font: .65rem var(--display); color: var(--muted); letter-spacing: .1em; font-weight: 600; }
+.charbox .st span { font: 1rem var(--mono); }
+.charbox .st .up span { color: var(--green); }
+.charbox ul { margin: 0; padding-left: 1.2em; font-size: .88rem; display: grid; gap: 2px; }
+.charbox .sk { display: flex; flex-wrap: wrap; gap: 4px 6px; }
+.charbox .sk span { font: .75rem var(--mono); border: 1px solid var(--line); border-radius: 3px; padding: 2px 7px; }
+.charbox .sk span.up { border-color: var(--green); color: var(--green); }
+.charbox .note { color: var(--muted); font-size: .8rem; margin: 0; }
+.pickbtn { text-align: left; background: var(--panel2); border: 1px solid var(--line); border-radius: 4px; padding: 10px 14px; display: grid; gap: 2px; transition: border-color .15s; }
+.pickbtn:hover { border-color: var(--red); }
+.pickbtn b { font: 600 .95rem var(--display); }
+.pickbtn small { color: var(--muted); font-size: .8rem; }
+
+/* end screens */
+.end.storm { border-top-color: var(--yellow); }
+.end.good { border-top-color: var(--green); }
+.end.bad { border-top-color: var(--red); }
+.tag { font: 600 .78rem var(--display); letter-spacing: .16em; text-transform: uppercase; }
+.tag.good { color: var(--green); } .tag.mid { color: var(--cyan); } .tag.bad { color: #ff7088; } .tag.storm { color: var(--yellow); }
+.stats { display: flex; flex-wrap: wrap; gap: 6px 18px; font: .8rem var(--mono); color: var(--muted); }
+.stats b { color: var(--ink); font-weight: 500; }
+
+details.diary { background: #0d0e16cc; border: 1px solid var(--line); border-radius: 4px; padding: 8px 14px; color: var(--muted); }
+details.diary summary { cursor: pointer; font-size: .85rem; }
+.diary ol { margin: 10px 0 2px; padding-left: 1.4em; font: .8rem var(--mono); display: grid; gap: 3px; }
+.diary li span { color: var(--muted); }
+@media (max-width: 520px) { .card { padding: 14px; } .card h2 { font-size: 1.25rem; } .brand h1 { font-size: 1.35rem; } }
+@media (prefers-reduced-motion: reduce) { .track i, #sky { transition: none; } }
+</style>
+
+<div id="sky"></div>
+<canvas id="rain" aria-hidden="true"></canvas>
+<div class="app">
+  <header class="top">
+    <div class="brand"><h1>NIGHT CITY<span>RUN</span></h1><p>Capitolo 5 &middot; Soggetto Zero</p></div>
+    <div class="tbtns"><a class="ghost" id="hub" href="index.html">Selezione Capitoli</a><button class="ghost" id="restart" type="button">Ricomincia</button></div>
+  </header>
+  <section class="gauge" aria-label="Acid Rain">
+    <div class="gtop"><b>Acid Rain</b><span class="state" id="gstate"></span><span class="delta" id="gdelta"></span><span class="pct" id="gpct">0%</span></div>
+    <div class="track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="gbar"><i id="gfill"></i></div>
+    <div class="ticks"><span>0</span><span>25</span><span>50</span><span>75</span><span>100 tifone</span></div>
+  </section>
+  <details class="charbox" id="charbox" hidden></details>
+  <main id="view"></main>
+  <details class="diary" id="diary"><summary>Diario della run</summary><ol id="dlist"></ol></details>
+</div>
+
+<script>
+(() => {
+"use strict";
+const SCENES = {}, ENDINGS = {}, INTROS = {}, START = [];
+let CHAR = null, TYPHOON = null, BRIEF = null;
+const FEAT = {"luck":6};
+Object.assign(SCENES, {
+c1: { t: "Una riga sul disco", time: "21:00", loc: "Officina, Little Kabuki",
+ txt: `Da settimane la riga ti sta addosso: «Soggetto 0: N.» Una data di sette anni fa, un codice di coordinate e nient'altro. Non ricordi niente di quell'anno. Hai sempre pensato che fosse stata una brutta stagione e basta.\n\nStanotte il tuo Agent squilla. È Teo, dopo mesi di silenzio. Parla piano, con la voce di chi ha ripetuto una frase mille volte: «Non andare dove ti portano quelle coordinate. Non ancora. Lascia che ti spieghi.»\n\nLe coordinate puntano ai Badlands, a nord della città. Stazione Aurora, un vecchio laboratorio chiuso da anni.`,
+ ch: [["Ascolta Teo e poi decidi", "c2", 0, "Teo parla per mezz'ora. Ti dice che Aurora è un posto che conosce, e che non può accompagnarti. «Cerca Ines, una nomade al campo di Santo Domingo. Ti porterà lei.»"],
+      ["Riaggancia e parti da sola", "d1", 5, "Spegni l'Agent. Carichi il deck, la pistola, una borraccia. Non hai un piano, solo una direzione."],
+      ["Traccia la chiamata di Teo", "c2", -5, "Il deck risale la chiamata: un relay nei Badlands, vicino a un campo nomade. Ora sai dove si nasconde."],
+      ["Aspetta e rifletti ancora una notte", "c1", 5, "Dormi poco. All'alba la pioggia acida ha corroso il davanzale e il silenzio di Teo pesa come un'accusa."]],
+ cs: ["Teo ti manda un file cifrato: una mappa del viaggio con le tappe sicure. Sembra averla preparata da anni.", "c3", -15],
+ cf: ["Mentre lo ascolti, un messaggio in arrivo ti avvisa: la tua linea è tracciata.", "d1", 10] },
+
+d1: { t: "La linea intercettata", time: "21:30", loc: "Officina, Little Kabuki",
+ txt: `Il tuo deck lampeggia di rosso: qualcuno è entrato nel tuo Agent. Sullo schermo scorre una riga: «Ciao, Nox. Ti aspettavamo.» Il mittente non ha nome, ma il canale è lo stesso che usava Mako.\n\nSe lasci correre, sapranno dove sei diretta. Se reagisci, farai rumore.`,
+ ch: [["Stacca l'Agent e distruggilo", "c2", 0, "Lo scagli sul pavimento e lo schiacci con il tacco. Nessuno saprà più dove sei diretta."],
+      ["Rispondi con un falso indirizzo e un virus", "c2", -10, "Il tuo messaggio lo riempie di dati inutili. Chi ascolta si perde nei vicoli di un indirizzo che non esiste."],
+      ["Chiama Mako e chiedi chi ti sta spiando", "d2", 5, "Mako risponde con calma. «Non sono io, Nox. Ma sai chi vuole sapere dove vai? Quelli di Aurora.»"],
+      ["Ignora l'intrusione e parti", "d1", 5, "Esci di casa con l'Agent in tasca. Ti seguono con l'ombra di una chiamata."]],
+ cs: ["L'intruso si presenta: è una vecchia amica di Teo, che vuole solo avvisarti. «Fai attenzione a Ines.»", "c2", -15],
+ cf: ["L'intruso apre la porta dell'officina da remoto. Due uomini ti aspettano sul corridoio.", "d2", 10] },
+
+c2: { t: "Il campo di Santo Domingo", time: "23:00", loc: "Santo Domingo, Night City",
+ txt: `Il campo nomade è un cerchio di camper e furgoni parcheggiati fra capannoni dismessi. Radio che gracchiano, fuochi accesi in bidoni, bambini che dormono sui sedili.\n\nIn fondo, una donna sulla quarantina con un giaccone di pelle consumato e un cappello da pilota ti osserva. Ines. Ha l'aria di una che non ha mai creduto ai fantasmi.\n\n«Teo mi ha scritto,» dice. «Non so cosa cerchi, ma i Badlands non perdonano.»`,
+ ch: [["Spiega a Ines il motivo del viaggio con sincerità", "c3", 0, "Le parli del disco, del Soggetto 0, del vuoto. Ines annuisce. «Hai un nome, uno scopo. Partiamo all'alba.»"],
+      ["Offri mille eddies per il viaggio", "c3", -5, "Ines fa sparire i soldi. «Il resto lo pagherai con la fiducia,» dice, e ti indica un posto sul suo furgone."],
+      ["Mostrale la riga sul disco", "d2", 5, "Ines legge. Il suo volto cambia. «Questo nome l'ho già sentito. Aurora è stata un posto brutto.»"],
+      ["Aspetta fino a domani per parlarle", "c2", 5, "Ti fermi al fuoco. I nomadi parlano tra loro, e ti guardano più del dovuto."]],
+ cs: ["Ines ti riconosce: «Sei tu quella dei file Halcyon! Una nomade ha un debito con te.» Ti porta subito al furgone.", "c4", -15],
+ cf: ["Un gruppo di Raffers entra nel campo: cercano qualcuno e ti puntano gli occhi addosso.", "d2", 10] },
+
+d2: { t: "I Raffers al campo", time: "00:00", loc: "Santo Domingo, Night City",
+ txt: `Sei uomini in giubbotti borchiati entrano nel campo con i motori accesi. Il capo, un uomo con una cicatrice che gli taglia il sopracciglio, guarda i camper uno per uno. Ines si è irrigidita.\n\n«Cerchiamo una netrunner,» dice. «C'è una taglia. Tutti gli altri sono liberi.»\n\nSe parli, tutto il campo ne pagherà il prezzo. Se taci, ti scopriranno.`,
+ ch: [["Esci allo scoperto e affrontali da sola", "c3", 5, "Avanzi con le mani vuote. Il capo ride, ma poi vede il deck e smette. Ines ti copre la ritirata con un fucile."],
+      ["Disattiva le moto dei Raffers con il deck", "c3", -10, "Le moto si spengono insieme. I Raffers imprecano, il campo si sveglia e li circonda in silenzio."],
+      ["Nasconditi dentro un camper", "c2", 0, "Ti infili in un camper pieno di casse. Sopra la lamiera i passi dei Raffers si muovono lenti."],
+      ["Spara al capo e sfonda i loro piani", "d2", 10, "Il capo cade, ma gli altri cinque alzano le armi. Il campo diventa un campo di battaglia."]],
+ cs: ["Ines ha già fatto partire il furgone. Salti dentro mentre i Raffers cercano nel posto sbagliato.", "c4", -20],
+ cf: ["Un proiettile ti sfiora la tempia. Cadi dietro un camper con il sangue che ti cola sul viso.", "c3", 10] },
+
+c3: { t: "Il furgone di Ines", time: "03:00", loc: "Strada nei Badlands",
+ txt: `Il furgone corre nel buio, i fari bianchi su una strada senza segnaletica. Il deserto sembra liquido, e ogni tanto la luna esce a mostrare scheletri di carcasse e torri radio.\n\nInes guida con una mano e controlla un tablet con l'altra. «Tre ore fino ad Aurora,» dice. «Se la tempesta ci prende, ci tocca fermarci.»\n\nDal finestrino la pioggia acida graffia il vetro con un suono sottile.`,
+ ch: [["Dormi un po' e lascia guidare Ines", "c4", 0, "Chiudi gli occhi. Quando li riapri, il cielo è più chiaro e davanti a voi si staglia una recinzione di acciaio."],
+      ["Aiutala monitorando il meteo con il deck", "c4", -5, "Il deck legge i radar. Dieci minuti prima della tempesta ti accorgi di un riparo, e Ines vira senza esitare."],
+      ["Parla con Ines di Teo", "d3", 5, "Ines ti racconta un pezzo di verità: Teo non è il benefattore che pensi. La conversazione ti fa perdere la strada."],
+      ["Fermati a riposare per un'ora", "c3", 5, "Il furgone si ferma in una conca. La pioggia batte sul tetto e il tempo passa senza chiedere permesso."]],
+ cs: ["Un convoglio nomade ti accoglie nella sua carovana. Viaggiare in gruppo ti dà protezione e un'ora di vantaggio.", "c5", -20],
+ cf: ["Il motore sputa e si ferma. Siete in mezzo al nulla, con la tempesta alle spalle.", "d3", 10] },
+
+d3: { t: "La tempesta di polvere", time: "04:00", loc: "Badlands",
+ txt: `Un muro di polvere rossa vi investe da est. Il furgone ondeggia, i fari non trovano più la strada e la pioggia acida si mescola alla sabbia in un fango bruciante.\n\nInes ferma il motore. «Non si vede niente. Aspettiamo o ci buttiamo?»`,
+ ch: [["Aspetta con Ines che la tempesta passi", "c4", 0, "Restate nel furgone, con il rumore della sabbia sulla lamiera. Dopo un'ora, il cielo si apre."],
+      ["Guida con il GPS del deck", "c4", -10, "Il deck costruisce una mappa dalla memoria delle torri radio. Guidi fuori dalla tempesta con gli occhi sul tablet."],
+      ["Esci a piedi per cercare un riparo", "d3", 10, "La sabbia ti graffia il viso. Trovi un rifugio, ma ti serve un'ora per tornare indietro."],
+      ["Torna indietro al campo", "c2", 0, "Ines inverte la rotta. Il campo vi accoglie con la tempesta alle spalle, e ricomincia tutto."]],
+ cs: ["Una luce verde si accende a un chilometro: un faro nomade. Ines vira e vi trovate al sicuro in un minuto.", "c5", -20],
+ cf: ["Una ruota affonda nella sabbia. Il furgone si inclina e il deck cade dal sedile.", "c4", 10] },
+
+c4: { t: "La recinzione di Aurora", time: "05:00", loc: "Stazione Aurora, Badlands",
+ txt: `Stazione Aurora è un complesso di capannoni bianchi, sbiaditi dal sole, circondati da una recinzione elettrificata. Torrette automatiche sul tetto, droni fermi sui sostegni, un cartello arrugginito: «Aurora Dynamics, Ricerca Neurale.»\n\nInes si ferma a un chilometro. «Più di qui non vado,» dice. «Quando hai finito, accendi un segnale. Ti vengo a prendere.»`,
+ ch: [["Taglia la recinzione nel punto cieco delle torrette", "c5", 0, "Aspetti che le torrette ruotino. Con una pinza apri un varco e scivoli dentro nel passaggio d'ombra."],
+      ["Hackera le torrette dall'esterno", "c5", -5, "Il deck si aggancia ai sensori. Le torrette si spengono con un sospiro, i droni restano immobili."],
+      ["Passa sotto la recinzione scavando", "d4", 5, "Scavi nella sabbia con le mani. Ti graffi i polsi, ma il varco c'è. Un drone ti sorvola a pochi metri."],
+      ["Osserva il complesso da lontano", "c4", 5, "Studi le ronde con un binocolo. Il sole sale e la polvere si fa calda."]],
+ cs: ["Un cancello laterale è già socchiuso, come se qualcuno ti aspettasse. Entri senza che una sola torretta si muova.", "c6", -25],
+ cf: ["Le torrette si rianimano di colpo. Uno sparo ti passa a un palmo dall'orecchio.", "d4", 10] },
+
+d4: { t: "Fuoco incrociato", time: "05:20", loc: "Stazione Aurora, recinto",
+ txt: `Le torrette sparano a raffiche corte, e i droni si sollevano come sciami. Sei in mezzo al piazzale, con il deck sulla schiena e la sabbia che ti brucia gli occhi.\n\nUn capannone basso offre riparo a venti metri. Più in là, una porta di servizio con un lettore.`,
+ ch: [["Corri verso il capannone basso", "c5", 0, "Corri a zig zag. Il fuoco ti sfiora le caviglie e ti butti dietro un muro mentre il piombo scalfisce il cemento."],
+      ["Spegni le torrette dal deck mentre corri", "c5", -10, "Mentre corri, il deck taglia l'alimentazione. Le torrette si fermano a metà raffica."],
+      ["Spara ai droni mentre ti ripari", "d4", 10, "Spari a due droni, che cadono in fiamme. Il fuoco di risposta è più preciso."],
+      ["Torna indietro oltre la recinzione", "c4", 0, "Ti ritiri sotto il fuoco. La recinzione vibra e ti graffia la schiena."]],
+ cs: ["Un'ondata di sabbia copre il piazzale. Le torrette perdono il bersaglio e ti lasciano passare.", "c6", -20],
+ cf: ["Un proiettile ti prende al fianco. L'armorjack regge, ma il colpo ti sbatte a terra.", "c5", 10] }
+});
+
+Object.assign(SCENES, {
+c5: { t: "L'hangar bianco", time: "05:40", loc: "Stazione Aurora, hangar",
+ txt: `L'hangar è silenzioso e freddo, pieno di pannelli ormai spenti. Sul pavimento, lettini di metallo allineati in file, ognuno con un casco sottile e un paio di cinghie di cuoio. Sui muri, fotografie sbiadite di persone che sorridono con un numero scritto sul petto.\n\nIn fondo, un portellone d'acciaio con un lettore. Sopra, una targa: ARCHIVIO, ACCESSO CONSENTITO AL PERSONALE DEL PROGETTO LETE.`,
+ ch: [["Prova il codice trovato sul disco di Lete", "c6", 0, "Il lettore lampeggia di verde. Il portellone scivola di lato con un lungo sospiro."],
+      ["Hackera il lettore con il deck", "c6", -5, "Il deck capisce lo schema del lettore in dieci secondi e lo riscrive. Il portellone si apre senza un suono."],
+      ["Controlla i lettini e le fotografie", "d5", 5, "Nelle foto vedi volti giovani e uno sguardo che conosci. Una di loro ha i tuoi occhi."],
+      ["Forza il portellone con una sbarra", "d5", 10, "La sbarra cede e il portellone si spalanca con un clangore. Per un attimo, ogni luce dell'hangar si accende."]],
+ cs: ["Il portellone si apre da solo e una voce registrata ti dà il benvenuto: «Soggetto Zero, bentornata.»", "c7", -25],
+ cf: ["Un allarme sordo ronza nel sottosuolo. Qualcosa si è svegliato.", "d5", 10] },
+
+d5: { t: "L'allarme del progetto", time: "06:00", loc: "Stazione Aurora, hangar",
+ txt: `Sirene lente, a sbalzi. Le luci diventano arancio, e dalle pareti spuntano pannelli che ti puntano addosso lenti rossi. Nel sottosuolo, un motore parte con un rombo profondo.\n\nSe l'allarme chiama aiuto, non hai molto tempo. Se riesci a spegnerlo, avrai un po' di respiro.`,
+ ch: [["Taglia i cavi dell'allarme con il coltello", "c6", 0, "Tagli due cavi arancioni. Le sirene si bloccano a mezza nota e l'hangar piomba in un silenzio carico."],
+      ["Disattiva l'allarme dal deck", "c6", -10, "Il deck trova la stringa di comando e la cancella. L'allarme muore con un sospiro."],
+      ["Scappa e nasconditi sotto un lettino", "d5", 5, "Ti infili sotto un lettino. I lenti rossi ti cercano a lungo senza trovarti."],
+      ["Corri verso la porta d'uscita", "c4", 0, "Corri verso l'esterno. La luce del sole ti accoglie come uno schiaffo, ma il complesso resta intatto."]],
+ cs: ["Una voce registrata annuncia: «Falso allarme. Riprendere le attività.» Le sirene si spengono da sole.", "c6", -20],
+ cf: ["Una porta si chiude alle tue spalle, e il corridoio si riempie di fumo sintetico.", "c6", 10] },
+
+c6: { t: "Il corridoio dei ricordi", time: "06:20", loc: "Stazione Aurora, sottosuolo",
+ txt: `Un lungo corridoio con proiettori olografici sul soffitto. Appena lo attraversi, la stanza si anima: immagini sfocate, voci spezzate. Una ragazza giovane ride in una cucina. Un uomo anziano le tiene la mano. Una porta si chiude. Poi un grido.\n\nSei tu. Ma non sai chi sono gli altri.\n\nIl corridoio non è una trappola: è un archivio, e sta reagendo alla tua presenza. Più a lungo lo attraversi, più rischi di perderti nei ricordi di altri.`,
+ ch: [["Attraversa il corridoio senza guardare le immagini", "c7", 0, "Tieni gli occhi bassi e conti i passi. Le voci ti seguono, ma non ti fermano."],
+      ["Ascolta il primo ricordo e prosegui", "c7", -5, "Ti fermi un attimo. La ragazza in cucina ti sorride e ti dice il suo nome: Mira. Poi si dissolve."],
+      ["Resta a guardare tutto", "d6", 5, "Sei intrappolata. Le immagini si accavallano, e la voce di Mira diventa tua."],
+      ["Torna indietro all'hangar", "c5", 0, "Torni indietro. Le immagini si spengono dietro di te come candele."]],
+ cs: ["Una sola immagine resta accesa: una cassaforte aperta con il tuo nome. Il corridoio ti accompagna fino al caveau.", "c8", -25],
+ cf: ["Le immagini si fanno violente. Una scena di sangue ti attraversa e ti piega in due.", "d6", 10] },
+
+d6: { t: "Il labirinto di Mira", time: "06:40", loc: "Stazione Aurora, sottosuolo",
+ txt: `Sei dentro un ricordo che non ti appartiene. Una cucina piena di vapore, un uomo che canta a bassa voce, una bambina che ride. Una voce ti chiama con un nome che non è il tuo: «Mira!»\n\nSe cedi, resti in quella stanza per sempre. Se ti stacchi, perdi un pezzo di te.`,
+ ch: [["Chiudi gli occhi e conta fino a dieci", "c7", 0, "Conti. Le voci si assottigliano, il vapore si dirada. Quando riapri gli occhi sei davanti a una porta d'acciaio."],
+      ["Stacca il deck dal corridoio", "c7", -10, "Il deck taglia il collegamento con i proiettori. Il ricordo si spegne come un televisore, e tu sei libera."],
+      ["Rispondi alla voce e chiedi chi è Mira", "d6", 5, "«Sei tu,» risponde la voce. «Sei sempre stata tu.» E il ricordo diventa più nitido."],
+      ["Colpisci il proiettore più vicino", "c6", 5, "Il proiettore esplode, ma altri tre si accendono. La stanza gira."]],
+ cs: ["Dentro il ricordo, una porta si apre da sola. Ti lascia entrare direttamente nel caveau.", "c8", -25],
+ cf: ["Il ricordo ti afferra e ti trascina. Per qualche secondo non sai più chi sei.", "c7", 10] },
+
+c7: { t: "Il caveau", time: "07:00", loc: "Stazione Aurora, caveau",
+ txt: `Il caveau è una sfera di vetro e acciaio, grande come una stanza. Al centro, un terminale con un solo schermo acceso, e dentro il vetro, sospeso in un liquido blu, un modulo di memoria grande quanto un pugno. Sull'etichetta: SOGGETTO ZERO, N. R.\n\nL'architettura del NET è semplice, quasi gentile: un solo ICE a guardia, una Sentinella bianca che respira a ritmo lento.\n\nSe il modulo contiene davvero i tuoi ricordi, sei a un passo dalla verità.`,
+ ch: [["Collega i plug al terminale e scendi nell'architettura", "c8", 0, "Il mondo si piega. Il NET è chiaro, quasi luminoso. La Sentinella ti guarda e non si muove."],
+      ["Copia il modulo con un cavo fisico", "c8", -5, "Il cavo morde il modulo con un clic. In due minuti hai metà dei dati sul tuo disco."],
+      ["Cerca un'altra strada prima di toccare qualcosa", "d7", 5, "Perlustri la sfera. Una scala conduce a un ballatoio: un uomo ti osserva in silenzio. «Ti aspettavo,» dice."],
+      ["Spacca il vetro e prendi il modulo", "d7", 10, "Il vetro si frantuma e il liquido blu inonda il pavimento. Il modulo cade tra le tue dita, ma una sirena parte."]],
+ cs: ["La Sentinella si inchina e si dissolve. Il modulo si apre da solo, e i ricordi ti scorrono davanti come un fiume tranquillo.", "c9", -25],
+ cf: ["La Sentinella apre gli occhi. Il suo sguardo è un'onda bianca che ti brucia il cervello.", "d7", 10] },
+
+d7: { t: "L'uomo sul ballatoio", time: "07:20", loc: "Stazione Aurora, caveau",
+ txt: `Teo è lì, con una giacca troppo grande e il fiato corto. Non ha armi. Ha il volto di chi ha corso tutta la notte.\n\n«Sapevo che saresti venuta,» dice. «Ti devo una verità. Sette anni fa tua sorella Mira è morta durante un lavoro che ti avevo procurato io. Hai chiesto a Voss di cancellarla, e io ho firmato il consenso. Non lo rifarei.»\n\nNon sai se credergli. Nel caveau, il timer di autodistruzione ha cominciato a contare.`,
+ ch: [["Ascoltalo fino in fondo", "c8", -5, "Teo racconta tutto: il lavoro, l'errore, la corsa, la firma. Quando ha finito, ti guarda e aspetta."],
+      ["Chiedigli di aiutarti a fermare l'autodistruzione", "c8", -10, "Teo collega il suo Agent al terminale. Lavorate in silenzio, spalla a spalla, come ai vecchi tempi."],
+      ["Puntagli contro la pistola", "d8", 10, "Teo non si muove. «Fallo, se serve,» dice. Ma nel caveau il timer non aspetta."],
+      ["Ignoralo e torna al modulo", "c7", 5, "Gli dai le spalle. Teo non ti ferma. Il suo silenzio ti segue a ogni passo."]],
+ cs: ["Teo ti consegna una chiave: «Ho conservato un backup. Non dovrai scegliere tra la verità e la sopravvivenza.»", "c9", -25],
+ cf: ["Teo cade sotto un colpo che non ti aspettavi: una guardia automatica ha riattivato le armi.", "d8", 10] },
+
+c8: { t: "Autodistruzione", time: "07:40", loc: "Stazione Aurora",
+ txt: `Una voce calma: «Il protocollo di chiusura è stato attivato. Il complesso verrà sigillato fra dieci minuti.» I muri tremano, i neon si spengono, e dal pavimento sale un ronzio sordo.\n\nHai il modulo, o la sua copia. Il tunnel di servizio che porta all'esterno è a duecento metri. Il pavimento comincia a cedere.`,
+ ch: [["Corri lungo il tunnel con il modulo in mano", "c9", 0, "Corri sotto un soffitto che si sbriciola. Il modulo pulsa nella mano come un cuore e il tunnel sembra non finire mai."],
+      ["Blocca il protocollo con il deck", "c9", -5, "Il deck trova la stringa di sicurezza e rallenta il conto alla rovescia. Hai guadagnato cinque minuti."],
+      ["Salva Teo dalle macerie", "d8", 10, "Torni indietro. Teo è sotto una trave, e lo liberi con il fiato corto. Perdi minuti preziosi."],
+      ["Resta nella sfera e aspetta", "c8", 5, "Aspetti. I muri tremano, e il tempo scade."]],
+ cs: ["Un montacarichi si apre davanti a te e ti porta in superficie con un solo scossone.", "c10", -25],
+ cf: ["Il pavimento cede. Cadi di tre metri su un cumulo di vetri.", "d8", 10] },
+
+d8: { t: "Il tunnel che crolla", time: "08:00", loc: "Stazione Aurora, tunnel di servizio",
+ txt: `Il tunnel si sbriciola attorno a voi. Pezzi di soffitto cadono con colpi sordi, la polvere ti riempie la bocca. Alle tue spalle, il boato dell'autodistruzione si avvicina come un animale.\n\nDavanti, una scala di ferro che porta alla luce del giorno. Se arrivi, sei salva. Se esiti, il tunnel ti seppellisce.`,
+ ch: [["Sali la scala con tutte le forze", "c10", 0, "Sali pioli di ferro bollente. Ogni gradino ti sembra un secolo. La luce è sempre più vicina."],
+      ["Fai saltare la scala con il deck e usala come rampa", "c10", -10, "Il deck forza un meccanismo. La scala si solleva con uno scatto e ti spara verso l'uscita."],
+      ["Cerca un altro passaggio", "d8", 5, "Perlustri a tentoni. Un ramo laterale si chiude e il tunnel si restringe."],
+      ["Torna indietro per il modulo", "c8", 0, "Torni sui tuoi passi. Il caveau è in fiamme."]],
+ cs: ["Il soffitto si apre da solo sopra di te, come un portone sul cielo. Il sole ti accoglie, accecante.", "c10", -25],
+ cf: ["Una trave ti colpisce alla spalla. Il dolore ti toglie il fiato.", "c10", 10] },
+
+c9: { t: "La corsa nel deserto", time: "08:20", loc: "Badlands",
+ txt: `Esci alla luce con il fiato rotto. Il deserto è bianco e immenso. Alle tue spalle, Aurora crolla in una nuvola di polvere. Teo è accanto a te, ferito, con il braccio sanguinante.\n\nIn lontananza, il furgone di Ines scintilla al sole. Tra voi e lei, un tratto di sabbia aperto, con una pattuglia di droni che spazzano la zona.`,
+ ch: [["Corri verso il furgone di Ines", "c10", 0, "Corri sul tappeto di sabbia. I droni ti passano sopra, non ti vedono, e Ines apre il portello con un cenno."],
+      ["Accendi il segnale per chiamare Ines", "c10", -5, "Un razzo bianco sale nel cielo. Ines risponde con il clacson e il furgone corre verso di voi."],
+      ["Nasconditi in un canalone e aspetta", "d8", 5, "Ti sdrai in un canalone. I droni passano e ripassano. Teo respira a fatica."],
+      ["Prendi il controllo di un drone", "d8", 10, "Il deck si aggancia a un drone e lo trasforma in uno scudo. Ma gli altri se ne accorgono."]],
+ cs: ["Un convoglio nomade arriva dal nulla e vi carica a bordo. Ines guida in testa.", "c10", -25],
+ cf: ["Un drone vi vede. Un lampo bianco, poi il rombo di un'esplosione a venti metri.", "d8", 10] },
+
+c10: { t: "Alba nei Badlands", time: "09:00", loc: "Badlands, a nord di Night City",
+ txt: `Il furgone di Ines è fermo su una duna, con il motore acceso. Il sole sale sui Badlands, e il cielo ha il colore di un livido guarito. Teo è seduto sul retro, pallido, con il braccio fasciato.\n\nHai in mano il modulo con la tua memoria, il backup di Teo, e la chiave dell'archivio di Aurora. Se lo colleghi, ricorderai Mira, e tutto il resto. Se lo distruggi, resti chi sei ora.\n\nTeo ti guarda e non dice niente. Ines spegne il motore.`,
+ ch: [["Collega il modulo e ricorda tutto, con Teo accanto", "e1", 0, "Il modulo si apre. Le immagini ti attraversano: Mira, la cucina, l'uomo che canta, il grido. Piangi, ma Teo ti tiene la mano. Quando finisce, sei di nuovo intera."],
+      ["Distruggi il modulo e il backup, e vivi senza", "e2", 0, "Lo getti nel fuoco di un bidone. Teo guarda le fiamme e non dice niente. Mira resterà un nome."],
+      ["Vendi il modulo a Mako in cambio di protezione", "e3", 0, "Mako compare su un fuoristrada nero. «Un affare, Nox.» Il modulo cambia mano e tu resti più sola."],
+      ["Copia metà dei ricordi e fuggi da sola", "e4", 0, "Carichi metà dei dati e lasci il resto. Corri via nel deserto, con un pezzo di Mira dentro e il resto nel vuoto."]],
+ cs: ["Il modulo si accende da solo. Teo ha preparato tutto: un canale sicuro, un posto tranquillo. «Ti ricordo io come si fa,» dice.", "e1", -25],
+ cf: ["Un colpo di fucile dalla duna. Un cecchino della Aurora Dynamics ha aspettato fin qui.", "e5", 10] }
+});
+
+Object.assign(ENDINGS, {
+e1: { kind: "good", t: "Mira", time: "10:30", loc: "Badlands, all'alba",
+ txt: `Ricordi tutto. La cucina, il vapore, la voce di Mira che ti chiama «Nox» perché non riusciva a dire il tuo nome vero. Il lavoro andato storto, la corsa, il grido. Il dolore è lo stesso di allora, ma ora hai le spalle per sostenerlo.\n\nTeo non ti chiede perdono. Resta seduto nella sabbia, e quando il sole è alto ti porge una borraccia. «Quando vorrai, ricominciamo,» dice.\n\nIn fondo al modulo c'è un'ultima cartella, con una data nel futuro prossimo e un indirizzo a Night City: la sede di chi pagò Voss per tenerti zitta.\n\nIl quinto capitolo è chiuso. Il sesto ha un nome da cercare.` },
+e2: { kind: "mid", t: "Il fuoco nel bidone", time: "09:20", loc: "Badlands",
+ txt: `Il modulo si scioglie nel fuoco senza un suono. Teo guarda le fiamme come se guardasse un funerale, poi ti mette una mano sulla spalla. «Mi dispiace,» dice, e non aggiunge altro.\n\nRiparti con Ines verso la città. Non hai ricordi nuovi, ma neanche un peso nuovo. Il nome di Mira resta sul disco, in fondo, come una cicatrice che non fa male.\n\nÈ una scelta. Qualcuno, un giorno, ti dirà che avresti dovuto ricordare.` },
+e3: { kind: "mid", t: "Il prezzo del passato", time: "09:40", loc: "Badlands",
+ txt: `Mako controlla il modulo con una lente d'oro, poi lo chiude in una valigetta di piombo. Ti lascia una busta con il saldo, e un messaggio: «Quando vorrai sapere di cosa è fatta la tua vita, chiamami.»\n\nTeo non ti guarda. Ines ti riporta al campo senza una parola. Sei più ricca, e il tuo passato adesso ha un proprietario.` },
+e4: { kind: "mid", t: "Metà di Mira", time: "10:00", loc: "Badlands",
+ txt: `Cammini per ore nella luce bianca, con la memoria a metà. Ricordi la cucina, ma non il grido. Ricordi il canto, ma non il volto. Mira è una voce senza viso, una ragazza che ride in una stanza vuota.\n\nNon sai se sia più doloroso così, o se sia il più vicino alla pace che potevi ottenere. Teo ti guarda da lontano, con gli occhi di chi ha perso una scommessa.\n\nCerchi un posto dove dormire, e un modo per riconoscere ciò che hai perso.` },
+e5: { kind: "bad", t: "Flatline sulla duna", time: "09:05", loc: "Badlands, nord di Night City",
+ txt: `Il colpo ti prende alla schiena. Cadi in avanti nella sabbia calda, con il modulo che ti scivola dalle dita e rotola lungo la duna.\n\nTeo urla il tuo nome. Ines spara due colpi al buio e il motore del furgone ruggisce. Il sole brucia sopra di te, e il cielo ha il colore di un ricordo che non tornerà.\n\nNessuno saprà mai che cosa c'era in quel modulo.` }
+});
+
+Object.assign(INTROS, {
+i1: { t: "Sette anni", time: "21:00", loc: "Officina, Little Kabuki",
+ txt: `Dopo Pacifica, per giorni non hai parlato con nessuno. La riga in fondo al disco ti è rimasta addosso: «Soggetto 0: N.» Una data di sette anni fa, in un anno di cui non hai alcun ricordo.\n\nHai provato a cercare nei vecchi archivi, nelle foto, nei referti. Nessuna traccia. Come se qualcuno avesse tolto con una pinza un anno intero.\n\nStanotte, per la prima volta, il tuo Agent squilla con un nome che non senti da mesi.`, to: "c1" },
+i2: { t: "Il vecchio conto", time: "21:00", loc: "Officina, Little Kabuki",
+ txt: `Hai riportato Dalla a casa, ma l'Istituto Lete è rimasto aperto, e una riga in fondo a un disco non ti ha lasciata dormire: «Soggetto 0: N.»\n\nSette anni fa. Un anno vuoto. Nel frattempo, i tuoi lavori sono diventati più rischiosi e la tua fiducia più sottile.\n\nStanotte il tuo Agent squilla: è Teo.`, to: "c1" },
+i3: { t: "Un pegno di Mako", time: "21:00", loc: "Officina, Little Kabuki",
+ txt: `Con la valigetta di eddies hai comprato silenzio e comfort, ma non pace. Il contatto che ti ha lasciato la fixer di Pacifica ti ha dato un nome: Aurora.\n\nIn quel nome c'era una data di sette anni fa e una riga: «Soggetto 0: N.» Hai cominciato a cercare per conto tuo.\n\nStanotte, il tuo Agent squilla con un nome inatteso: Teo.`, to: "c1" },
+i4: { t: "Il biglietto di Dalla", time: "21:00", loc: "Officina, Little Kabuki",
+ txt: `Ti sei svegliata sul divano di un atrio bianco, con una busta in mano e un livido sul polso. Non ricordi le settimane prima, ma il biglietto di Dalla ti ha guidata a casa.\n\nSul banco, un disco che non ricordi di aver copiato, con una riga: «Soggetto 0: N.»\n\nStanotte, il tuo Agent squilla. È Teo.`, to: "c1" }
+});
+
+START.push(
+ { t: "La luce su Pacifica", sub: "Finale ideale del Capitolo 4. Parti da zero Acid Rain.", intro: "i1", acid: 0 },
+ { t: "Dalla libera, Lete intatto", sub: "Hai portato via Dalla. Parti al 10%.", intro: "i2", acid: 10 },
+ { t: "Il contatto della valigetta", sub: "Hai venduto l'archivio. Parti al 10%.", intro: "i3", acid: 10 },
+ { t: "Sonno senza sogni", sub: "Hai cancellato le tue settimane. Parti al 15%.", intro: "i4", acid: 15 }
+);
+
+TYPHOON = `Il cielo sopra i Badlands si fa verde, poi nero. Il vento solleva muri di sabbia e pioggia acida, la strada sparisce, e il furgone di Ines è un puntino in mezzo al nulla. Le sirene dei campi nomadi suonano a lutto.\n\nNon c'è più tempo per Aurora, per Mira, per Teo. Devi lasciare l'avventura e metterti in salvo, adesso, prima che il deserto ti inghiotta.`;
+
+
+const KEY = "ncrun.ch5.v1";
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const KEYS = ["A", "B", "C", "D"];
+
+let S = { scene: "__start", acid: 0, turn: 0, log: [], over: null, delta: 0, luck: FEAT.luck || 0 };
+let busy = false;
+
+/* ---------- persistence ---------- */
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* storage blocked */ } }
+function load() {
+  try {
+    const o = JSON.parse(localStorage.getItem(KEY) || "null");
+    if (o && (SCENES[o.scene] || ENDINGS[o.scene] || INTROS[o.scene] || o.scene === "__start") && typeof o.acid === "number") { S = Object.assign(S, o); return true; }
+  } catch (e) { /* ignore */ }
+  return false;
+}
+function reset() { S = { scene: "__start", acid: 0, turn: 0, log: [], over: null, delta: 0, last: null, luck: FEAT.luck || 0 }; save(); busy = false; render(); window.scrollTo({ top: 0 }); }
+
+/* ---------- dice ---------- */
+function rnd() { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] / 4294967296; }
+function d10() {
+  const a = new Uint32Array(1);
+  crypto.getRandomValues(a);
+  return (a[0] % 10) + 1;
+}
+
+/* ---------- weather ---------- */
+function stateName(a) {
+  if (a < 10) return "Cielo sereno";
+  if (a < 30) return "Nuvole basse";
+  if (a < 55) return "Pioggia acida";
+  if (a < 75) return "Temporale";
+  if (a < 90) return "Tempesta forte";
+  return "Allerta tifone";
+}
+function paintGauge() {
+  const a = S.acid;
+  $("#gpct").textContent = a + "%";
+  $("#gfill").style.width = a + "%";
+  $("#gbar").setAttribute("aria-valuenow", String(a));
+  $("#gstate").textContent = stateName(a);
+  const d = $("#gdelta");
+  d.textContent = S.delta ? (S.delta > 0 ? "+" : "") + S.delta + "%" : "";
+  d.className = "delta " + (S.delta > 0 ? "up" : S.delta < 0 ? "down" : "");
+  // sky tint: clear blue-black -> sickly green -> bruise red
+  const t = a / 100;
+  const hue = 225 - 150 * Math.min(1, t * 1.4) + (t > .7 ? -((t - .7) / .3) * 80 : 0);
+  const sat = 40 + 30 * t, lig = 8 + 9 * t;
+  $("#sky").style.background = "radial-gradient(120% 80% at 50% 0%, hsl(" + hue + " " + sat + "% " + lig + "%) 0%, transparent 70%)";
+  $("#sky").style.opacity = String(0.55 + 0.45 * t);
+  rain.target = a;
+}
+
+/* ---------- rain canvas ---------- */
+const rain = { target: 0, drops: [], flash: 0, ctx: null, w: 0, h: 0 };
+function rainSetup() {
+  const c = $("#rain");
+  rain.ctx = c.getContext("2d");
+  const fit = () => { rain.w = c.width = innerWidth; rain.h = c.height = innerHeight; };
+  fit(); addEventListener("resize", fit);
+  if (reduce) return;
+  let last = 0;
+  const frame = (ts) => {
+    requestAnimationFrame(frame);
+    if (document.hidden || ts - last < 33) return;
+    last = ts;
+    const a = rain.target, want = Math.round(a * 3.2);
+    const ctx = rain.ctx;
+    ctx.clearRect(0, 0, rain.w, rain.h);
+    while (rain.drops.length < want) rain.drops.push({ x: Math.random() * rain.w, y: Math.random() * rain.h, v: 10 + Math.random() * 10 });
+    if (rain.drops.length > want) rain.drops.length = want;
+    const wind = 2 + a * 0.12;
+    ctx.lineWidth = 1;
+    const g = Math.round(150 + a), r = Math.round(120 + a * 0.4);
+    ctx.strokeStyle = "rgba(" + (170 - a) + "," + g + "," + (150 - a) + ",.35)";
+    ctx.beginPath();
+    for (const p of rain.drops) {
+      ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - wind, p.y + p.v * 1.2);
+      p.y += p.v * 1.4; p.x -= wind * 0.6;
+      if (p.y > rain.h) { p.y = -20; p.x = Math.random() * (rain.w + 60); }
+      if (p.x < -10) p.x = rain.w;
+    }
+    ctx.stroke();
+    if (a >= 70 && Math.random() < 0.004 + (a - 70) * 0.0004) rain.flash = 1;
+    if (rain.flash > 0) { ctx.fillStyle = "rgba(220,255,200," + (rain.flash * 0.18) + ")"; ctx.fillRect(0, 0, rain.w, rain.h); rain.flash -= 0.18; }
+  };
+  requestAnimationFrame(frame);
+}
+
+/* ---------- rendering ---------- */
+function paras(t) { return t.split(/\n\n/).map((p) => "<p>" + esc(p) + "</p>").join(""); }
+function render() {
+  paintGauge();
+  paintChar();
+  const v = $("#view");
+  if (S.scene === "__start") {
+    renderStart(v);
+  } else if (INTROS[S.scene]) {
+    renderIntro(v);
+  } else if (S.over === "typhoon") {
+    v.innerHTML = '<article class="card end storm"><div class="tag storm">Game over</div><h2>Il tifone su Night City</h2>' + outcomeHTML(S.last) + '<div class="story">' +
+      paras(TYPHOON || "Il cielo sopra il porto diventa verde, poi nero. Il vento strappa le insegne dalle facciate di Little Kabuki e le sirene d'allerta coprono ogni altra voce. L'acido scende ormai in lenzuoli, e l'intero Molo 9 sembra voler scivolare in mare.\n\nNon c'è più tempo per l'asta, per i Claws, per Teo. Devi lasciare l'avventura e metterti in salvo, adesso, prima che la città ti inghiotta.") +
+      '</div><div class="stats"><span>Scene giocate: <b>' + S.turn + '</b></span><span>Acid Rain: <b>100%</b></span></div><button class="cont" id="again" type="button">Riprova dall\'inizio</button></article>';
+    $("#again").onclick = reset;
+  } else if (ENDINGS[S.scene]) {
+    const e = ENDINGS[S.scene];
+    const label = e.kind === "good" ? "Finale ideale" : e.kind === "mid" ? "Finale alternativo" : "Finale tragico";
+    v.innerHTML = '<article class="card end ' + e.kind + '"><div class="tag ' + e.kind + '">' + label + '</div><div class="meta"><span>' + esc(e.time) + '</span><span>' + esc(e.loc) + '</span></div><h2>' + esc(e.t) + '</h2>' +
+      outcomeHTML(S.last) + '<div class="story">' + paras(e.txt) + '</div><div class="stats"><span>Scene giocate: <b>' + S.turn + '</b></span><span>Acid Rain finale: <b>' + S.acid + '%</b></span></div>' +
+      '<p class="hint">Il Capitolo 6 comincerà da qui. Puoi riprovare per vedere gli altri finali.</p><button class="cont" id="again" type="button">Gioca di nuovo</button></article>';
+    $("#again").onclick = reset;
+  } else {
+    const sc = SCENES[S.scene];
+    if (!S.perm || S.permTurn !== S.turn || S.permScene !== S.scene || S.perm.length !== sc.ch.length) {
+      const a = sc.ch.map((_, k) => k);
+      for (let k = a.length - 1; k > 0; k--) { const j = Math.floor(rnd() * (k + 1)); const t = a[k]; a[k] = a[j]; a[j] = t; }
+      S.perm = a; S.permTurn = S.turn; S.permScene = S.scene; save();
+    }
+    const brief = BRIEF && S.turn === 0 ? '<aside class="brief"><h3>' + esc(BRIEF.t) + "</h3>" + paras(BRIEF.txt) + "</aside>" : "";
+    v.innerHTML = '<article class="card"><div class="meta"><span>' + esc(sc.time) + '</span><span>' + esc(sc.loc) + '</span></div><h2>' + esc(sc.t) + '</h2>' +
+      outcomeHTML(S.last) + brief + '<div class="story">' + paras(sc.txt) + '</div>' +
+      '<div class="dice" id="dice" aria-live="polite"><div class="die" id="die">d10</div><div class="msg" id="dmsg"></div></div>' +
+      luckRow() + '<div class="choices" id="choices">' + S.perm.map((i, pos) => '<button type="button" class="choice" data-i="' + i + '"><span class="k">' + KEYS[pos] + '</span><span class="l">' + esc(sc.ch[i][0]) + "</span></button>").join("") + "</div>" +
+      '<p class="hint">Dopo ogni scelta il destino tira un d10. Il 10 e l\'1 possono cambiare tutto.</p></article>';
+    v.querySelectorAll(".choice").forEach((b) => b.addEventListener("click", () => choose(Number(b.dataset.i))));
+  }
+  paintDiary();
+}
+function luckRow() {
+  if (!FEAT.luck) return "";
+  const off = S.luck <= 0;
+  return '<label class="luckrow' + (off ? " off" : "") + '"><input type="checkbox" id="luckbox"' + (off ? " disabled" : "") + '><span>Usa un punto <b>Luck</b>: il destino tira due d10 e tieni il migliore. Rimasti: <b>' + S.luck + "</b></span></label>";
+}
+function renderStart(v) {
+  v.innerHTML = '<article class="card"><div class="meta"><span>Prologo</span></div><h2>Come è finito il Capitolo 1?</h2><div class="story"><p>La storia riparte dal tuo finale. Scegli quello che hai raggiunto: cambia l\'inizio e quanta pioggia acida ti aspetta già addosso.</p></div><div class="choices">' +
+    START.map((s, k) => '<button type="button" class="pickbtn" data-k="' + k + '"><b>' + esc(s.t) + "</b><small>" + esc(s.sub) + "</small></button>").join("") +
+    '</div><p class="hint">Se nel Capitolo 1 sei morto sul molo, il Capitolo 2 non ti riguarda: rigioca il primo e scegli un altro percorso.</p></article>';
+  v.querySelectorAll(".pickbtn").forEach((b) => b.addEventListener("click", () => {
+    const s = START[Number(b.dataset.k)];
+    S.scene = s.intro; S.acid = s.acid; S.delta = 0; S.log.push({ t: "Prologo: " + s.t, roll: 0, acid: S.acid });
+    save(); render(); window.scrollTo({ top: 0 });
+  }));
+}
+function renderIntro(v) {
+  const e = INTROS[S.scene];
+  v.innerHTML = '<article class="card"><div class="meta"><span>' + esc(e.time) + "</span><span>" + esc(e.loc) + "</span></div><h2>" + esc(e.t) + '</h2><div class="story">' + paras(e.txt) + '</div><button class="cont" id="go" type="button">Continua</button></article>';
+  $("#go").onclick = () => { S.scene = e.to; S.last = null; save(); render(); window.scrollTo({ top: 0 }); };
+}
+function paintChar() {
+  const box = $("#charbox");
+  if (!CHAR) { box.hidden = true; return; }
+  box.hidden = false;
+  if (box.dataset.ready) { const lk = $("#charluck"); if (lk) lk.textContent = String(S.luck); return; }
+  box.dataset.ready = "1";
+  const up = (CHAR.up || []);
+  const stats = CHAR.stats.map((s) => '<div class="' + (up.includes(s[0]) ? "up" : "") + '"><b>' + esc(s[0]) + "</b><span>" + s[1] + "</span></div>").join("");
+  const skills = CHAR.skills.map((s) => '<span class="' + (s[2] ? "up" : "") + '">' + esc(s[0]) + " " + s[1] + "</span>").join("");
+  box.innerHTML = "<summary>Scheda di " + esc(CHAR.name) + "</summary><div class=\"cg\"><p class=\"note\">" + esc(CHAR.intro) + "</p><div><h3>STAT</h3><div class=\"st\">" + stats + "</div></div><div><h3>Skill</h3><div class=\"sk\">" + skills + "</div></div>" +
+    "<div><h3>Cyberware</h3><ul>" + CHAR.cyberware.map((x) => "<li>" + esc(x) + "</li>").join("") + "</ul></div><div><h3>Equipaggiamento</h3><ul>" + CHAR.gear.map((x) => "<li>" + esc(x) + "</li>").join("") + "</ul></div>" +
+    (FEAT.luck ? "<p class=\"note\">Luck: <b id=\"charluck\">" + S.luck + "</b> punti per questa run. Spendine uno prima di una scelta per tirare due d10 e tenere il migliore.</p>" : "") + "</div>";
+}
+function outcomeHTML(o) {
+  if (!o) return "";
+  const title = o.kind === "cs" ? "Successo critico" : o.kind === "cf" ? "Fallimento critico" : "Esito";
+  const cls = o.kind === "n" ? "" : " " + o.kind;
+  return '<div class="outcome' + cls + '"><div class="oh"><span class="ok">' + esc(o.key) + '</span><span class="pick">' + esc(o.label) + '</span><span class="rl">d10 = ' + o.roll + (o.alt ? " (Luck: " + o.alt + " e " + o.roll + ")" : "") + '</span></div>' +
+    '<div class="ot">' + title + '</div><p>' + esc(o.text) + '</p></div>';
+}
+function paintDiary() {
+  $("#dlist").innerHTML = S.log.map((l) => "<li>" + esc(l.t) + " <span>" + (l.roll ? "d10 " + l.roll + " &middot; " : "") + l.acid + "%</span></li>").join("") || "<li>La run è appena iniziata.</li>";
+}
+
+/* ---------- play ---------- */
+function choose(i) {
+  if (busy) return;
+  const sc = SCENES[S.scene];
+  if (!sc) return;
+  busy = true;
+  document.querySelectorAll(".choice").forEach((b, j) => { b.disabled = true; if (j === i) b.classList.add("picked"); });
+  const dice = $("#dice"), die = $("#die"), msg = $("#dmsg");
+  dice.classList.add("on");
+  msg.textContent = "Il destino tira...";
+  const lk = !!(FEAT.luck && S.luck > 0 && $("#luckbox") && $("#luckbox").checked);
+  let roll = d10(), alt = 0;
+  if (lk) { alt = d10(); S.luck -= 1; if (alt > roll) { const x = roll; roll = alt; alt = x; } }
+  let n = 0;
+  const finish = () => {
+    die.textContent = String(roll);
+    let kind = "n", to, delta, text = "";
+    if (roll === 10) { kind = "cs"; [text, to, delta] = sc.cs; msg.textContent = (lk ? "Luck. " : "") + "10! Successo critico."; }
+    else if (roll === 1) { kind = "cf"; [text, to, delta] = sc.cf; msg.textContent = (lk ? "Luck. " : "") + "1. Fallimento critico."; }
+    else { [, to, delta] = sc.ch[i]; msg.textContent = (lk ? "Luck (" + roll + " e " + alt + "). " : "") + roll + ". L'azione va come previsto."; }
+    const go = () => advance(sc, i, roll, kind, text, to, delta, lk ? alt : 0);
+    setTimeout(go, kind === "n" ? 700 : 1100);
+  };
+  if (reduce) { finish(); return; }
+  const spin = setInterval(() => { die.textContent = String(1 + Math.floor(Math.random() * 10)); if (++n > 9) { clearInterval(spin); finish(); } }, 70);
+}
+function advance(sc, i, roll, kind, text, to, delta, alt) {
+  const before = S.acid;
+  const pos = Math.max(0, (S.perm || []).indexOf(i));
+  S.acid = clamp(S.acid + delta, 0, 100);
+  S.delta = S.acid - before;
+  S.turn += 1;
+  S.log.push({ t: sc.t + " > " + KEYS[pos] + (kind === "n" ? "" : kind === "cs" ? " (critico)" : " (disastro)"), roll, acid: S.acid });
+  S.last = { key: KEYS[pos], label: sc.ch[i][0], roll, alt, kind, text: kind === "n" ? (sc.ch[i][3] || "") : text };
+  if (S.acid >= 100) { S.over = "typhoon"; S.scene = to; }
+  else S.scene = to;
+  save();
+  busy = false;
+  render();
+  window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+}
+
+$("#restart").addEventListener("click", () => {
+  const b = $("#restart");
+  if (b.dataset.armed) { delete b.dataset.armed; b.textContent = "Ricomincia"; reset(); return; }
+  b.dataset.armed = "1"; b.textContent = "Conferma: cancella la run";
+  setTimeout(() => { delete b.dataset.armed; b.textContent = "Ricomincia"; }, 3500);
+});
+
+rainSetup();
+load();
+S.last = S.last || null;
+render();
+})();
+</script>
+
+</body>
+</html>
