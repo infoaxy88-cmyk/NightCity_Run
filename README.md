@@ -2,6 +2,8 @@
 
 Avventura testuale a scelta multipla ambientata nella Night City di *Cyberpunk RED*. Un solo file HTML, nessuna dipendenza e nessuna chiamata a servizi esterni: si gioca aprendo `index.html` (elenco dei capitoli) oppure direttamente `ch1.html` / `ch2.html` in un browser.
 
+**Capitolo 7: La voce di Mira.** Al Teatro Hanami, nel messaggio nascosto di Mira, Nox scopre chi vendette il piano del lavoro Dune.
+
 **Capitolo 6: Il debito di Mira.** Al gala di Adrian Kessler, nella Corporate Zone, Nox cerca il traditore del lavoro in cui è morta sua sorella.
 
 **Capitolo 5: Soggetto Zero.** Nei Badlands, alla Stazione Aurora, Nox cerca la memoria di sette anni fa che qualcuno ha cancellato.
