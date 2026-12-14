@@ -1,0 +1,1037 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#090a10">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+</head>
+<body>
+<title>Night City Run 9</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: one narrow story column over a fixed weather layer; the sky and rain follow the Acid Rain gauge.
+   Committed single look (night city), so the dark palette sits on bare :root. */
+:root {
+  --bg: #090a10;
+  --panel: #13131c;
+  --panel2: #1a1a26;
+  --line: #2b2b3a;
+  --ink: #e9e4da;
+  --muted: #9a97a8;
+  --red: #ff3355;
+  --red-dim: #3d1220;
+  --yellow: #f6d82b;
+  --cyan: #3ad6d0;
+  --green: #7be05c;
+  --display: "Chakra Petch", system-ui, sans-serif;
+  --body: "IBM Plex Sans", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --sky: 0;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg); color: var(--ink);
+  font: 16px/1.6 var(--body);
+  padding-block: 0;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+#sky, #rain, #art { position: fixed; inset: 0; pointer-events: none; }
+#art { z-index: 0; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; opacity: .8; transition: opacity .6s; }
+#sky { z-index: 0; transition: opacity .8s; }
+#rain { z-index: 0; width: 100%; height: 100%; }
+.app { position: relative; z-index: 1; max-width: 760px; margin: 0 auto; padding-block: 16px 40px; display: grid; gap: 16px; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+
+.top { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: end; justify-content: space-between; }
+.brand h1 { margin: 0; font: 700 1.6rem/1 var(--display); letter-spacing: .05em; }
+.brand h1 span { color: var(--red); margin-left: .3em; }
+.brand p { margin: 4px 0 0; color: var(--muted); font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; }
+.ghost { background: transparent; border: 1px solid var(--line); border-radius: 4px; padding: 6px 12px; font-size: .85rem; transition: border-color .15s; }
+.tbtns { display: flex; flex-wrap: wrap; gap: 8px; }
+a.ghost { color: inherit; text-decoration: none; display: inline-block; }
+.ghost:hover { border-color: var(--red); }
+
+/* acid rain gauge */
+.gauge { background: #0d0e16cc; border: 1px solid var(--line); border-radius: 4px; padding: 10px 14px; display: grid; gap: 6px; backdrop-filter: blur(3px); }
+.gtop { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; font-family: var(--mono); font-size: .8rem; }
+.gtop b { font: 600 .8rem var(--display); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.gtop .pct { font-size: 1.3rem; font-weight: 500; color: var(--ink); }
+.gtop .state { margin-right: auto; color: var(--muted); }
+.gtop .delta { min-width: 3.4em; text-align: right; }
+.delta.up { color: #ff7088; } .delta.down { color: var(--green); }
+.track { position: relative; height: 10px; border: 1px solid var(--line); border-radius: 2px; background: var(--panel2); overflow: hidden; }
+.track i { position: absolute; inset: 0 auto 0 0; width: 0; background: linear-gradient(90deg, var(--cyan), var(--green) 55%, var(--yellow) 80%, var(--red)); transition: width .6s; }
+.ticks { display: flex; justify-content: space-between; font: .65rem var(--mono); color: var(--muted); }
+
+/* scene card */
+.card { background: #101018ee; border: 1px solid var(--line); border-top: 3px solid var(--red); border-radius: 4px; padding: 18px; display: grid; gap: 14px; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px; font: .72rem var(--mono); color: var(--cyan); letter-spacing: .08em; text-transform: uppercase; }
+.meta span { border: 1px solid var(--line); border-radius: 3px; padding: 2px 8px; }
+.card h2 { margin: 0; font: 600 1.45rem/1.2 var(--display); letter-spacing: .03em; text-wrap: balance; }
+.story p { margin: 0 0 .85em; max-width: 65ch; overflow-wrap: anywhere; }
+.story p:last-child { margin-bottom: 0; }
+.outcome { border: 1px solid var(--line); border-left: 3px solid var(--cyan); background: #0e1418; border-radius: 4px; padding: 10px 14px; display: grid; gap: 6px; }
+.outcome .oh { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font: .78rem var(--mono); color: var(--muted); }
+.outcome .oh .ok { font: 600 .9rem var(--display); color: var(--red); }
+.outcome .oh .pick { flex: 1 1 200px; min-width: 0; color: var(--ink); overflow-wrap: anywhere; }
+.outcome .oh .rl { color: var(--cyan); }
+.outcome .ot { font: 600 .72rem var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--cyan); }
+.outcome p { margin: 0; overflow-wrap: anywhere; }
+.outcome.cs { border-color: var(--yellow); border-left-color: var(--yellow); background: #1d1a0c; }
+.outcome.cs .ot, .outcome.cs .rl { color: var(--yellow); }
+.outcome.cf { border-color: var(--red); border-left-color: var(--red); background: var(--red-dim); }
+.outcome.cf .ot, .outcome.cf .rl { color: #ff7088; }
+.choices { display: grid; gap: 8px; }
+.choice { display: flex; gap: 12px; align-items: baseline; text-align: left; background: var(--panel2); border: 1px solid var(--line); border-radius: 4px; padding: 10px 14px; transition: border-color .15s, background .15s; }
+.choice:hover:not(:disabled) { border-color: var(--red); background: #211c2a; }
+.choice:disabled { opacity: .5; cursor: default; }
+.choice .k { font: 600 .9rem var(--display); color: var(--red); min-width: 1.2em; }
+.choice .l { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.choice.picked { border-color: var(--yellow); opacity: 1; }
+.dice { display: none; align-items: center; gap: 14px; border: 1px dashed var(--yellow); border-radius: 4px; padding: 10px 14px; }
+.dice.on { display: flex; }
+.die { width: 52px; height: 52px; display: grid; place-items: center; border: 2px solid var(--yellow); border-radius: 8px; font: 600 1.5rem var(--display); color: var(--yellow); background: #1d1a0c; flex: none; }
+.dice .msg { font: .85rem var(--mono); color: var(--muted); }
+.cont { justify-self: start; background: var(--red); border: 1px solid var(--red); color: #19040a; font: 600 .95rem var(--display); letter-spacing: .06em; border-radius: 4px; padding: 8px 18px; }
+.cont:hover { background: #ff5572; }
+.hint { color: var(--muted); font-size: .8rem; margin: 0; }
+.luckrow { display: flex; align-items: center; gap: 10px; font: .85rem var(--mono); color: var(--muted); border: 1px dashed var(--line); border-radius: 4px; padding: 8px 12px; cursor: pointer; }
+.luckrow input { width: 18px; height: 18px; accent-color: var(--yellow); flex: none; }
+.luckrow.off { opacity: .5; cursor: default; }
+.luckrow b { color: var(--yellow); font-weight: 500; }
+.brief { background: #0d0e16cc; border: 1px solid var(--line); border-left: 3px solid var(--cyan); border-radius: 4px; padding: 12px 14px; display: grid; gap: 8px; }
+.brief h3 { margin: 0; font: 600 .78rem var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--cyan); }
+.brief p { margin: 0; font-size: .92rem; color: var(--muted); }
+.charbox { background: #0d0e16cc; border: 1px solid var(--line); border-radius: 4px; padding: 8px 14px; }
+.charbox summary { cursor: pointer; font: 600 .85rem var(--display); letter-spacing: .12em; text-transform: uppercase; color: var(--cyan); }
+.charbox .cg { display: grid; gap: 12px; margin-top: 10px; }
+.charbox h3 { margin: 0 0 4px; font: 600 .72rem var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.charbox .st { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.charbox .st div { text-align: center; background: var(--panel2); border: 1px solid var(--line); border-radius: 3px; padding: 3px 0; }
+.charbox .st b { display: block; font: .65rem var(--display); color: var(--muted); letter-spacing: .1em; font-weight: 600; }
+.charbox .st span { font: 1rem var(--mono); }
+.charbox .st .up span { color: var(--green); }
+.charbox ul { margin: 0; padding-left: 1.2em; font-size: .88rem; display: grid; gap: 2px; }
+.charbox .sk { display: flex; flex-wrap: wrap; gap: 4px 6px; }
+.charbox .sk span { font: .75rem var(--mono); border: 1px solid var(--line); border-radius: 3px; padding: 2px 7px; }
+.charbox .sk span.up { border-color: var(--green); color: var(--green); }
+.charbox .note { color: var(--muted); font-size: .8rem; margin: 0; }
+.pickbtn { text-align: left; background: var(--panel2); border: 1px solid var(--line); border-radius: 4px; padding: 10px 14px; display: grid; gap: 2px; transition: border-color .15s; }
+.pickbtn:hover { border-color: var(--red); }
+.pickbtn b { font: 600 .95rem var(--display); }
+.pickbtn small { color: var(--muted); font-size: .8rem; }
+
+/* end screens */
+.end.storm { border-top-color: var(--yellow); }
+.end.good { border-top-color: var(--green); }
+.end.bad { border-top-color: var(--red); }
+.tag { font: 600 .78rem var(--display); letter-spacing: .16em; text-transform: uppercase; }
+.tag.good { color: var(--green); } .tag.mid { color: var(--cyan); } .tag.bad { color: #ff7088; } .tag.storm { color: var(--yellow); }
+.stats { display: flex; flex-wrap: wrap; gap: 6px 18px; font: .8rem var(--mono); color: var(--muted); }
+.stats b { color: var(--ink); font-weight: 500; }
+
+details.diary { background: #0d0e16cc; border: 1px solid var(--line); border-radius: 4px; padding: 8px 14px; color: var(--muted); }
+details.diary summary { cursor: pointer; font-size: .85rem; }
+.diary ol { margin: 10px 0 2px; padding-left: 1.4em; font: .8rem var(--mono); display: grid; gap: 3px; }
+.diary li span { color: var(--muted); }
+@media (max-width: 520px) { .card { padding: 14px; } .card h2 { font-size: 1.25rem; } .brand h1 { font-size: 1.35rem; } }
+@media (prefers-reduced-motion: reduce) { .track i, #sky { transition: none; } }
+</style>
+
+<canvas id="art" aria-hidden="true"></canvas>
+<div id="sky"></div>
+<canvas id="rain" aria-hidden="true"></canvas>
+<div class="app">
+  <header class="top">
+    <div class="brand"><h1>NIGHT CITY<span>RUN</span></h1><p>Capitolo 9 &middot; Il Pettine</p></div>
+    <div class="tbtns"><a class="ghost" id="hub" href="index.html">Selezione Capitoli</a><button class="ghost" id="restart" type="button">Ricomincia</button></div>
+  </header>
+  <section class="gauge" aria-label="Acid Rain">
+    <div class="gtop"><b>Acid Rain</b><span class="state" id="gstate"></span><span class="delta" id="gdelta"></span><span class="pct" id="gpct">0%</span></div>
+    <div class="track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="gbar"><i id="gfill"></i></div>
+    <div class="ticks"><span>0</span><span>25</span><span>50</span><span>75</span><span>100 tifone</span></div>
+  </section>
+  <details class="charbox" id="charbox" hidden></details>
+  <main id="view"></main>
+  <details class="diary" id="diary"><summary>Diario della run</summary><ol id="dlist"></ol></details>
+</div>
+
+<script>
+(() => {
+"use strict";
+const SCENES = {}, ENDINGS = {}, INTROS = {}, START = [];
+let CHAR = null, TYPHOON = null, BRIEF = null;
+const FEAT = {"luck":6};
+const CHNUM = "9";
+/* Procedural pixel-art backdrops: one scene per place, seeded so every scene looks different. */
+const ART = (function () {
+  const W = 224, H = 126;
+  const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+  const mulberry = (a) => () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  function theme(loc, title) {
+    const s = (loc + " " + title).toLowerCase();
+    const l = loc.toLowerCase();
+    const has = (re) => re.test(s);
+    if (/^net\b|nel net|architettura/.test(l)) return "net";
+    if (/^officina/.test(l)) return "workshop";
+    if (/facciata del teatro|^teatro hanami$|teatro hanami, ingresso/.test(l)) return "hanami";
+    if (has(/teatro|palcoscenico|platea|retropalco|camerino|foyer|sipario|ballatoio|biglietteria/) && !/tetto/.test(l)) return "theater";
+    if (has(/clinica|istituto lete, (atrio|ala|corridoio|piano|giardino)|terapie|stanza 17/)) return "clinic";
+    if (has(/metro|stazione del molo|treno|vagone|binario/)) return "metro";
+    if (/^faro, molo|^molo 17|vicino al molo 17/.test(l)) return "faro";
+    if (/faro, (interno|sesto)/.test(l)) return "interior";
+    if (/rooftop bar/.test(l)) return "rooftopbar";
+    if (/attico kessler/.test(l)) return "penthouse";
+    if (has(/tetto|eliporto|terrazza|cornicione|facciata|ponte del mercato|rooftop|cieli di/)) return "rooftop";
+    if (has(/magazzino|hangar|caveau|dormitor|sottosuolo|tunnel|sala controllo|corridoio|scala|vano|cantina|seminterrato|rifugio|cucina|ufficio|attico|ala privata|ingresso di servizio/)) return "interior";
+    if (has(/molo 9|vicoli del molo/)) return "harbor9";
+    if (has(/torre|lobby|redwood|kessler|galleria|piano \d|corporate|downtown|salone|boutique|ostrander|cancello della torre|ascensore/)) return "tower";
+    if (has(/scogliera|pacifica|spiaggia|lungomare|porticciolo|costa|pescator|molo vecchio|sentiero|istituto lete/)) return "seaside";
+    if (has(/badlands|deserto|duna|pozzo|aurora|santo domingo|campo/)) return "desert";
+    if (has(/molo|porto|container|banchina|gru|watson/)) return "harbor";
+    return "street";
+  }
+  function draw(canvas, chapter, id, loc, title) {
+    const th = theme(loc || "", title || "");
+    const R = mulberry(hash(chapter + ":" + id + ":" + th));
+    const ri = (a, b) => a + Math.floor(R() * (b - a + 1));
+    const ctx = canvas.getContext("2d");
+    canvas.width = W * 4; canvas.height = H * 4; ctx.setTransform(4, 0, 0, 4, 0, 0);
+    const halos = [];
+    const dawn = /alba/i.test(loc);
+    const rims = [];
+    const BIGFIG = ["street", "harbor", "harbor9", "rooftop", "rooftopbar", "tower", "seaside", "faro", "hanami", "desert"].includes(th);
+    const px = (x, y, w, h, c, a) => { ctx.globalAlpha = a == null ? 1 : a; ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); ctx.globalAlpha = 1; };
+    const NEON = ["#ff2e88", "#38e1ff", "#a64bff", "#ff5a3c", "#3cffb0"];
+    const neon = () => NEON[ri(0, 4)];
+    const glow = (x, y, w, h, c) => { halos.push([(x + w / 2) * 4, (y + h / 2) * 4, Math.max(w, h) * 5 + 20, c, .3]); px(x - 3, y - 3, w + 6, h + 6, c, .08); px(x - 1, y - 1, w + 2, h + 2, c, .18); px(x, y, w, h, c); };
+    // sky bands
+    const skyTop = dawn ? ["#241a4a", "#8a3a6c", "#ff9a6a"] : { desert: ["#1b1030", "#3b1a45", "#6b2a4a"], clinic: ["#0b1830", "#12305a", "#1f4a7a"], theater: ["#12060c", "#2a0b16", "#3a1020"], net: ["#04050f", "#0b1030", "#14104a"] }[th] || ["#070a1c", "#121648", "#2a1a5c"];
+    if (dawn) { /* palette already set */ }
+    const bands = 14;
+    for (let i = 0; i < bands; i++) {
+      const t = i / (bands - 1), c = t < .5 ? skyTop[0] : t < .8 ? skyTop[1] : skyTop[2];
+      px(0, i * (H * .8 / bands), W, H * .8 / bands + 1, c);
+      px(0, i * (H * .8 / bands), W, H * .8 / bands + 1, skyTop[2], t * .35);
+    }
+    px(0, H * .8, W, H * .2, skyTop[0]);
+    // stars / moon / clouds
+    if (!["interior", "theater", "net", "workshop", "clinic", "metro", "penthouse"].includes(th)) {
+      for (let i = 0; i < 26; i++) px(ri(0, W), ri(0, 40), 1, 1, "#9fb0ff", .5);
+      if (!dawn && R() < .75) { const mx = ri(20, W - 30), my = ri(8, 30), mr = th === "desert" ? 15 : ri(7, 10); halos.push([mx * 4, my * 4, mr * 14, "#9fb4ff", .22]); for (let y = -mr; y <= mr; y++) for (let x = -mr; x <= mr; x++) if (x * x + y * y <= mr * mr) px(mx + x, my + y, 1, 1, x * x + y * y > (mr - 2) * (mr - 2) ? "#cfd8ff" : "#aebbe8", .85); }
+      for (let i = 0; i < 6; i++) { const cx = ri(-10, W), cy = ri(4, 48), cw = ri(30, 80); for (let k = 0; k < cw; k += 2) px(cx + k, cy + Math.sin(k / 7 + i) * 2, 3, 2, "#2a2f66", .35); }
+    }
+    // skyline layers
+    const skyline = (base, hMin, hMax, col, litChance, step) => {
+      let x = -4;
+      while (x < W) {
+        const w = ri(8, 18), h = ri(hMin, hMax);
+        px(x, base - h, w, h + 2, col); rims.push([x, base - h, w, col]);
+        if (R() < .3) px(x + w / 2 - 1, base - h - ri(3, 8), 2, ri(3, 8), col);
+        for (let wy = base - h + 3; wy < base - 2; wy += step) for (let wx = x + 2; wx < x + w - 2; wx += 3) if (R() < litChance) px(wx, wy, 1, 1, R() < .15 ? "#ff9a3c" : "#ffd98a", .75);
+        x += w + ri(0, 2);
+      }
+    };
+    const horizon = th === "street" ? 84 : 82;
+    const cityThemes = ["street", "harbor", "harbor9", "hanami", "rooftop", "rooftopbar", "penthouse", "tower", "seaside"];
+    if (cityThemes.includes(th) && th !== "desert") {
+      skyline(horizon - 10, 14, 40, "#0b0d2a", .12, 4);
+      skyline(horizon - 2, 20, th === "tower" ? 62 : 52, "#0a0b20", .22, 3);
+    }
+    // theme-specific scene
+    const figure = (x, y, s) => { if (BIGFIG) return; px(x - 2 * s, y - 9 * s, 4 * s, 4 * s, "#0a0a12"); px(x - 3 * s, y - 6 * s, 6 * s, 9 * s, "#0a0a12"); px(x - s, y - 6 * s, 2 * s, 2 * s, "#8a1e30"); px(x - 3 * s, y + 3 * s, 2 * s, 5 * s, "#0a0a12"); px(x + s, y + 3 * s, 2 * s, 5 * s, "#0a0a12"); };
+    const car = (x, y) => { px(x, y, 12, 3, "#14142e"); px(x + 2, y - 2, 7, 2, "#1d1d44"); px(x - 1, y + 1, 2, 1, "#ff2e88"); px(x + 11, y + 1, 2, 1, "#38e1ff", .9); px(x - 8, y + 1, 7, 1, "#ff2e88", .2); };
+    const signs = (n, yMin, yMax) => { for (let i = 0; i < n; i++) { const sx = ri(4, W - 10), sy = ri(yMin, yMax), sw = ri(3, 6), sh = ri(10, 24), c = neon(); glow(sx, sy, sw, sh, c); for (let k = 0; k < sh; k += 4) px(sx + 1, sy + k + 1, sw - 2, 1, "#0a0a16", .55); } };
+    const hologram = (x, y, w, h, c) => { px(x - 2, y - 2, w + 4, h + 4, c, .12); px(x, y, w, h, "#10104a"); const cx = x + w / 2, cy = y + h * .4; for (let yy = -h * .3; yy < h * .3; yy++) for (let xx = -w * .22; xx < w * .22; xx++) if ((xx / (w * .22)) ** 2 + (yy / (h * .3)) ** 2 < 1 && ((xx + yy) & 1) === 0) px(cx + xx, cy + yy, 1, 1, c, .8); px(cx - w * .3, cy + h * .3, w * .6, h * .22, c, .45); for (let k = 0; k < h; k += 3) px(x, y + k, w, 1, "#000", .15); };
+    const wetGround = (y, c) => { px(0, y, W, H - y, "#06060f"); for (let i = 0; i < 40; i++) { const rx = ri(0, W), ry = ri(y + 1, H - 1); px(rx, ry, ri(6, 22), 1, c(), .28); } };
+    if (th === "street") {
+      signs(ri(5, 8), 24, 70);
+      hologram(ri(60, 120), ri(12, 24), 36, 56, R() < .5 ? "#b05bff" : "#38e1ff");
+      for (let i = 0; i < ri(2, 4); i++) car(ri(10, W - 20), ri(8, 36));
+      px(0, horizon + 6, W, 3, "#101030"); for (let x = 0; x < W; x += 12) px(x, horizon + 4, 2, 6, "#080814");
+      wetGround(horizon + 9, neon);
+      for (let i = 0; i < ri(5, 9); i++) { const cx = ri(8, W - 8), cy = horizon + ri(14, 30); if (R() < .45) px(cx - 4, cy - 12, 9, 2, neon(), .8); px(cx - 2, cy - 10, 4, 14, "#07070e"); }
+      figure(ri(30, 70), horizon + 28, 2);
+    } else if (th === "harbor") {
+      px(0, horizon, W, H - horizon, "#050a1e"); for (let i = 0; i < 50; i++) px(ri(0, W), ri(horizon + 1, H - 1), ri(8, 30), 1, ["#ff9a3c", "#38e1ff", "#ff2e88"][ri(0, 2)], .22);
+      for (let i = 0; i < ri(2, 4); i++) { const gx = ri(20, W - 40); px(gx, horizon - 52, 3, 54, "#1c1c46"); px(gx - 18, horizon - 52, 38, 3, "#1c1c46"); px(gx + 20, horizon - 52, 1, 20, "#1c1c46"); px(gx - 18, horizon - 50, 2, 2, "#ff2e88"); }
+      px(ri(4, 40), horizon - 22, ri(60, 90), 20, "#080a1e"); px(ri(10, 60), horizon - 30, 8, 10, "#080a1e");
+      const wx = ri(120, 170); px(wx, horizon - 30, 56, 32, "#0b0b1e"); px(wx + 10, horizon - 22, 20, 22, "#ff9a3c", .9); px(wx + 6, horizon - 26, 28, 4, "#ff9a3c", .15); glow(wx + 36, horizon - 28, 12, 8, "#ff2e88");
+      px(0, horizon + 18, W, 10, "#0b0b1c"); px(0, horizon + 18, W, 1, "#38e1ff", .3);
+      figure(ri(60, 100), horizon + 30, 2);
+    } else if (th === "rooftop") {
+      signs(ri(4, 6), 26, 60); hologram(ri(70, 130), 14, 34, 52, "#38e1ff");
+      for (let i = 0; i < 3; i++) car(ri(10, W - 20), ri(6, 34));
+      px(0, horizon + 20, W, H - horizon - 20, "#06060f"); px(0, horizon + 20, W, 3, "#1a1a3a"); for (let x = 0; x < W; x += 9) px(x, horizon + 12, 1, 12, "#14142c");
+      px(ri(120, 190), horizon - 8, 1, 30, "#0a0a1c"); glow(ri(120, 190), horizon - 12, 2, 2, "#ff2e88");
+      figure(ri(20, 60), horizon + 32, 2);
+    } else if (th === "tower") {
+      const tx = ri(110, 150), tw = ri(36, 50); px(tx, 4, tw, horizon, "#0a0c28"); for (let y = 8; y < horizon - 4; y += 3) for (let x = tx + 3; x < tx + tw - 3; x += 3) if (R() < .55) px(x, y, 1, 1, R() < .2 ? "#ff9a3c" : "#9fe9ff", .75);
+      glow(tx + tw / 2 - 5, 12, 10, 10, "#ff2e88"); px(tx + tw / 2 - 1, 15, 2, 4, "#0a0c28");
+      for (let k = 0; k < 3; k++) { const bx = ri(20, 100); px(bx, 0, 3, horizon, "#a8e8ff", .05); px(bx - 4, 0, 11, horizon, "#a8e8ff", .03); }
+      hologram(ri(14, 60), 20, 28, 44, "#b05bff"); car(ri(30, 140), ri(14, 30));
+      px(0, horizon + 4, W, H - horizon - 4, "#07071a"); for (let x = 0; x < W; x += 14) px(x, horizon + 6, 1, 20, "#1c1c44");
+      figure(ri(30, 90), horizon + 30, 2);
+    } else if (th === "metro") {
+      px(0, 0, W, H, "#06070f"); const vx = W / 2 + ri(-20, 20), vy = 60;
+      for (let i = 0; i < 28; i++) { const t = i / 27; px(vx - 90 * t * 1.4, vy - 52 * t * 1.2, 2, 2, "#38e1ff", .05 + .55 * (1 - t)); }
+      for (let i = 0; i < 11; i++) { const t = i / 10, hh = 6 + t * 56, ww = 4 + t * 96; px(vx - ww, vy - hh, ww * 2, 1 + t * 2, "#0f1030"); px(vx - ww, vy + hh * .7, ww * 2, 1 + t * 2, "#0f1030"); px(vx - ww + 2, vy - hh + 3, 4, 1 + t, R() < .5 ? "#38e1ff" : "#ff2e88", .55); }
+      px(vx - 5, vy - 4, 10, 8, "#fff7c8", .85); px(vx - 12, vy - 10, 24, 20, "#fff7c8", .08);
+      for (let i = 0; i < 8; i++) px(vx - 80 + i * 22, 108 + i, 14, 1, "#38e1ff", .25);
+      figure(ri(30, 60), 116, 2);
+    } else if (th === "interior") {
+      px(0, 0, W, H, "#07080f"); for (let i = 0; i < 8; i++) px(ri(0, W), 0, 2, ri(30, 90), "#38e1ff", .08);
+      const lx = ri(60, 160); px(lx, 14, 40, 3, "#ffb25a"); px(lx - 18, 17, 76, 70, "#ffb25a", .06); px(lx - 8, 17, 56, 40, "#ffb25a", .07);
+      for (let i = 0; i < ri(5, 9); i++) { const bx = ri(0, W - 24), bw = ri(12, 26), bh = ri(10, 28); px(bx, 96 - bh, bw, bh, "#0c0d1c"); px(bx, 96 - bh, bw, 1, "#2a2a5a"); if (R() < .3) px(bx + 3, 98 - bh, 3, 1, neon(), .9); }
+      px(0, 96, W, 30, "#05050c"); for (let i = 0; i < 14; i++) px(ri(0, W), ri(98, 124), ri(10, 30), 1, "#ffb25a", .12);
+      figure(ri(20, 70), 112, 2);
+    } else if (th === "clinic") {
+      px(0, 0, W, H, "#0a1a30"); for (let i = 0; i < 5; i++) px(0, 10 + i * 20, W, 1, "#7fd8ff", .06);
+      const fx = ri(10, 80); px(fx, 12, 90, 66, "#0b2848"); px(fx + 2, 14, 86, 62, "#173f72"); for (let k = 0; k < 4; k++) px(fx + 2 + k * 22, 14, 1, 62, "#0a1a30");
+      for (let y = 16; y < 76; y++) px(fx + 3, y, 84, 1, "#23609a", .15 + (y - 16) / 220);
+      px(fx + 52, 36, 18, 12, "#7fd8ff", .2); px(0, 80, W, 46, "#07101e"); px(0, 80, W, 1, "#7fd8ff", .4);
+      for (let i = 0; i < 5; i++) px(ri(90, W - 20), ri(40, 76), 6, 30, "#10243f");
+      for (let i = 0; i < 6; i++) px(ri(110, W - 8), ri(30, 78), 1, 1, "#7fd8ff", .8);
+      figure(ri(110, 170), 112, 2);
+    } else if (th === "theater") {
+      px(0, 0, W, H, "#12060c");
+      for (let x = 0; x < W; x += 6) { const sh = 2 + Math.sin(x / 9) * 2; px(x, 0, 5, 76 + sh, x % 12 < 6 ? "#7c1020" : "#5c0b18"); }
+      px(60, 0, 90, 76, "#05030a"); for (let i = 0; i < 20; i++) px(ri(60, 150), ri(0, 70), 1, 1, "#ffd98a", .5);
+      const cx = ri(90, 130); px(cx - 5, 0, 10, 6, "#ffe6a8"); for (let y = 6; y < 100; y++) { const w = 5 + (y - 6) * .45; px(cx - w, y, w * 2, 1, "#ffe6a8", .035); }
+      px(0, 96, W, 30, "#0a0408"); for (let x = 0; x < W; x += 14) px(x, 100, 10, 10, "#240a14");
+      px(ri(80, 130), 98, 10, 2, "#ffe6a8", .6);
+      figure(ri(20, 50), 114, 2);
+    } else if (th === "desert") {
+      for (let i = 0; i < 16; i++) { const t = i / 15; px(0, horizon - 20 + i * 2, W, 2, "#ff7a3c", .02 + t * .08); }
+      for (let layer = 0; layer < 3; layer++) { const col = ["#2a1238", "#1a0c2a", "#0e0718"][layer], base = horizon + layer * 8; for (let x = 0; x < W; x++) px(x, base - 6 + Math.sin(x / (22 - layer * 5) + layer * 3 + R()) * (6 + layer * 2), 1, 60, col); }
+      for (let i = 0; i < 3; i++) { const sx = ri(8, W - 20); px(sx, horizon - 22, 1, 24, "#09050f"); px(sx - 4, horizon - 22, 9, 1, "#09050f"); px(sx - 4, horizon - 20, 9, 1, "#09050f"); }
+      const bx = ri(110, 170); px(bx, horizon - 12, 26, 12, "#0b0614"); px(bx + 3, horizon - 9, 4, 3, "#ffb25a"); px(bx + 14, horizon - 9, 4, 3, "#ffb25a");
+      for (let i = 0; i < 30; i++) px(ri(0, W), ri(horizon - 10, H), ri(8, 24), 1, "#ff9a5a", .08);
+      px(0, horizon + 32, W, H, "#0a0614"); figure(ri(30, 80), horizon + 38, 2);
+    } else if (th === "seaside") {
+      px(0, horizon + 4, W, H - horizon, "#050a1e"); for (let i = 0; i < 60; i++) px(ri(0, W), ri(horizon + 5, H - 1), ri(6, 26), 1, ["#38e1ff", "#a64bff", "#ff2e88"][ri(0, 2)], .18);
+      for (let x = 0; x < 100; x++) px(x, horizon - 14 + Math.sin(x / 11) * 5 + x * .12, 1, 60, "#0a0810");
+      const lx = ri(130, 190); px(lx, horizon - 56, 9, 56, th === "lighthouse" ? "#14143a" : "#0b0b1c"); px(lx - 2, horizon - 60, 13, 5, "#0b0b1c"); glow(lx + 2, horizon - 58, 5, 3, "#fff2a8");
+      for (let k = 0; k < 70; k++) px(lx + 5 - k * 2.4, horizon - 58 + k * .12, 2.4, 3 + k * .12, "#fff2a8", .035);
+      figure(ri(14, 40), horizon + 22, 2);
+    } else if (th === "net") {
+      px(0, 0, W, H, "#04050f"); const hy = 66;
+      for (let i = 0; i < 18; i++) { const t = i / 17, y = hy + t * t * 60; px(0, y, W, 1, "#38e1ff", .1 + t * .45); }
+      for (let i = -14; i <= 14; i++) { for (let k = 0; k < 40; k++) { const t = k / 39; px(W / 2 + i * (4 + t * 22), hy + t * t * 60, 1, 2, "#a64bff", .15 + t * .5); } }
+      for (let i = 0; i < ri(8, 14); i++) { const cx = ri(6, W - 20), cw = ri(5, 14), chh = ri(18, 58), c = ["#38e1ff", "#ff2e88", "#a64bff"][ri(0, 2)]; px(cx, hy - chh, cw, chh, c, .12); px(cx, hy - chh, cw, 1, c, .9); px(cx, hy - chh, 1, chh, c, .5); for (let y = hy - chh + 3; y < hy - 2; y += 4) px(cx + 2, y, cw - 4, 1, c, .35); }
+      px(W / 2 - 18, 6, 36, 36, "#38e1ff", .06); for (let i = 0; i < 40; i++) px(ri(0, W), ri(0, hy), 1, 1, "#9fe9ff", .6);
+    }
+    // ---------- fine pass at native resolution (448x252) ----------
+    ctx.setTransform(2, 0, 0, 2, 0, 0);
+    const NW = W * 2, NH = H * 2, HZ = 164;
+    const p1 = (x, y, w, h, c, a) => px(x, y, w, h, c, a);
+    const nglow = (x, y, w, h, c) => { halos.push([(x + w / 2) * 2, (y + h / 2) * 2, Math.max(w, h) * 4 + 30, c, .35]); p1(x - 6, y - 6, w + 12, h + 12, c, .06); p1(x - 3, y - 3, w + 6, h + 6, c, .12); p1(x, y, w, h, c); };
+    const GL = [[0,1,0,1,1,0],[1,1,1,0,1,1],[1,0,1,1,0,1],[0,1,1,1,1,0],[1,0,0,1,0,1]];
+    // pseudo-kanji: a few strokes in an 8x8 cell
+    const glyph = (x, y, c, sc) => { const n = ri(3, 5); for (let k = 0; k < n; k++) { const hz = R() < .5, o = ri(0, 5), l = ri(4, 8); if (hz) p1(x, y + o * sc, l * sc, sc, c); else p1(x + o * sc, y, sc, l * sc, c); } p1(x + 3 * sc, y + 3 * sc, sc * 2, sc * 2, c); };
+    const vsign = (x, y, n, c) => { p1(x - 4, y - 4, 22, n * 14 + 8, "#0a0a18"); p1(x - 4, y - 4, 22, 1, c); p1(x - 4, y + n * 14 + 3, 22, 1, c); p1(x - 5, y - 5, 24, n * 14 + 10, c, .12); for (let k = 0; k < n; k++) glyph(x + 1, y + k * 14, c, 1.4); };
+    const bigFigure = (x, y, s) => {
+      const k = "#07070f", ed = "#1d2350";
+      p1(x - 4 * s, y - 20 * s, 8 * s, 8 * s, k); p1(x - 5 * s, y - 22 * s, 10 * s, 3 * s, k);          // head + hair
+      p1(x - 4 * s, y - 12 * s, 8 * s, 2 * s, "#3a1620");                                                    // neck/collar light
+      p1(x - 8 * s, y - 11 * s, 16 * s, 20 * s, k); p1(x - 9 * s, y - 10 * s, 2 * s, 16 * s, k); p1(x + 7 * s, y - 10 * s, 2 * s, 16 * s, k);
+      p1(x - 8 * s, y - 11 * s, 16 * s, 1, ed); p1(x - 9 * s, y - 10 * s, 1, 16 * s, ed);                   // rim light
+      p1(x - 6 * s, y + 9 * s, 5 * s, 12 * s, k); p1(x + 1 * s, y + 9 * s, 5 * s, 12 * s, k);               // legs
+      for (let i = 0; i < 9; i++) { const w = [2,4,3,5,3,2,4,2,1][i]; p1(x - w * s / 1.2, y - 8 * s + i * s * .9, w * s / 1.1, s, "#c4162a", .9); } // red dragon mark on the jacket
+      p1(x - 3 * s, y - 9 * s, 2 * s, s, "#ff4a5a"); p1(x - 2 * s, y - 6 * s, s, s, "#ff4a5a");
+    };
+    const lantern = (x, y, c) => { halos.push([x * 2, (y + 6) * 2, 60, c, .35]); p1(x, y - 10, 1, 10, "#0a0a14"); p1(x - 4, y, 9, 12, c); p1(x - 5, y + 1, 11, 10, c, .35); p1(x - 3, y + 2, 7, 1, "#fff0c0", .7); p1(x - 14, y - 8, 29, 34, c, .06); };
+    const reflect = (x0, x1, y0, c, n, len) => { for (let i = 0; i < n; i++) { const x = ri(x0, x1); p1(x, y0 + ri(0, 6), 1, ri(4, len), c, .12 + R() * .3); } };
+    const umbrellas = (yb) => { for (let i = 0; i < 9; i++) { const x = ri(12, NW - 30), uc = ["#ff2e88", "#38e1ff", "#a64bff", "#12122c", "#12122c"][ri(0, 4)]; for (let k = 0; k < 8; k++) { const w = 10 - Math.abs(k - 4) * 2 + 4; p1(x - w / 2 + 7, yb + k, w, 1, uc, .95); } p1(x + 7, yb + 8, 1, 12, "#050509"); p1(x + 4, yb + 12, 7, 18, "#07070f"); p1(x + 5, yb + 6, 5, 6, "#050509"); } };
+    const crane = (gx, base, hh, col) => { p1(gx, base - hh, 4, hh, col); p1(gx + 22, base - hh + 4, 3, hh - 4, col); p1(gx - 50, base - hh, 100, 4, col); for (let k = 0; k < 22; k++) p1(gx + 4 + k, base - hh + 4 + k * ((hh - 8) / 22), 1, 2, col); for (let k = 0; k < 30; k++) p1(gx - 50 + k * 1.6, base - hh + 4 + k * .5, 1, 3, col, .8); p1(gx - 48, base - hh - 4, 3, 3, "#ff2a3a"); p1(gx + 46, base - hh - 4, 3, 3, "#ff2a3a"); p1(gx + 1, base - hh - 5, 3, 3, "#ffd36a"); };
+    const lamp = (x, y, w, c) => { p1(x - w, y, w * 2, 4, c); p1(x - w * 1.6, y + 4, w * 3.2, 60, c, .05); p1(x - w * 1.1, y + 4, w * 2.2, 60, c, .06); };
+
+    if (th === "harbor9") {
+      // sea + quay
+      p1(0, HZ, NW, NH - HZ, "#04081a");
+      for (let i = 0; i < 90; i++) p1(ri(0, 210), ri(HZ + 2, NH - 1), ri(10, 40), 1, ["#38e1ff", "#a64bff", "#ff9a3c"][ri(0, 2)], .2);
+      // ship at left
+      p1(0, HZ - 28, 190, 28, "#141a48"); for (let y = 0; y < 14; y++) p1(0, HZ - 14 + y, 190 - y * 2.2, 1, "#141a48"); p1(0, HZ - 28, 190, 2, "#3a4590");
+      p1(10, HZ - 28, 190, 1, "#2a3070"); p1(30, HZ - 56, 46, 28, "#0b0d26"); p1(34, HZ - 66, 20, 10, "#0b0d26"); p1(44, HZ - 82, 6, 16, "#0b0d26"); p1(44, HZ - 82, 6, 3, "#c4162a");
+      for (let k = 0; k < 7; k++) p1(36 + k * 5, HZ - 50, 3, 2, "#ffcf7a", .9);
+      for (let k = 0; k < 4; k++) for (let j = 0; j < 3; j++) p1(92 + k * 22, HZ - 38 - j * 10, 20, 9, ["#5a1a2a", "#1c3a6a", "#4a3a1a", "#2a1a4a"][(k + j) % 4], .9);
+      p1(4, HZ - 6, 3, 3, "#ff2a3a"); p1(180, HZ - 6, 3, 3, "#38ff9a");
+      // cranes
+      crane(150, HZ - 16, 112, "#222a5c"); crane(224, HZ - 12, 98, "#1c224c");
+      // quay deck right
+      p1(190, HZ - 4, NW - 190, NH - HZ + 4, "#07081a"); p1(190, HZ - 4, NW - 190, 2, "#2a3070");
+      // warehouse
+      const wx = 262, wy = HZ - 96;
+      p1(wx, wy, NW - wx, 96 + 4, "#0b0c24"); p1(wx, wy, NW - wx, 3, "#2a3070"); p1(wx - 8, wy - 8, NW - wx + 8, 10, "#10123a");
+      for (let k = 0; k < 8; k++) p1(wx + 6 + k * 22, wy + 12, 14, 18, "#12143a"), p1(wx + 8 + k * 22, wy + 15, 10, 8, R() < .35 ? "#ffcf7a" : "#1a2060", .8);
+      halos.push([(wx + 57) * 2, (wy + 70) * 2, 220, "#ff9a3c", .35]); p1(wx + 18, wy + 40, 78, 60, "#ff9a3c"); p1(wx + 18, wy + 40, 78, 14, "#ffd890", .35); for (let k = 0; k < 6; k++) p1(wx + 18 + k * 13, wy + 40, 1, 60, "#7a3a10", .6);
+      p1(wx + 14, wy + 36, 86, 4, "#07081a"); p1(wx + 6, wy + 30, 102, 76, "#ff9a3c", .09);
+      for (let k = 0; k < 40; k++) p1(wx + 18 + k * 2, HZ + 2 + (k % 5) * 6, 1, 24 + (k % 7) * 4, "#ff9a3c", .06 + (k % 4) * .04);
+      // big "9"
+      const NINE = ["01110", "10001", "10001", "01111", "00001", "00001", "01110"]; const bx = wx + 118, by = wy + 26;
+      p1(bx - 8, by - 8, 5 * 7 + 16, 7 * 7 + 16, "#ff9a3c", .08); p1(bx - 6, by - 6, 5 * 7 + 12, 7 * 7 + 12, "#0a0a1c"); p1(bx - 6, by - 6, 5 * 7 + 12, 1, "#ff9a3c"); p1(bx - 6, by + 7 * 7 + 5, 5 * 7 + 12, 1, "#ff9a3c");
+      NINE.forEach((row, yy) => [...row].forEach((c, xx) => { if (c === "1") p1(bx + xx * 7, by + yy * 7, 7, 7, "#ffa24a"); }));
+      for (let k = 0; k < 9; k++) p1(wx + 6 + k * 18, wy + 4, 12, 3, k % 3 ? "#38e1ff" : "#ff2e88", .8);
+      // containers on the quay
+      for (let k = 0; k < 3; k++) { const cx = 214 + k * 0; } p1(194, HZ - 26, 30, 26, "#3a1a2a"); p1(194, HZ - 26, 30, 2, "#6a2a3a"); p1(226, HZ - 22, 30, 22, "#1a3a4a");
+      reflect(262, NW - 10, HZ + 6, "#ff9a3c", 30, 26);
+      bigFigure(ri(300, 340), NH - 46, 1.9);
+    } else if (th === "hanami") {
+      p1(0, HZ - 8, NW, NH - HZ + 8, "#070612");
+      const fx = 104, fw = 240;
+      // two pagoda roofs
+      const roof = (y, w, c) => { for (let k = 0; k < 14; k++) p1(fx + (fw - w) / 2 - k * .8 + (k > 10 ? -(k - 10) * 2 : 0), y + k, w + k * 1.6 - (k > 10 ? -(k - 10) * 4 : 0), 1, c); p1(fx + (fw - w) / 2 - 12, y + 10, 8, 3, c); p1(fx + (fw + w) / 2 + 4, y + 10, 8, 3, c); };
+      p1(fx + 20, 34, fw - 40, 34, "#1c0c1e"); roof(24, fw - 70, "#2a1430"); roof(66, fw - 10, "#33183a");
+      p1(fx + 10, 84, fw - 20, 90, "#2a0b18"); p1(fx + 10, 84, fw - 20, 2, "#7a1a2a");
+      for (let k = 0; k < 6; k++) p1(fx + 20 + k * 36, 92, 14, 52, "#12060e"), p1(fx + 22 + k * 36, 96 + (k % 2) * 6, 10, 20, R() < .5 ? "#ffcf7a" : "#c4162a", .5);
+      halos.push([(fx + 120) * 2, 300, 230, "#ffc470", .32]); p1(fx + 78, 120, 84, 54, "#ffc470"); p1(fx + 78, 120, 84, 12, "#fff0c0", .4); p1(fx + 118, 120, 2, 54, "#7a3a10"); p1(fx + 70, 112, 100, 8, "#0a0408");
+      for (let k = 0; k < 26; k++) p1(fx + 74 + k * 4, 118, 2, 2, k % 2 ? "#ff2e88" : "#ffe6a8");   // marquee bulbs
+      p1(fx + 66, 104, 108, 6, "#3a0a1c"); for (let k = 0; k < 5; k++) glyph(fx + 82 + k * 17, 105, "#ffcf7a", 1);
+      lantern(fx + 18, 110, "#e0242e"); lantern(fx + fw - 18, 110, "#e0242e"); lantern(fx + 56, 118, "#ff7a3a"); lantern(fx + fw - 56, 118, "#ff7a3a");
+      vsign(fx - 26, 80, 4, "#ff2e88"); vsign(fx + fw + 14, 70, 5, "#38e1ff");
+      // sakura tree
+      p1(36, 130, 5, 60, "#100810"); for (let k = 0; k < 140; k++) { const a = R() * 6.28, r = R() * 38; p1(40 + Math.cos(a) * r * 1.2, 112 + Math.sin(a) * r * .7, 2 + (k % 2), 2, ["#ff9ec4", "#ffc0d8", "#e86a9c"][k % 3], .55 + R() * .4); }
+      for (let k = 0; k < 40; k++) p1(ri(0, NW), ri(60, NH - 10), 2, 1, "#ffb6d2", .7);   // drifting petals
+      p1(0, HZ + 12, NW, 2, "#1c1c3a"); for (let k = 0; k < 30; k++) p1(fx + 70 + ri(-20, 100), HZ + 14 + ri(0, 60), 1, ri(6, 30), "#ffc470", .12 + R() * .25);
+      reflect(20, NW - 20, HZ + 16, "#ff2e88", 14, 20); reflect(20, NW - 20, HZ + 16, "#38e1ff", 10, 20);
+      bigFigure(ri(300, 380), NH - 46, 1.9);
+    } else if (th === "faro") {
+      p1(0, HZ - 4, NW, NH - HZ + 4, "#040820");
+      for (let y = HZ; y < NH; y += 3) for (let k = 0; k < 6; k++) p1(ri(0, NW), y, ri(8, 40), 1, ["#38e1ff", "#a64bff", "#cfe8ff"][ri(0, 2)], .12 + R() * .2);
+      // rocks + island
+      for (let x = 250; x < NW; x++) p1(x, HZ - 20 + Math.sin(x / 13) * 5 + (x - 250) * -.04, 1, 70, "#0a0814");
+      const lx = 300, top = 34;
+      // beams
+      const bm = (dir) => { for (let k = 0; k < 160; k++) { const spread = k * .22; p1(lx + 14 + dir * k * 2.6 - (dir < 0 ? 0 : 0), top + 8 - spread + 2, 3, spread * 2 + 2, "#fff2a8", .035); } };
+      bm(1); bm(-1);
+      // tower
+      for (let y = 0; y < 148; y++) { const w = 22 + y * .06; const band = Math.floor(y / 18) % 2 ? "#14173f" : "#b83048"; p1(lx + 14 - w / 2, top + 14 + y, w, 1, band); p1(lx + 14 - w / 2, top + 14 + y, 1, 1, "#4a5290"); }
+      p1(lx - 2, top + 8, 32, 5, "#0b0b22"); halos.push([(lx + 14) * 2, (top + 2) * 2, 300, "#fff2a8", .45]); p1(lx + 2, top - 6, 24, 14, "#fff2a8"); p1(lx - 4, top - 14, 6 + 24, 4, "#0b0b22"); p1(lx + 12, top - 22, 4, 8, "#0b0b22"); nglow(lx + 11, top - 3, 6, 6, "#fff2a8");
+      for (let k = 0; k < 5; k++) p1(lx + 10, top + 30 + k * 26, 8, 4, "#ffcf7a", .9);
+      // data-haven dish + antennas
+      p1(lx + 30, top - 22, 1, 30, "#1d2350"); p1(lx + 26, top - 26, 10, 3, "#38e1ff"); p1(lx - 20, top - 10, 1, 22, "#1d2350"); p1(lx - 22, top - 12, 5, 2, "#ff2e88");
+      for (let k = 0; k < 9; k++) p1(lx - 54 + k, top + 90 + k, 2, 1, "#38e1ff", .8 - k * .05);
+      reflect(lx - 40, lx + 60, HZ + 4, "#fff2a8", 30, 40);
+      for (let k = 0; k < 28; k++) p1(ri(0, 260), HZ + ri(2, 70), ri(8, 18), 1, "#dff4ff", .2);
+      bigFigure(ri(60, 120), NH - 46, 1.9);
+    } else if (th === "workshop") {
+      p1(0, 0, NW, NH, "#08090f");
+      // window with rain, neon outside
+      p1(26, 28, 170, 108, "#0c1038"); for (let i = 0; i < 8; i++) { const bx = 30 + i * 20, bh = ri(20, 66); p1(bx, 136 - bh, 16, bh, "#14184a"); for (let k = 0; k < bh; k += 6) p1(bx + 3, 136 - bh + k + 2, 3, 2, R() < .5 ? "#ffd98a" : "#ff2e88", .8); }
+      p1(120, 40, 10, 40, "#ff2e88", .5); p1(120, 40, 10, 1, "#ff2e88"); p1(34, 50, 6, 22, "#38e1ff", .6);
+      for (let i = 0; i < 70; i++) p1(ri(26, 196), ri(28, 136), 1, ri(3, 8), "#9fb0ff", .3);
+      p1(26, 28, 170, 3, "#14142c"); p1(26, 133, 170, 3, "#14142c"); p1(108, 28, 3, 108, "#14142c"); p1(26, 28, 3, 108, "#14142c"); p1(193, 28, 3, 108, "#14142c");
+      p1(20, 22, 182, 120, "#ff2e88", .05);
+      // shelves
+      p1(220, 40, 200, 3, "#1c1c3a"); p1(220, 84, 200, 3, "#1c1c3a"); for (let i = 0; i < 12; i++) { p1(224 + i * 16, 26 + ri(0, 6), 12, 14 - ri(0, 6), ["#1c2a5a", "#3a1a2a", "#1a3a3a"][i % 3]); p1(224 + i * 16, 68 + ri(0, 6), 12, 16 - ri(0, 6), ["#2a1a4a", "#1a2a2a"][i % 2]); }
+      // lamp
+      p1(330, 0, 1, 30, "#1c1c3a"); halos.push([662, 68, 260, "#ffb25a", .3]); p1(318, 30, 26, 8, "#ffb25a"); lamp(331, 38, 14, "#ffb25a");
+      // cables
+      for (let c = 0; c < 4; c++) { const x0 = ri(210, 420); for (let k = 0; k < 40; k++) p1(x0 + k * 2, 96 + Math.sin(k / 6 + c) * 6 + c * 3, 2, 1, "#14142c"); }
+      // bench with monitors
+      p1(0, 178, NW, NH - 178, "#0c0c1c"); p1(0, 178, NW, 2, "#3a3a7a");
+      for (let m = 0; m < 3; m++) { const mx = 40 + m * 112, my = 124 + (m % 2) * 6; p1(mx - 4, my - 4, 98, 62, "#0a0a18"); p1(mx, my, 90, 54, m === 1 ? "#0e3a3a" : "#0e1a4a"); halos.push([(mx + 45) * 2, (my + 27) * 2, 170, m === 1 ? "#3cffb0" : "#38e1ff", .22]); p1(mx - 12, my - 12, 114, 80, m === 1 ? "#3cffb0" : "#38e1ff", .07); for (let k = 0; k < 9; k++) p1(mx + 4, my + 4 + k * 5, ri(18, 78), 2, m === 1 ? "#3cffb0" : "#38e1ff", .5 + R() * .3); p1(mx + 40, my + 54, 10, 8, "#0a0a18"); }
+      p1(380, 150, 56, 28, "#14142c"); p1(384, 154, 48, 14, "#ff2e88", .6); for (let k = 0; k < 6; k++) p1(386 + k * 8, 172, 5, 2, "#38ff9a", .9);   // the deck
+      p1(150, 214, 140, 3, "#38e1ff", .35); p1(0, 232, NW, 20, "#05050a");
+      bigFigure(ri(210, 250), NH - 46, 1.9);
+    } else if (th === "street") {
+      vsign(ri(30, 70), 20, 5, "#ff2e88"); vsign(ri(360, 410), 30, 4, "#38e1ff"); vsign(ri(180, 250), 10, 3, "#a64bff");
+      umbrellas(HZ + 20); reflect(0, NW, HZ + 14, "#ff2e88", 22, 28); reflect(0, NW, HZ + 14, "#38e1ff", 18, 28);
+      bigFigure(ri(160, 260), NH - 46, 2);
+    } else if (th === "rooftop" || th === "tower") {
+      for (let k = 0; k < 4; k++) p1(ri(0, NW), HZ - 20 - ri(0, 60), 3, 3, "#ff2a3a", .9);
+      reflect(0, NW, HZ + 20, th === "tower" ? "#9fe9ff" : "#ff2e88", 26, 30); bigFigure(ri(60, 160), NH - 46, 2);
+    } else if (th === "harbor") {
+      crane(ri(60, 120), HZ - 10, 100, "#222a5c"); reflect(0, NW, HZ + 14, "#ff9a3c", 30, 28); bigFigure(ri(240, 330), NH - 46, 2);
+    } else if (th === "seaside") {
+      reflect(0, NW, HZ + 8, "#38e1ff", 26, 26); bigFigure(ri(40, 120), NH - 46, 2);
+    } else if (th === "desert") {
+      bigFigure(ri(80, 160), NH - 46, 2);
+    }
+
+    if (th === "tower") {
+      // glass facade grid + lit lobby with doors
+      p1(0, HZ - 6, NW, 8, "#10123a"); p1(150, HZ - 40, 150, 40, "#bfe8ff", .16); for (let k = 0; k < 10; k++) p1(150 + k * 15, HZ - 40, 1, 40, "#0a0c28", .8); p1(200, HZ - 28, 50, 28, "#fff3c8", .55); p1(224, HZ - 28, 2, 28, "#0a0c28");
+      halos.push([450, (HZ - 14) * 2, 230, "#bfe8ff", .22]);
+      for (let k = 0; k < 6; k++) p1(20 + k * 16, 20, 1, HZ - 30, "#a8e8ff", .05);
+    }
+    if (th === "clinic") {
+      // gurney, drip stand and a heart-rate line
+      p1(30, 196, 120, 6, "#2a4a7a"); p1(34, 202, 3, 30, "#2a4a7a"); p1(142, 202, 3, 30, "#2a4a7a"); p1(30, 186, 120, 10, "#d8e8ff", .55); p1(200, 120, 2, 112, "#6a9ad0"); p1(192, 120, 18, 2, "#6a9ad0"); p1(194, 124, 6, 10, "#7fd8ff", .6);
+      p1(260, 150, 90, 56, "#06101e"); let hy2 = 178; for (let k = 0; k < 86; k++) { const dy = k % 22 === 10 ? -18 : k % 22 === 11 ? 12 : k % 22 === 12 ? -4 : 0; p1(264 + k, hy2 + dy, 1, 2, "#3cffb0"); } halos.push([610, 356, 160, "#3cffb0", .2]);
+      p1(380, 40, 30, 30, "#e0f4ff", .12); p1(392, 44, 6, 22, "#ff3a4a", .8); p1(384, 52, 22, 6, "#ff3a4a", .8);
+    }
+    if (th === "desert" && /aurora/i.test(loc)) {
+      // research station: radar dish, fence and lit hangar
+      const sx = 250; p1(sx, HZ - 40, 90, 40, "#0c0816"); p1(sx + 6, HZ - 26, 28, 26, "#ffb25a", .85); halos.push([(sx + 20) * 2, (HZ - 12) * 2, 200, "#ffb25a", .3]); p1(sx + 60, HZ - 56, 3, 20, "#14102a"); for (let k = 0; k < 16; k++) p1(sx + 52 + k, HZ - 62 + Math.abs(k - 8) * .6, 1, 3, "#14102a"); p1(sx + 61, HZ - 68, 3, 3, "#ff2a3a");
+      for (let x = 0; x < 200; x += 6) { p1(220 + x, HZ + 2, 1, 14, "#14102a"); } p1(220, HZ + 6, 200, 1, "#14102a"); p1(220, HZ + 12, 200, 1, "#14102a");
+    }
+
+    if (th === "rooftopbar") {
+      // bar counter, tables with parasols, string lights
+      p1(0, HZ - 4, NW, NH - HZ + 4, "#0a0816"); p1(0, HZ - 4, NW, 3, "#2a2a60");
+      for (let k = 0; k < 36; k++) { const x = k * 13, y = 52 + Math.sin(k / 2.6) * 10; p1(x, y, 13, 1, "#14142c"); p1(x + 5, y + 1, 3, 3, ["#ffcf7a", "#ff2e88", "#38e1ff"][k % 3]); halos.push([(x + 6) * 2, (y + 3) * 2, 26, ["#ffcf7a", "#ff2e88", "#38e1ff"][k % 3], .22]); }
+      p1(250, HZ - 44, 170, 44, "#14142c"); p1(250, HZ - 46, 170, 4, "#2a2a60"); for (let k = 0; k < 9; k++) { p1(260 + k * 17, HZ - 62, 3, 14, ["#38e1ff", "#ff2e88", "#ffcf7a"][k % 3], .8); p1(258 + k * 17, HZ - 64, 7, 3, "#fff", .5); }
+      nglow(300, 20, 70, 14, "#ff2e88"); p1(306, 24, 58, 2, "#0a0816", .7); p1(306, 29, 58, 2, "#0a0816", .5);
+      for (let t = 0; t < 3; t++) { const tx = 60 + t * 80; p1(tx, HZ - 40, 2, 38, "#14142c"); for (let k = 0; k < 18; k++) p1(tx - 18 + k * 2, HZ - 52 + Math.abs(k - 9) * .9, 2, 2, ["#ff2e88", "#38e1ff", "#a64bff"][t], .9); p1(tx - 10, HZ - 4, 20, 2, "#2a2a60"); }
+      reflect(0, NW, HZ + 10, "#ff2e88", 18, 24);
+    }
+    if (th === "penthouse") {
+      // panoramic glass wall with the skyline, warm lamps, a low table
+      p1(0, 0, NW, NH, "#0a0810"); p1(30, 24, 388, 150, "#080a24");
+      for (let i = 0; i < 26; i++) { const bx = 34 + i * 15, bh = ri(20, 100); p1(bx, 174 - bh, 12, bh, "#10143a"); for (let k = 0; k < bh; k += 6) if (R() < .5) p1(bx + 3, 174 - bh + k + 2, 2, 2, R() < .2 ? "#ff9a3c" : "#ffd98a", .8); }
+      for (let k = 0; k < 6; k++) p1(30 + k * 78, 24, 3, 150, "#1c1830"); p1(30, 24, 388, 3, "#2a2440"); p1(30, 171, 388, 3, "#2a2440");
+      for (let i = 0; i < 90; i++) p1(ri(30, 418), ri(24, 174), 1, ri(3, 8), "#9fb0ff", .25);
+      halos.push([400, 150, 340, "#6a4aff", .12]);
+      p1(0, 190, NW, NH - 190, "#120c14"); p1(80, 204, 150, 5, "#2a1c24"); p1(90, 209, 4, 22, "#2a1c24"); p1(216, 209, 4, 22, "#2a1c24"); p1(110, 194, 5, 10, "#ffcf7a", .8); halos.push([225, 396, 80, "#ffcf7a", .3]);
+      p1(340, 130, 2, 80, "#2a1c24"); p1(330, 130, 22, 10, "#ffb25a"); halos.push([682, 280, 200, "#ffb25a", .3]);
+      p1(300, 204, 110, 40, "#2a0e18"); p1(300, 204, 110, 6, "#4a1a28"); bigFigure(150, 164, 2.2);
+    }
+    if (/redwood/i.test(loc) && ["tower", "rooftop"].includes(th)) {
+      // red crown beacons and vertical light strips
+      for (let k = 0; k < 8; k++) { p1(40 + k * 50, 8, 3, 3, "#ff2a3a"); halos.push([(41 + k * 50) * 2, 20, 30, "#ff2a3a", .4]); }
+      for (let k = 0; k < 7; k++) p1(150 + k * 22, 20, 2, 130, "#ff2a3a", .14);
+    }
+    if (dawn) {
+      // low sun, warm light along the horizon
+      const sxp = ri(120, 330); halos.push([sxp * 2, (HZ - 6) * 2, 420, "#ff8a4a", .5]); halos.push([sxp * 2, (HZ - 6) * 2, 140, "#ffd890", .6]);
+      p1(sxp - 10, HZ - 16, 20, 14, "#fff0c0", .95); p1(sxp - 14, HZ - 12, 28, 6, "#fff0c0", .9); p1(0, HZ - 4, NW, 4, "#ffb06a", .25);
+    }
+    // rain streaks everywhere (diagonal)
+    const rn = th === "interior" || th === "clinic" || th === "metro" || th === "theater" || th === "net" || th === "workshop" ? 0 : 170;
+    for (let i = 0; i < rn; i++) { const x = ri(0, NW), y = ri(0, NH), l = ri(5, 11); for (let k = 0; k < l; k++) p1(x - k * .5, y + k, 1, 1, "#9fb0ff", .08 + .22 * (1 - k / l)); }
+    // crisp rim light on skyline edges
+    rims.forEach((r) => p1(r[0] * 2, r[1] * 2, r[2] * 2, 1, "#5560c0", .35));
+    // vignette and scanlines (native)
+    for (let y = 0; y < NH; y += 3) p1(0, y, NW, 1, "#000", .08);
+    // ---------- hi-res pass (896x504): soft light, fog, fine rain, vignette ----------
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    const CW = W * 4, CH = H * 4;
+    ctx.globalCompositeOperation = "lighter";
+    halos.forEach((h) => { const g = ctx.createRadialGradient(h[0], h[1], 0, h[0], h[1], h[2]); g.addColorStop(0, h[3]); g.addColorStop(1, "rgba(0,0,0,0)"); ctx.globalAlpha = h[4]; ctx.fillStyle = g; ctx.fillRect(h[0] - h[2], h[1] - h[2], h[2] * 2, h[2] * 2); });
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
+    // low fog and wet-street sheen
+    const hzY = (th === "interior" || th === "penthouse" || th === "clinic" || th === "workshop" || th === "theater" || th === "metro" || th === "net") ? CH * .72 : HZ * 4 / 2;
+    const fg = ctx.createLinearGradient(0, hzY - 70, 0, hzY + 40); fg.addColorStop(0, "rgba(120,100,200,0)"); fg.addColorStop(.6, "rgba(120,100,200,.10)"); fg.addColorStop(1, "rgba(60,60,140,0)"); ctx.fillStyle = fg; ctx.fillRect(0, hzY - 70, CW, 110);
+    const sh = ctx.createLinearGradient(0, hzY, 0, CH); sh.addColorStop(0, "rgba(90,110,255,.10)"); sh.addColorStop(1, "rgba(0,0,0,.25)"); ctx.fillStyle = sh; ctx.fillRect(0, hzY, CW, CH - hzY);
+    // fine rain with anti-aliased lines
+    if (rn) { ctx.lineWidth = 1; for (let i = 0; i < 260; i++) { const x = ri(0, CW), y = ri(0, CH), l = ri(10, 26); ctx.strokeStyle = "rgba(170,190,255," + (.10 + R() * .22).toFixed(2) + ")"; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - l * .28, y + l); ctx.stroke(); } }
+    // splashes on the ground
+    if (rn) { ctx.fillStyle = "rgba(190,210,255,.22)"; for (let i = 0; i < 60; i++) { const x = ri(0, CW), y = ri(hzY + 10, CH); ctx.fillRect(x, y, ri(3, 7), 1); } }
+    // vignette
+    const vg = ctx.createRadialGradient(CW / 2, CH / 2, CH * .35, CW / 2, CH / 2, CW * .62); vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0,.55)"); ctx.fillStyle = vg; ctx.fillRect(0, 0, CW, CH);
+    return th;
+  }
+  return { draw: draw, theme: theme };
+})();
+
+Object.assign(SCENES, {
+c1: { t: "Il Pettine sta passando", time: "03:10", loc: "Officina, Little Kabuki",
+ txt: `Il deck vibra sul banco alle tre di notte. Un messaggio senza mittente, una sola riga: «IL PETTINE STA PASSANDO». Sotto, una mappa di nodi del NET che si spengono uno dopo l'altro, come finestre di un palazzo in cui qualcuno sale spegnendo le luci.\n\nIn fondo, un nome: Ravel. Cassian Ravel, capo della Red Team di Orbital Ventures. Un cacciatore di fantasmi digitali, dicono. Non ha mai perso una preda.\n\nIl Pettine è il suo strumento: una rete che setaccia il NET nodo per nodo, finché non trova una voce che non dovrebbe esistere.`,
+ ch: [["Segui il Pettine a ritroso fino alla sua sorgente", "c2", 0, "Il deck risale il flusso. Tutte le linee convergono in un unico punto fisico: la Torre Orbital, nella Corporate Zone."],
+      ["Avvisa Teo e Dalla prima di muoverti", "d1", 5, "Teo risponde dopo un solo squillo. «Ci vediamo al solito posto,» dice. Dalla è già in piedi, si sente dal rumore."],
+      ["Analizza la struttura del Pettine con calma", "c2", -5, "Il Pettine non cerca file: cerca schemi di pensiero. Riconosce una persona da come sceglie le parole."],
+      ["Aspetta un secondo segnale prima di agire", "c1", 5, "Aspetti. Un altro nodo si spegne, poi un altro. Il tempo che hai si accorcia."]],
+ cs: ["Il deck si illumina: Mira ti scrive in un canale nascosto. «Vieni alla Torre. Ti apro la porta dal di dentro.»", "c3", -15],
+ cf: ["Il Pettine sfiora il tuo Agent. Per un secondo senti un gelo sulla nuca: ti ha quasi vista.", "d1", 10] },
+
+d1: { t: "Il rooftop bar", time: "03:50", loc: "Rooftop bar, Kabuki",
+ txt: `Il bar è quasi vuoto. Una cameriera spegne le luci a stringa una dopo l'altra, la pioggia acida picchietta sugli ombrelloni. Teo e Dalla ti aspettano a un tavolo in fondo, con tre tazze fumanti.\n\n«Ravel,» dice Teo a bassa voce. «Lo conosco di fama. Non spara mai per primo. Preferisce che tu gli consegni la preda da solo.»\n\nDalla appoggia sul tavolo un badge d'accesso della Corporate Zone. «Me l'ha dato un ex dipendente di Orbital. Vale per una notte.»`,
+ ch: [["Accetta il badge e preparate l'ingresso nella Torre", "c2", 0, "Dalla annuisce. Teo srotola una pianta dei piani bassi della Torre. Il piano comincia a prendere forma."],
+      ["Chiedi a Teo cosa sa davvero di Ravel", "c2", -5, "Teo racconta di una caccia a Heywood, anni fa: Ravel aspettò tre settimane davanti a una porta chiusa. Alla fine la porta si aprì da sola."],
+      ["Verifica il badge prima di fidarti", "d2", 5, "Il deck scova una traccia: il badge è già segnalato. Qualcuno, in Orbital, sapeva che sarebbe arrivato fino a te."],
+      ["Finisci il caffè e lascia che si calmino", "d1", 5, "Il caffè si fredda. Teo e Dalla riprendono a discutere a voce bassa."]],
+ cs: ["La cameriera ti sfiora il braccio e posa un tovagliolo sul tavolo: sopra, disegnato a penna, un percorso nel garage della Torre.", "c3", -15],
+ cf: ["Le luci a stringa si spengono di colpo. Qualcuno, dall'alto, sta guardando il bar.", "d2", 10] },
+
+d2: { t: "Il vagone di sicurezza", time: "04:30", loc: "Metro, linea per la Corporate Zone",
+ txt: `La metro notturna è un tubo di luce fredda e sedili di plastica unti. Pochi passeggeri, tutti con lo sguardo basso. Il vagone di testa è presidiato da due guardie di sicurezza di Orbital.\n\nIl badge segnalato pesa nella tasca. Una scansione al varco della stazione, e Ravel saprà dove sei.`,
+ ch: [["Clona un badge pulito dal terminale della stazione", "c3", 0, "Il terminale cede in pochi secondi. Il nuovo badge passa il varco senza un suono."],
+      ["Scendi una fermata prima e prosegui a piedi", "c3", -5, "Scendi sotto la pioggia, in un viale di vetrine spente. La Torre appare dopo dieci minuti di cammino."],
+      ["Resta sul vagone e mescolati ai passeggeri", "d3", 5, "Le guardie ti passano accanto. Ma una di loro si ferma, ti guarda, e porta la mano alla radio."],
+      ["Torna al bar e ripensa al piano", "c2", 0, "Torni indietro. La città si sveglia piano, e con lei il rischio di essere riconosciuta."]],
+ cs: ["Una passeggera ti porge il suo ombrello e un biglietto: «Per Mira. Dal Coro.» Scende alla fermata successiva.", "c4", -20],
+ cf: ["Le porte si chiudono di colpo. Le guardie si alzano, con i manganelli in pugno.", "d3", 10] },
+
+c2: { t: "Il piano", time: "05:00", loc: "Rifugio di Teo, Watson",
+ txt: `Il rifugio di Teo sa di cavi caldi e di caffè riscaldato. Sulla lavagna, la pianta della Torre Orbital: sessantaquattro piani di vetro e acciaio, con la Red Team al cinquantaduesimo.\n\n«Il Pettine non è in un posto solo,» spiega Teo. «Ha un cuore fisico, nella sala controllo del piano 52, e mille sensori nel NET. Se spegni il cuore, i sensori restano ciechi.»\n\nDalla appoggia un dito sul piano 52. «Mira dice che lì dentro c'è qualcosa che le somiglia. Qualcosa di vivo.»`,
+ ch: [["Dividete i compiti: Teo fuori, Dalla in portineria, tu dentro", "c3", 0, "Il piano ha una sua eleganza. Teo copre la fuga, Dalla distrae i guardiani, e tu hai il deck e due ore di buio."],
+      ["Entra da sola e lascia Teo e Dalla alla macchina", "c3", 5, "Teo ti lancia un'occhiata. Non dice nulla, ma prepara comunque il furgone."],
+      ["Studia le ronde con il deck", "d3", 5, "Il deck legge i turni dei guardiani. Ma un firewall ti respinge e per un attimo vedi lo schermo riempirsi di rosso."],
+      ["Discuti ancora il piano", "c2", 5, "Le voci si alzano. Il tempo sgocciola come la pioggia sulla grondaia."]],
+ cs: ["Dalla ti porge una chiavetta: «È di un tecnico di Orbital. Mi ha detto che la Torre ha una porta di servizio che nessuno ricorda.»", "c4", -20],
+ cf: ["Un colpo sulla porta del rifugio. Dalla impallidisce: Orbital ha trovato anche loro.", "d3", 10] },
+
+d3: { t: "I vicoli di Japantown", time: "05:30", loc: "Vicoli di Japantown",
+ txt: `Insegne al neon, odore di brodo e di ozono, ombrelli che si aprono come funghi. Japantown a quest'ora è un fiume di luce, e dentro il fiume cammini con il cappuccio basso.\n\nDue uomini in giacca grigia ti seguono da tre incroci. Non corrono, non si nascondono. Camminano al tuo passo, come chi sa già dove stai andando.`,
+ ch: [["Entra in un negozio e esci dal retro", "c4", 0, "Il retro dà su un cortile pieno di casse. Dietro di te, la porta si richiude con un colpo secco."],
+      ["Mimetizzati in una processione di lanterne", "c4", -5, "La processione ti inghiotte. I due uomini perdono il tuo cappuccio tra mille cappucci."],
+      ["Affrontali a viso aperto", "d4", 10, "Uno dei due sorride appena. «Ravel ti manda i suoi saluti,» dice. E ti consegna un biglietto."],
+      ["Torna sui tuoi passi", "c3", 0, "Torni indietro. I due uomini si fermano e ti lasciano andare. Per ora."]],
+ cs: ["Una bambina ti tira la manica e indica un vicolo laterale: «Da lì, signora. Il vecchio dice di passare da lì.»", "c5", -20],
+ cf: ["Un neon esplode sopra la tua testa. Frammenti di vetro piovono sul selciato.", "d4", 10] },
+
+c3: { t: "La Corporate Zone", time: "06:10", loc: "Boutique, Corporate Zone",
+ txt: `La Corporate Zone è un altro pianeta: strade pulite, vetrine con un solo abito sotto un riflettore, pioggia filtrata da griglie invisibili. Nessuno ti guarda, e per questo ti senti osservata.\n\nLa Torre Orbital si alza in fondo al viale, come una lama di vetro azzurro. Sulla facciata scorrono lentamente frasi in tre lingue: «Pace. Memoria. Futuro.»`,
+ ch: [["Attraversa il viale come una cliente qualunque", "c4", 0, "Una guardia sorride, ti saluta con un cenno. Il badge funziona, e per ora nessuno chiede il tuo nome."],
+      ["Entra nella boutique e cambiati con un abito nuovo", "c4", -5, "Un abito grigio e un paio di occhiali scuri: la guardia sulla soglia ti scambia per una consulente."],
+      ["Controlla le telecamere con il deck", "d4", 5, "Il deck trova una telecamera puntata su di te da cinque minuti. Una luce rossa, nell'angolo."],
+      ["Aspetta in disparte che il viale si svuoti", "c3", 5, "Aspetti. La Corporate Zone non si svuota mai. E ogni minuto aumenta il rischio."]],
+ cs: ["Una donna in tailleur ti passa accanto e lascia cadere un badge: «Piano 52. Se ti serve.» Non si volta.", "c5", -20],
+ cf: ["Un'auto nera ti affianca. Il finestrino scende appena. Nessuno parla.", "d4", 10] },
+
+d4: { t: "La lobby", time: "06:40", loc: "Lobby, Torre Orbital",
+ txt: `Un atrio alto venti metri, con una scultura di luce al centro: un albero stilizzato fatto di migliaia di fili azzurri. Alla reception, tre guardiani. Uno di loro alza lo sguardo.\n\nSul banco, uno schermo mostra un volto: il tuo. Una foto sfocata, presa da una telecamera di Japantown. Sotto, la scritta: «Persona di interesse».`,
+ ch: [["Passa dritta verso l'ascensore con passo sicuro", "c5", 0, "Il guardiano esita, poi guarda altrove. L'ascensore si apre. Per ora il bluff regge."],
+      ["Spegni lo schermo con il deck", "c5", -10, "Lo schermo si spegne, per un secondo il tuo volto sparisce. Nessuno ci fa caso."],
+      ["Parla con il guardiano e chiedi di Ravel", "d5", 10, "Il guardiano trasalisce. «Il signor Ravel non riceve,» dice. Ma preme un pulsante sotto il banco."],
+      ["Esci dalla lobby e riprova più tardi", "c4", 0, "Esci. L'aria della Corporate Zone ti accarezza. Hai perso del tempo, ma non il badge."]],
+ cs: ["La scultura di luce si spegne per un attimo. Un guardiano impreca. Hai pochi secondi per scivolare via.", "c5", -20],
+ cf: ["Due guardiani scattano in piedi. Uno parla in una radio, l'altro si avvicina.", "d5", 10] },
+
+c4: { t: "Il vano ascensori", time: "07:10", loc: "Torre Orbital, vano ascensore",
+ txt: `L'ascensore di servizio sale senza rumore. Sullo specchio, i numeri dei piani scorrono in azzurro: venti, ventidue, ventotto. Sotto la musica soffusa, senti un ronzio basso, come un alveare nascosto dietro la parete.\n\nA ogni piano le porte si aprono per un istante su corridoi quasi vuoti, con luci tenui e il profumo di qualcosa di pulito.`,
+ ch: [["Sali fino al piano 50 e prosegui a piedi", "c5", 0, "Scendi due piani sotto la Red Team. Le scale sono deserte, e il ronzio si fa più forte."],
+      ["Usa il badge per entrare in un piano di servizio", "c5", 5, "Il badge cede. Dietro la porta, un corridoio tecnico pieno di tubi che gocciolano."],
+      ["Ferma l'ascensore tra due piani con il deck", "d5", 5, "L'ascensore si blocca. Il ronzio cresce, e uno schermo accanto alla porta si accende: «Ospite non registrato.»"],
+      ["Scendi e aspetta che qualcuno ti noti", "c4", 5, "Aspetti. Il tempo non gioca a tuo favore."]],
+ cs: ["Le porte si aprono su un piano che non è sul tabellone. Una scala nascosta sale dritta alla sala controllo.", "c6", -20],
+ cf: ["L'ascensore scatta all'insù di colpo, impazzito. Ti aggrappi al corrimano.", "d5", 10] },
+
+d5: { t: "Il piano trenta", time: "07:40", loc: "Torre Orbital, piano 30",
+ txt: `Un piano di uffici open space, deserto. Scrivanie ordinate, monitor spenti, piante vere. Sul fondo, una parete di vetro mostra Night City sotto la pioggia, come un plastico.\n\nUn solo ufficio è illuminato. Dentro, una donna sta scrivendo a un terminale. Non si volta, ma dice a voce alta: «Entra pure, Nox. Ti aspettavo.»`,
+ ch: [["Entra con cautela e ascolta cosa ha da dire", "c6", 0, "La donna si presenta: Ilse Maru, ex ingegnera del Pettine. «L'ho costruito io,» dice. «E me ne pento.»"],
+      ["Mettiti alle sue spalle e stringile un braccio", "c6", -5, "Lei non reagisce. «Non serve,» dice. «Sono dalla tua parte. Ma ho poco tempo.»"],
+      ["Spegni il terminale con il deck e vai avanti", "d6", 5, "Il terminale scoppia in una pioggia di scintille. Ilse grida e una sirena parte nel corridoio."],
+      ["Esci dall'ufficio senza rispondere", "c5", 0, "Esci. Alle tue spalle senti la sua voce: «Ti sbagli, Nox. Non sono io il nemico.»"]],
+ cs: ["Ilse ti porge una scheda: «Le credenziali del piano 52. Dammi dieci minuti prima che si accorgano che sono sparite.»", "c6", -25],
+ cf: ["Le luci dell'open space si accendono tutte insieme. Cinque guardie in fondo al corridoio.", "d6", 10] },
+
+c5: { t: "La sala controllo", time: "08:10", loc: "Torre Orbital, sala controllo",
+ txt: `La sala controllo del piano 52 è una cupola di vetro nero con un solo tavolo al centro. Sul tavolo, una scatola di cristallo grande come un pugno: il cuore del Pettine. Dentro la scatola, qualcosa si muove, come un'alga nell'acqua.\n\nDavanti al tavolo, un uomo alto, con un impermeabile grigio. Non ti guarda. «Ravel,» pensi. Ma l'uomo non si volta: guarda il cristallo come si guarda un figlio addormentato.`,
+ ch: [["Avvicinati al tavolo con calma", "c6", 0, "Ravel parla senza voltarsi: «Hai fatto strada, Nox. Pensavo ti fermassi alla lobby.»"],
+      ["Collega il deck al cristallo senza parlare", "c6", -5, "Il deck ronza, il cristallo vibra, ma Ravel non muove un dito. Sembra volerti lasciare fare."],
+      ["Attacca Ravel alle spalle", "d6", 10, "Ravel si sposta di un passo, come se avesse previsto il colpo. «Non è per questo che sei qui,» dice."],
+      ["Aspetta e osserva senza muoverti", "c5", 5, "Aspetti. Il cristallo emette un sospiro azzurro. Ravel continua a fissarlo."]],
+ cs: ["Il cristallo si illumina e la voce di Mira lo attraversa: «Nox, adesso!» Ravel trasale, e per un istante abbassa la guardia.", "c7", -20],
+ cf: ["Un allarme nasce da un angolo. Le porte si chiudono ermetiche.", "d6", 10] },
+
+d6: { t: "Dentro il Pettine", time: "08:40", loc: "NET, architettura Orbital",
+ txt: `Il deck ti trascina in un luogo che non è né stanza né città: un pettine gigante di luce, i cui denti sono fili azzurri che si perdono all'infinito. Ogni dente tiene un'ombra, immobile, con gli occhi aperti.\n\nSono voci. Centinaia di voci, ciascuna in gabbia. «Sono qui da anni,» sussurra una. «Siamo il Coro.»`,
+ ch: [["Libera un'ombra e chiedile di guidarti", "c7", 0, "L'ombra si scioglie in un filo di luce, ti prende per mano. «Da questa parte,» dice. «Il cuore è alla fine del pettine.»"],
+      ["Ascolta il Coro prima di agire", "c7", -5, "Le voci si fondono in una sola, antica, stanca. «Salvaci, ma salva prima lei,» dice. «Perché è l'unica che ancora ricorda.»"],
+      ["Distruggi i denti uno per uno", "d7", 10, "Un dente si spezza con un grido. Il Pettine ti sente. Tutte le teste si voltano verso di te."],
+      ["Esci subito dal NET", "c6", 5, "Ti stacchi dal deck, con il fiato corto. Hai perso minuti preziosi."]],
+ cs: ["Un'ombra ti riconosce: «Nox? Sono io. Mira.» E ti mostra una scorciatoia attraverso i denti del Pettine.", "c7", -25],
+ cf: ["I denti del Pettine si inclinano verso di te. Un fascio azzurro ti blocca ogni via.", "d7", 10] }
+});
+
+Object.assign(SCENES, {
+c6: { t: "Il cuore del Pettine", time: "09:00", loc: "NET, il Pettine",
+ txt: `Nel NET, il cuore del Pettine è una sala senza pareti, con un tavolo di luce e due sedie. Ravel ti aspetta già seduto, con le mani intrecciate. Qui ha un volto più giovane, senza il peso degli anni.\n\n«Non sono venuto per catturare Mira,» dice. «Sono venuto per capire cosa sei disposta a fare per lei. Orbital vuole un fantasma stabile, uno solo, per vendere ai vivi la voce dei morti. Un prodotto si chiama Memoria. Lei sarebbe il primo esemplare.»\n\nSul tavolo, tre luci: una azzurra, una rossa, una bianca.`,
+ ch: [["Chiedi a Ravel perché te lo sta dicendo", "c7", 0, "Ravel sorride appena. «Perché anch'io ho perso qualcuno. E perché la Direttrice Voigt non ha più bisogno di me, ormai.»"],
+      ["Tocca la luce azzurra", "c7", -5, "La luce si apre su un archivio: migliaia di registrazioni di voci. Il materiale con cui Orbital costruisce i suoi fantasmi."],
+      ["Tocca la luce rossa", "d7", 10, "La luce scatta come una trappola. Il tavolo si incrina e Ravel scatta in piedi: «Non quella.»"],
+      ["Aspetta che sia lui a parlare ancora", "c6", 5, "Aspetti. Ravel guarda le luci con occhi stanchi. Il tempo scorre fuori dal NET."]],
+ cs: ["Ravel posa sul tavolo una chiave d'argento: «È l'unica copia. Con questa spegni il Pettine senza ferire nessuno.»", "c8", -20],
+ cf: ["Le sedie si dissolvono. Il tavolo sprofonda in un pozzo di luce rossa.", "d7", 10] },
+
+d7: { t: "L'ufficio di Ravel", time: "09:30", loc: "Torre Orbital, ufficio privato",
+ txt: `Un ufficio spartano, con una scrivania, una lampada e un solo quadro: un mare grigio, senza orizzonte. Sul piano, una cornice rovesciata e un cassetto chiuso a chiave.\n\nSolleva la cornice: una donna sorridente, con i capelli corti e un'espressione di chi ride per un segreto. Sul retro, una data di sei anni fa. E una parola: «Elia».`,
+ ch: [["Forza il cassetto con il deck", "c8", 0, "Dentro, un piccolo chip verde. Sul chip è inciso un nome: «Elia». Ravel non ha mai smesso di cercarla."],
+      ["Fotografa la cornice e rimetti tutto a posto", "c8", -5, "Rimetti la cornice come l'hai trovata. Ora sai perché Ravel non dorme."],
+      ["Cerca nei documenti sulla scrivania", "d8", 5, "Trovi un ordine firmato Voigt: «Ravel, dopo la cattura, da eliminare.» Un colpo al cuore."],
+      ["Esci dall'ufficio in silenzio", "c7", 0, "Esci. L'ufficio resta com'era, con la sua lampada accesa e il suo mare senza orizzonte."]],
+ cs: ["Dal cassetto, quando lo tocchi, esce una voce registrata: «Cassian, se mi senti, non cercarmi più.»", "c8", -25],
+ cf: ["La porta si chiude da sola. Le luci si spengono e un sibilo riempie la stanza.", "d8", 10] },
+
+c7: { t: "L'eliporto", time: "09:50", loc: "Eliporto, Torre Orbital",
+ txt: `Sul tetto della Torre, la pioggia acida sferza l'eliporto. Due elicotteri neri sono atterrati, le pale ancora in movimento. Scendono quattro uomini in tuta grigia, con una valigetta di cristallo vuota: serve a portare via il cuore del Pettine.\n\nIn mezzo a loro, una donna con un mantello bianco e una spilla d'argento: la Direttrice Anselma Voigt. Il suo sguardo si ferma esattamente dove sei tu.`,
+ ch: [["Nasconditi dietro l'antenna e ascolta", "c8", 0, "Voigt parla con i suoi: «Prendete il cristallo. Ravel se ne occuperà dopo.» Le parole ti gelano."],
+      ["Sabota i rotori di un elicottero con il deck", "c8", -5, "Il rotore sbanda, il pilota impreca. Gli uomini si voltano, e per un attimo ti perdono di vista."],
+      ["Affronta Voigt a viso aperto", "d8", 10, "Voigt sorride. «Nox,» dice. «Ti aspettavo da un bel po'.» E fa un cenno agli uomini in tuta grigia."],
+      ["Torna giù di un piano", "c7", 5, "Scendi di un piano. Il tempo scivola via."]],
+ cs: ["Teo lancia dal furgone, tre piani sotto, un razzo di segnalazione: gli uomini si voltano tutti verso il basso.", "c9", -20],
+ cf: ["Un faro di ricerca ti inquadra. «Eccola!» grida qualcuno.", "d8", 10] },
+
+c8: { t: "La scelta di Ravel", time: "10:20", loc: "Torre Orbital, ala privata",
+ txt: `Ravel ti trova nel corridoio dell'ala privata, con il cristallo tra le mani. Fuori, il rumore delle pale dell'elicottero e i passi dei soldati.\n\n«Ho una proposta,» dice. «Ti do il cuore del Pettine. In cambio, mi aiuti a trovare Elia. Se riesci a liberare il Coro, forse la troverai anche tu.»\n\nIl cristallo pulsa piano, come una vena. Dietro la porta, qualcuno sta caricando un'arma.`,
+ ch: [["Accetta il patto con Ravel", "c9", 0, "Ravel annuisce, e ti consegna il cristallo. «Grazie,» dice. «Non lo dimenticherò.»"],
+      ["Chiedi a Ravel di aiutarti a salvare Mira", "c9", -5, "Ravel esita. «Va bene,» dice. «Ma devi fare in fretta. La Direttrice non aspetta.»"],
+      ["Rifiuta e tieni il cristallo per te", "d8", 10, "Ravel abbassa la mano, con una smorfia. «Non sai cosa fai,» dice. E apre la porta ai soldati."],
+      ["Chiedi tempo per decidere", "c8", 5, "Ravel si appoggia al muro. «Cinque minuti,» dice. «Poi non ci sarà più nulla da decidere.»"]],
+ cs: ["Il cristallo si apre da solo e dentro compare Mira, in forma di luce. «Fidati di lui,» dice. «E fidati di me.»", "c10", -20],
+ cf: ["Una raffica trapassa la porta. Ravel ti spinge a terra e ti copre con il suo corpo.", "d8", 10] },
+
+d8: { t: "La facciata", time: "10:50", loc: "Torre Orbital, facciata",
+ txt: `Sei fuori, sulla facciata di vetro, appesa a un cavo di manutenzione. Il vento ti strattona, la pioggia ti corrode i guanti. Sessanta piani più in basso, Night City sembra un tappeto di luci.\n\nAl di sopra, gli uomini in tuta grigia calano un secondo cavo. Hanno il fiato corto, ma il fucile in mano.`,
+ ch: [["Scendi di corsa lungo la facciata", "c9", 0, "Scivoli di piano in piano, con il cavo che brucia le mani. A metà discesa trovi una finestra aperta, ti infili dentro e risali per le scale di servizio fino al tetto."],
+      ["Taglia il cavo degli inseguitori", "c9", -5, "Il cavo si spezza, e gli uomini restano appesi a un solo moschettone. Per ora sei libera."],
+      ["Risali verso il tetto per affrontarli", "d8", 10, "Risali. Uno degli uomini ti colpisce alla spalla con il calcio del fucile."],
+      ["Entra in una finestra aperta", "c8", 0, "Scivoli dentro una sala riunioni. Il tavolo è ancora apparecchiato. Riprendi fiato."]],
+ cs: ["Teo guida il furgone sotto la facciata e apre il portellone: un salto da tre metri su un telo di gomma.", "c10", -20],
+ cf: ["Il cavo cede di scatto. Precipiti di un piano e ti aggrappi a un davanzale.", "d8", 10] },
+
+c9: { t: "Il tetto", time: "11:20", loc: "Tetto, Torre Orbital",
+ txt: `Sul tetto, Voigt aspetta con le braccia incrociate. Dietro di lei, gli elicotteri sono in assetto di decollo. Ravel è accanto a te, con il cristallo in mano. Teo e Dalla, in basso, tengono il furgone acceso.\n\n«Consegnami il cuore,» dice Voigt. «E ti lascio andare, tutti e tre. Nessuno saprà mai cosa è successo qui.»\n\nSotto i tuoi piedi, il Pettine pulsa. Nel cristallo, Mira ti guarda.`,
+ ch: [["Corri verso il bordo e salta sul furgone", "c10", 0, "Salti. Il telo di gomma ti assorbe, e il furgone parte tra i fumi degli scarichi."],
+      ["Spegni il Pettine con la chiave d'argento", "c10", -5, "La chiave gira. Il Pettine emette un sospiro lungo e si spegne, uno dopo l'altro, in tutti i nodi del NET."],
+      ["Consegna il cristallo a Voigt", "d8", 10, "Voigt prende il cristallo. «Brava ragazza,» dice. E ordina ai suoi di spararti."],
+      ["Resta immobile e cerca un'altra via", "c9", 5, "Voigt tamburella con le dita sul mantello. Il tempo si fa più stretto."]],
+ cs: ["Ravel fa un passo avanti e pronuncia un solo nome: «Elia.» Voigt impallidisce e abbassa l'arma.", "c10", -25],
+ cf: ["Gli elicotteri accendono i riflettori. Una luce bianca ti schiaccia a terra.", "d8", 10] },
+
+c10: { t: "La scelta del Coro", time: "12:10", loc: "Molo vecchio, Pacifica",
+ txt: `Il furgone si ferma sul vecchio molo di Pacifica, dove nessuno viene più. Il mare è grigio, l'aria sa di sale e di ruggine. In mano hai il cristallo, un po' più caldo di prima.\n\nIn mezzo al cristallo, due luci: una azzurra e piccola, Mira; e centinaia di fili d'argento, il Coro. Teo e Dalla ti aspettano alle spalle. Ravel guarda il mare.\n\n«Decidi tu,» dice Mira con una voce serena. «Qualunque cosa sceglierai, sarà giusta.»`,
+ ch: [["Libera il Coro e Mira nel NET aperto", "e1", 0, "Rompi il cristallo con la chiave d'argento. Centinaia di luci si sollevano nel cielo, e tra loro un filo azzurro ti sfiora la guancia."],
+      ["Nascondi Mira e tienila con te", "e2", 0, "Il cristallo si ritira in un modulo piccolo. Mira vive, ma il Coro resta chiuso, per ora."],
+      ["Consegna il cristallo a Ravel in cambio di Elia", "e3", 0, "Ravel prende il cristallo con le due mani. «Grazie,» dice. Poi si allontana verso il mare senza voltarsi."],
+      ["Lascia che Mira cancelli il Pettine con la sua firma", "e4", 0, "Mira sorride. «Va bene,» dice. E la sua luce si spegne, mentre il Pettine si dissolve in tutti i nodi."]],
+ cs: ["Il Coro canta una sola nota, lunga e luminosa. E dal mare, come una risposta, arriva un'altra voce, che dice il tuo nome.", "e1", -25],
+ cf: ["Un colpo di fucile spezza l'aria. Dalla grida, Teo ti afferra e ti trascina dietro il furgone.", "e5", 10] }
+});
+
+Object.assign(ENDINGS, {
+e1: { kind: "good", t: "Il Coro libero", time: "13:00", loc: "Pacifica, all'alba",
+ txt: `Il cristallo si spezza con un suono di campane. Centinaia di luci salgono sopra il molo di Pacifica e si sciolgono nel NET, una dopo l'altra, come lanterne lasciate andare. Il Pettine non esiste più.\n\nRavel guarda il cielo e sorride per la prima volta. Una luce verde, piccola, si ferma un attimo davanti a lui e gli sfiora il viso. «Cassian,» dice una voce di donna. Lui chiude gli occhi.\n\nMira ti raggiunge sul tuo Agent due giorni dopo. «Non sono più sola,» dice. «E nemmeno tu.»\n\nIl capitolo è chiuso. Il prossimo comincia da una domanda che il Coro ha lasciato andando: chi ha scritto, per primo, il codice delle voci?` },
+e2: { kind: "mid", t: "Una voce al sicuro", time: "13:00", loc: "Pacifica, all'alba",
+ txt: `Mira vive in un modulo nascosto, protetto da tre strati di cifratura. Il Pettine è spento, ma il Coro è ancora chiuso in un archivio che nessuno ricorda.\n\nOgni notte, nel buio dell'officina, senti le voci sussurrare dietro la voce di Mira. Sai che dovrai tornare. Ma non stanotte.` },
+e3: { kind: "mid", t: "Il patto con Ravel", time: "13:00", loc: "Pacifica, all'alba",
+ txt: `Ravel porta il cristallo lontano, sulla costa. Per settimane non dà notizie. Poi un giorno un messaggio, una sola riga: «L'ho trovata.» E un'immagine: una donna dai capelli corti, che ride.\n\nMira ha perso la sua casa nel NET, ma il Coro è libero. Il prezzo è un'ombra: sai che Ravel non è più un uomo di cui ti puoi fidare del tutto.` },
+e4: { kind: "mid", t: "Il silenzio di Mira", time: "12:50", loc: "Pacifica, all'alba",
+ txt: `Mira cancella il Pettine e se stessa insieme. Una nota lunga, una luce che si spegne, poi il silenzio del mare. Il Coro, liberato, sale nel cielo e si disperde.\n\nTeo ti stringe una spalla. Dalla si copre il viso con le mani. Mira se n'è andata una seconda volta, ma questa volta ha scelto lei.` },
+e5: { kind: "bad", t: "Flatline sul molo", time: "12:20", loc: "Molo vecchio, Pacifica",
+ txt: `Il proiettile ti prende al petto. Cadi sul legno bagnato del molo, e il cristallo scivola fuori dalle mani, rotolando verso l'acqua. Dalla urla il tuo nome.\n\nLa voce di Mira, nell'auricolare, ripete: «Resta con me, Nox. Resta con me.» Poi non senti più niente.` }
+});
+
+Object.assign(INTROS, {
+i1: { t: "Tre settimane dopo", time: "03:00", loc: "Officina, Little Kabuki",
+ txt: `Sono passate tre settimane dal Faro. Mira vive nel NET, libera, e ti chiama ogni notte con una voce leggera, quasi gioiosa. Teo e Dalla sono tornati a cenare da te, e l'officina ha ripreso a profumare di saldatore e di brodo.\n\nUna notte, la chiamata si interrompe a metà frase. Segue un fruscio, poi una sola riga sul deck: «Mi stanno pettinando.»`, to: "c1" },
+i2: { t: "La voce nel socket", time: "03:00", loc: "Officina, Little Kabuki",
+ txt: `Sono passate tre settimane. Mira vive nel tuo socket e ti accompagna nelle giornate. Ma da qualche notte la sua voce si spezza, come se qualcuno la stesse disturbando dall'esterno.\n\nUna notte senti una fitta al lato della testa. Poi un messaggio sul deck: «Mi stanno pettinando. Staccami, subito.»`, to: "c1" },
+i3: { t: "Soldi e silenzio", time: "03:00", loc: "Officina, Little Kabuki",
+ txt: `Hai venduto Mira a Orbital e i soldi bastano per anni. Ma l'officina è silenziosa, e Teo e Dalla non ti parlano più.\n\nUna notte, il deck vibra: un messaggio da un canale che dovrebbe essere chiuso. Una voce spezzata, quasi irriconoscibile: «Nox, ti prego. Mi stanno pettinando.»`, to: "c1" },
+i4: { t: "Un'eco", time: "03:00", loc: "Officina, Little Kabuki",
+ txt: `Mira si è spenta come una candela, e tu l'hai pianta a lungo. Per settimane l'officina è stata troppo silenziosa.\n\nUna notte, il deck si accende da solo. Una voce, debole come un respiro: «Non mi sono spenta del tutto, Nox. Mi hanno copiata prima. E ora mi stanno pettinando.»`, to: "c1" }
+});
+
+START.push(
+ { t: "Mira nella rete", sub: "Finale ideale del Capitolo 8. Parti da zero Acid Rain.", intro: "i1", acid: 0 },
+ { t: "Una voce nella testa", sub: "Mira vive nel tuo socket. Parti al 10%.", intro: "i2", acid: 10 },
+ { t: "Il prezzo di Mira", sub: "Hai venduto Mira a Orbital. Parti al 10%.", intro: "i3", acid: 10 },
+ { t: "La candela", sub: "Mira si è spenta. Parti al 15%.", intro: "i4", acid: 15 }
+);
+
+TYPHOON = `Il cielo sopra la Corporate Zone si fa verde, poi nero. Le vetrine esplodono una dopo l'altra, la pioggia acida scivola in lenzuoli lungo i sessantaquattro piani della Torre Orbital e le sirene d'allerta coprono ogni altra voce.\n\nNon c'è più tempo per il Pettine, per Ravel, per Mira. Devi lasciare l'avventura e metterti in salvo, adesso, prima che la città ti inghiotta.`;
+
+Object.assign(SCENES, {
+m1: { t: "Il mercato delle voci", time: "05:50", loc: "Mercato Notturno, Japantown",
+ txt: `Prima della Corporate Zone, il mercato notturno di Japantown è un labirinto di bancarelle sotto tende di plastica. Un vecchio venditore espone vecchi registratori a nastro, microfoni, cuffie. «Voci,» dice. «Compro e vendo voci.»\n\nQuando ti vede, solleva un registratore. «Questo parla di un Pettine. Lo vuoi ascoltare?»`,
+ ch: [["Ascolta il nastro fino in fondo", "c3", 0, "Il nastro contiene una voce di donna: «Il Pettine non spegne i fantasmi. Li impara.» Poi un clic."],
+      ["Compra il registratore e va' via", "c3", 5, "Il venditore sorride. «Un'ottima scelta,» dice. Ma il suo sguardo ti segue, un po' troppo a lungo."],
+      ["Chiedigli chi gli ha dato il nastro", "d2", 5, "Il vecchio si irrigidisce. «Un uomo in grigio. Ha pagato e se n'è andato.»"],
+      ["Gira intorno alle bancarelle e osserva", "m1", 5, "Osservi. Il tempo scorre tra i banchi, e un uomo in giacca grigia ti guarda da lontano."]],
+ cs: ["Il venditore ti porge un auricolare. «Per lei,» dice. «Dal Coro.» E si volta, come se non avesse detto nulla.", "c3", -15],
+ cf: ["Un tendone crolla con un rumore sordo. Nel trambusto, due uomini si fanno largo verso di te.", "d3", 10] },
+
+m2: { t: "La galleria dei ritratti", time: "07:25", loc: "Torre Orbital, galleria",
+ txt: `Un piano di rappresentanza, con una galleria di ritratti di dipendenti storici di Orbital. Sotto ogni ritratto, una targa: nome, anni di servizio. L'ultima cornice è vuota, e sulla targa c'è scritto: «Ilse Maru».\n\nSul pavimento, impronte fresche di scarpe bagnate.`,
+ ch: [["Segui le impronte fino a un ufficio chiuso", "c5", 0, "Le impronte finiscono davanti a una porta socchiusa. Dentro, una scrivania in disordine e una finestra aperta."],
+      ["Leggi le targhe e cerca un nome utile", "c5", -5, "Trovi una targa vecchia: «Ravel, C. – Direzione Red Team – 12 anni». Sotto, un biglietto: «Non dimenticarla.»"],
+      ["Scatta una foto della cornice vuota", "d5", 5, "Il deck scatta, ma il flash scatena un allarme silenzioso. Un guardiano risponde con un cenno."],
+      ["Resta immobile in mezzo alla galleria", "m2", 5, "Resti ferma. Le immagini ti guardano da mille angoli."]],
+ cs: ["Una cornice si apre come una porta. Dietro, una scala stretta che sale direttamente al piano 52.", "c5", -20],
+ cf: ["Le luci della galleria si spengono tutte insieme. Una voce metallica ripete: «Ospite non registrato.»", "d5", 10] },
+
+m3: { t: "La stanza dei ritratti vivi", time: "09:40", loc: "NET, archivio Orbital",
+ txt: `Un archivio nel NET dove ogni scaffale conserva una voce, ordinata per anno. Una voce di bambina ride in un angolo. Una voce anziana recita una filastrocca. Una voce di uomo grida un nome.\n\nIn fondo, uno scaffale vuoto con una sola etichetta: «Elia».`,
+ ch: [["Prendi la voce di Elia e portala con te", "c7", 0, "La voce di Elia è una risata breve, che ricorda un sorso d'acqua. La metti nel deck con cura."],
+      ["Ascolta la voce senza portarla via", "c7", -5, "Elia dice solo: «Cassian, ricordami com'ero.» Poi tace."],
+      ["Cerca altre voci nell'archivio", "d7", 5, "Trovi la voce di tua madre. Il ricordo ti travolge e il deck ti scotta le mani."],
+      ["Chiudi l'archivio e riemergi", "m3", 5, "Esci dal NET. Il tempo che hai perso ti pesa addosso."]],
+ cs: ["Lo scaffale di Elia si apre e dietro compare Mira. «Sono qui,» dice, con un sorriso. «Aiuto io.»", "c7", -15],
+ cf: ["Una sirena riempie l'archivio. Le voci si zittiscono tutte insieme.", "d7", 10] },
+
+m4: { t: "La scala antincendio", time: "11:00", loc: "Torre Orbital, scala",
+ txt: `La scala antincendio della Torre è un cilindro di cemento grezzo, con una luce rossa ogni tre piani. Sotto di te, il rimbombo di passi pesanti. Sopra, il battito delle pale degli elicotteri.\n\nUn guardiano giace contro il muro, con una mano sul cuore. Respira, ma non parla.`,
+ ch: [["Aiuta il guardiano e prosegui", "c9", 0, "Gli sistemi il braccio. Lui ti guarda e mormora: «Il tetto. Presto.»"],
+      ["Passa oltre e sali di corsa", "c9", -5, "Sali due gradini alla volta. Alle tue spalle, il guardiano chiude gli occhi."],
+      ["Fermati a leggere il suo badge", "d8", 5, "Il badge dice: «Voigt, A. – Personale di sicurezza». Un'altra bugia della Torre."],
+      ["Torna al piano di sotto", "m4", 5, "Torni indietro. Il guardiano si lamenta e il tempo ti scivola tra le dita."]],
+ cs: ["Il guardiano ti porge la sua radio: «Canale sette. Ti dice dove sono gli elicotteri.»", "c9", -15],
+ cf: ["Una porta si spalanca, e un cecchino ti punta il mirino sul petto.", "d8", 10] },
+
+m5: { t: "Il lungomare", time: "11:50", loc: "Pacifica, lungomare",
+ txt: `Il furgone corre lungo il lungomare di Pacifica, con il mare grigio a destra e le ville a sinistra. Teo guida in silenzio, Dalla ti stringe la mano. Ravel, sul sedile posteriore, ha il cristallo in grembo.\n\nIl cristallo canta, piano, una melodia che non riconosci. È il Coro. Sta aspettando la tua decisione.`,
+ ch: [["Ascolta il Coro e lascialo parlare", "c10", 0, "Il Coro ti parla con cento voci insieme: «Liberaci, ma non da sole. Vogliamo andare con lei.»"],
+      ["Chiedi consiglio a Ravel", "c10", 5, "Ravel risponde: «Io ho già deciso, Nox. Lasciami cercare Elia e il resto lo decidi tu.»"],
+      ["Spegni il cristallo per un attimo", "d8", 5, "Il cristallo si spegne. Le voci si lamentano, e il furgone sbanda."],
+      ["Fermati sul ciglio della strada", "m5", 5, "Il furgone si ferma. Il motore ansima, il mare si increspa."]],
+ cs: ["Il mare davanti al furgone si apre in un fascio di luce: il Coro indica la strada del vecchio molo.", "c10", -20],
+ cf: ["Un colpo di fucile spezza il lunotto posteriore. Dalla grida.", "d8", 10] }
+});
+(function () {
+  const map = { c3: "m1", c5: "m2", c7: "m3", c9: "m4", c10: "m5" };
+  Object.keys(SCENES).forEach((id) => {
+    if (/^m\d/.test(id)) return;
+    const sc = SCENES[id];
+    const fix = (e) => { if (map[e[1]] && e[1] !== id) e[1] = map[e[1]]; };
+    sc.ch.forEach(fix); fix(sc.cs); fix(sc.cf);
+  });
+})();
+
+
+const KEY = "ncrun.ch9.v1";
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const KEYS = ["A", "B", "C", "D"];
+
+let S = { scene: "__start", acid: 0, turn: 0, log: [], over: null, delta: 0, luck: FEAT.luck || 0 };
+let busy = false;
+
+/* ---------- persistence ---------- */
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* storage blocked */ } }
+function load() {
+  try {
+    const o = JSON.parse(localStorage.getItem(KEY) || "null");
+    if (o && (SCENES[o.scene] || ENDINGS[o.scene] || INTROS[o.scene] || o.scene === "__start") && typeof o.acid === "number") { S = Object.assign(S, o); return true; }
+  } catch (e) { /* ignore */ }
+  return false;
+}
+function reset() { S = { scene: "__start", acid: 0, turn: 0, log: [], over: null, delta: 0, last: null, luck: FEAT.luck || 0 }; save(); busy = false; render(); window.scrollTo({ top: 0 }); }
+
+/* ---------- dice ---------- */
+function rnd() { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] / 4294967296; }
+function d10() {
+  const a = new Uint32Array(1);
+  crypto.getRandomValues(a);
+  return (a[0] % 10) + 1;
+}
+
+/* ---------- weather ---------- */
+function stateName(a) {
+  if (a < 10) return "Cielo sereno";
+  if (a < 30) return "Nuvole basse";
+  if (a < 55) return "Pioggia acida";
+  if (a < 75) return "Temporale";
+  if (a < 90) return "Tempesta forte";
+  return "Allerta tifone";
+}
+function paintGauge() {
+  const a = S.acid;
+  $("#gpct").textContent = a + "%";
+  $("#gfill").style.width = a + "%";
+  $("#gbar").setAttribute("aria-valuenow", String(a));
+  $("#gstate").textContent = stateName(a);
+  const d = $("#gdelta");
+  d.textContent = S.delta ? (S.delta > 0 ? "+" : "") + S.delta + "%" : "";
+  d.className = "delta " + (S.delta > 0 ? "up" : S.delta < 0 ? "down" : "");
+  // sky tint: clear blue-black -> sickly green -> bruise red
+  const t = a / 100;
+  const hue = 225 - 150 * Math.min(1, t * 1.4) + (t > .7 ? -((t - .7) / .3) * 80 : 0);
+  const sat = 40 + 30 * t, lig = 8 + 9 * t;
+  $("#sky").style.background = "radial-gradient(120% 80% at 50% 0%, hsl(" + hue + " " + sat + "% " + lig + "%) 0%, transparent 70%)";
+  $("#sky").style.opacity = String(0.55 + 0.45 * t);
+  rain.target = a;
+}
+
+/* ---------- rain canvas ---------- */
+const rain = { target: 0, drops: [], flash: 0, ctx: null, w: 0, h: 0 };
+function rainSetup() {
+  const c = $("#rain");
+  rain.ctx = c.getContext("2d");
+  const fit = () => { rain.w = c.width = innerWidth; rain.h = c.height = innerHeight; };
+  fit(); addEventListener("resize", fit);
+  if (reduce) return;
+  let last = 0;
+  const frame = (ts) => {
+    requestAnimationFrame(frame);
+    if (document.hidden || ts - last < 33) return;
+    last = ts;
+    const a = rain.target, want = Math.round(a * 3.2);
+    const ctx = rain.ctx;
+    ctx.clearRect(0, 0, rain.w, rain.h);
+    while (rain.drops.length < want) rain.drops.push({ x: Math.random() * rain.w, y: Math.random() * rain.h, v: 10 + Math.random() * 10 });
+    if (rain.drops.length > want) rain.drops.length = want;
+    const wind = 2 + a * 0.12;
+    ctx.lineWidth = 1;
+    const g = Math.round(150 + a), r = Math.round(120 + a * 0.4);
+    ctx.strokeStyle = "rgba(" + (170 - a) + "," + g + "," + (150 - a) + ",.35)";
+    ctx.beginPath();
+    for (const p of rain.drops) {
+      ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - wind, p.y + p.v * 1.2);
+      p.y += p.v * 1.4; p.x -= wind * 0.6;
+      if (p.y > rain.h) { p.y = -20; p.x = Math.random() * (rain.w + 60); }
+      if (p.x < -10) p.x = rain.w;
+    }
+    ctx.stroke();
+    if (a >= 70 && Math.random() < 0.004 + (a - 70) * 0.0004) rain.flash = 1;
+    if (rain.flash > 0) { ctx.fillStyle = "rgba(220,255,200," + (rain.flash * 0.18) + ")"; ctx.fillRect(0, 0, rain.w, rain.h); rain.flash -= 0.18; }
+  };
+  requestAnimationFrame(frame);
+}
+
+/* ---------- rendering ---------- */
+function paras(t) { return t.split(/\n\n/).map((p) => "<p>" + esc(p) + "</p>").join(""); }
+function paintArt() {
+  try {
+    let id = S.scene, loc = "", title = "";
+    const o = SCENES[id] || ENDINGS[id] || INTROS[id];
+    if (o) { loc = o.loc || ""; title = o.t || ""; }
+    else if (S.over === "typhoon") { loc = "tetto tempesta"; id = "typhoon"; }
+    else { loc = "strada Night City"; }
+    ART.draw($("#art"), CHNUM, id, loc, title);
+  } catch (e) { /* the backdrop is optional */ }
+}
+function render() {
+  paintGauge();
+  paintArt();
+  paintChar();
+  const v = $("#view");
+  if (S.scene === "__start") {
+    renderStart(v);
+  } else if (INTROS[S.scene]) {
+    renderIntro(v);
+  } else if (S.over === "typhoon") {
+    v.innerHTML = '<article class="card end storm"><div class="tag storm">Game over</div><h2>Il tifone su Night City</h2>' + outcomeHTML(S.last) + '<div class="story">' +
+      paras(TYPHOON || "Il cielo sopra il porto diventa verde, poi nero. Il vento strappa le insegne dalle facciate di Little Kabuki e le sirene d'allerta coprono ogni altra voce. L'acido scende ormai in lenzuoli, e l'intero Molo 9 sembra voler scivolare in mare.\n\nNon c'è più tempo per l'asta, per i Claws, per Teo. Devi lasciare l'avventura e metterti in salvo, adesso, prima che la città ti inghiotta.") +
+      '</div><div class="stats"><span>Scene giocate: <b>' + S.turn + '</b></span><span>Acid Rain: <b>100%</b></span></div><button class="cont" id="again" type="button">Riprova dall\'inizio</button></article>';
+    $("#again").onclick = reset;
+  } else if (ENDINGS[S.scene]) {
+    const e = ENDINGS[S.scene];
+    const label = e.kind === "good" ? "Finale ideale" : e.kind === "mid" ? "Finale alternativo" : "Finale tragico";
+    v.innerHTML = '<article class="card end ' + e.kind + '"><div class="tag ' + e.kind + '">' + label + '</div><div class="meta"><span>' + esc(e.time) + '</span><span>' + esc(e.loc) + '</span></div><h2>' + esc(e.t) + '</h2>' +
+      outcomeHTML(S.last) + '<div class="story">' + paras(e.txt) + '</div><div class="stats"><span>Scene giocate: <b>' + S.turn + '</b></span><span>Acid Rain finale: <b>' + S.acid + '%</b></span></div>' +
+      '<p class="hint">Il Capitolo 10 comincerà da qui. Puoi riprovare per vedere gli altri finali.</p><button class="cont" id="again" type="button">Gioca di nuovo</button></article>';
+    $("#again").onclick = reset;
+  } else {
+    const sc = SCENES[S.scene];
+    if (!S.perm || S.permTurn !== S.turn || S.permScene !== S.scene || S.perm.length !== sc.ch.length) {
+      const a = sc.ch.map((_, k) => k);
+      for (let k = a.length - 1; k > 0; k--) { const j = Math.floor(rnd() * (k + 1)); const t = a[k]; a[k] = a[j]; a[j] = t; }
+      S.perm = a; S.permTurn = S.turn; S.permScene = S.scene; save();
+    }
+    const brief = BRIEF && S.turn === 0 ? '<aside class="brief"><h3>' + esc(BRIEF.t) + "</h3>" + paras(BRIEF.txt) + "</aside>" : "";
+    v.innerHTML = '<article class="card"><div class="meta"><span>' + esc(sc.time) + '</span><span>' + esc(sc.loc) + '</span></div><h2>' + esc(sc.t) + '</h2>' +
+      outcomeHTML(S.last) + brief + '<div class="story">' + paras(sc.txt) + '</div>' +
+      '<div class="dice" id="dice" aria-live="polite"><div class="die" id="die">d10</div><div class="msg" id="dmsg"></div></div>' +
+      luckRow() + '<div class="choices" id="choices">' + S.perm.map((i, pos) => '<button type="button" class="choice" data-i="' + i + '"><span class="k">' + KEYS[pos] + '</span><span class="l">' + esc(sc.ch[i][0]) + "</span></button>").join("") + "</div>" +
+      '<p class="hint">Dopo ogni scelta il destino tira un d10. Il 10 e l\'1 possono cambiare tutto.</p></article>';
+    v.querySelectorAll(".choice").forEach((b) => b.addEventListener("click", () => choose(Number(b.dataset.i))));
+  }
+  paintDiary();
+}
+function luckRow() {
+  if (!FEAT.luck) return "";
+  const off = S.luck <= 0;
+  return '<label class="luckrow' + (off ? " off" : "") + '"><input type="checkbox" id="luckbox"' + (off ? " disabled" : "") + '><span>Usa un punto <b>Luck</b>: il destino tira due d10 e tieni il migliore. Rimasti: <b>' + S.luck + "</b></span></label>";
+}
+function renderStart(v) {
+  v.innerHTML = '<article class="card"><div class="meta"><span>Prologo</span></div><h2>Come è finito il Capitolo 1?</h2><div class="story"><p>La storia riparte dal tuo finale. Scegli quello che hai raggiunto: cambia l\'inizio e quanta pioggia acida ti aspetta già addosso.</p></div><div class="choices">' +
+    START.map((s, k) => '<button type="button" class="pickbtn" data-k="' + k + '"><b>' + esc(s.t) + "</b><small>" + esc(s.sub) + "</small></button>").join("") +
+    '</div><p class="hint">Se nel Capitolo 1 sei morto sul molo, il Capitolo 2 non ti riguarda: rigioca il primo e scegli un altro percorso.</p></article>';
+  v.querySelectorAll(".pickbtn").forEach((b) => b.addEventListener("click", () => {
+    const s = START[Number(b.dataset.k)];
+    S.scene = s.intro; S.acid = s.acid; S.delta = 0; S.log.push({ t: "Prologo: " + s.t, roll: 0, acid: S.acid });
+    save(); render(); window.scrollTo({ top: 0 });
+  }));
+}
+function renderIntro(v) {
+  const e = INTROS[S.scene];
+  v.innerHTML = '<article class="card"><div class="meta"><span>' + esc(e.time) + "</span><span>" + esc(e.loc) + "</span></div><h2>" + esc(e.t) + '</h2><div class="story">' + paras(e.txt) + '</div><button class="cont" id="go" type="button">Continua</button></article>';
+  $("#go").onclick = () => { S.scene = e.to; S.last = null; save(); render(); window.scrollTo({ top: 0 }); };
+}
+function paintChar() {
+  const box = $("#charbox");
+  if (!CHAR) { box.hidden = true; return; }
+  box.hidden = false;
+  if (box.dataset.ready) { const lk = $("#charluck"); if (lk) lk.textContent = String(S.luck); return; }
+  box.dataset.ready = "1";
+  const up = (CHAR.up || []);
+  const stats = CHAR.stats.map((s) => '<div class="' + (up.includes(s[0]) ? "up" : "") + '"><b>' + esc(s[0]) + "</b><span>" + s[1] + "</span></div>").join("");
+  const skills = CHAR.skills.map((s) => '<span class="' + (s[2] ? "up" : "") + '">' + esc(s[0]) + " " + s[1] + "</span>").join("");
+  box.innerHTML = "<summary>Scheda di " + esc(CHAR.name) + "</summary><div class=\"cg\"><p class=\"note\">" + esc(CHAR.intro) + "</p><div><h3>STAT</h3><div class=\"st\">" + stats + "</div></div><div><h3>Skill</h3><div class=\"sk\">" + skills + "</div></div>" +
+    "<div><h3>Cyberware</h3><ul>" + CHAR.cyberware.map((x) => "<li>" + esc(x) + "</li>").join("") + "</ul></div><div><h3>Equipaggiamento</h3><ul>" + CHAR.gear.map((x) => "<li>" + esc(x) + "</li>").join("") + "</ul></div>" +
+    (FEAT.luck ? "<p class=\"note\">Luck: <b id=\"charluck\">" + S.luck + "</b> punti per questa run. Spendine uno prima di una scelta per tirare due d10 e tenere il migliore.</p>" : "") + "</div>";
+}
+function outcomeHTML(o) {
+  if (!o) return "";
+  const title = o.kind === "cs" ? "Successo critico" : o.kind === "cf" ? "Fallimento critico" : "Esito";
+  const cls = o.kind === "n" ? "" : " " + o.kind;
+  return '<div class="outcome' + cls + '"><div class="oh"><span class="ok">' + esc(o.key) + '</span><span class="pick">' + esc(o.label) + '</span><span class="rl">d10 = ' + o.roll + (o.alt ? " (Luck: " + o.alt + " e " + o.roll + ")" : "") + '</span></div>' +
+    '<div class="ot">' + title + '</div><p>' + esc(o.text) + '</p></div>';
+}
+function paintDiary() {
+  $("#dlist").innerHTML = S.log.map((l) => "<li>" + esc(l.t) + " <span>" + (l.roll ? "d10 " + l.roll + " &middot; " : "") + l.acid + "%</span></li>").join("") || "<li>La run è appena iniziata.</li>";
+}
+
+/* ---------- play ---------- */
+function choose(i) {
+  if (busy) return;
+  const sc = SCENES[S.scene];
+  if (!sc) return;
+  busy = true;
+  document.querySelectorAll(".choice").forEach((b, j) => { b.disabled = true; if (j === i) b.classList.add("picked"); });
+  const dice = $("#dice"), die = $("#die"), msg = $("#dmsg");
+  dice.classList.add("on");
+  msg.textContent = "Il destino tira...";
+  const lk = !!(FEAT.luck && S.luck > 0 && $("#luckbox") && $("#luckbox").checked);
+  let roll = d10(), alt = 0;
+  if (lk) { alt = d10(); S.luck -= 1; if (alt > roll) { const x = roll; roll = alt; alt = x; } }
+  let n = 0;
+  const finish = () => {
+    die.textContent = String(roll);
+    let kind = "n", to, delta, text = "";
+    if (roll === 10) { kind = "cs"; [text, to, delta] = sc.cs; msg.textContent = (lk ? "Luck. " : "") + "10! Successo critico."; }
+    else if (roll === 1) { kind = "cf"; [text, to, delta] = sc.cf; msg.textContent = (lk ? "Luck. " : "") + "1. Fallimento critico."; }
+    else { [, to, delta] = sc.ch[i]; msg.textContent = (lk ? "Luck (" + roll + " e " + alt + "). " : "") + roll + ". L'azione va come previsto."; }
+    const go = () => advance(sc, i, roll, kind, text, to, delta, lk ? alt : 0);
+    setTimeout(go, kind === "n" ? 700 : 1100);
+  };
+  if (reduce) { finish(); return; }
+  const spin = setInterval(() => { die.textContent = String(1 + Math.floor(Math.random() * 10)); if (++n > 9) { clearInterval(spin); finish(); } }, 70);
+}
+function advance(sc, i, roll, kind, text, to, delta, alt) {
+  const before = S.acid;
+  const pos = Math.max(0, (S.perm || []).indexOf(i));
+  S.acid = clamp(S.acid + delta, 0, 100);
+  S.delta = S.acid - before;
+  S.turn += 1;
+  S.log.push({ t: sc.t + " > " + KEYS[pos] + (kind === "n" ? "" : kind === "cs" ? " (critico)" : " (disastro)"), roll, acid: S.acid });
+  S.last = { key: KEYS[pos], label: sc.ch[i][0], roll, alt, kind, text: kind === "n" ? (sc.ch[i][3] || "") : text };
+  if (S.acid >= 100) { S.over = "typhoon"; S.scene = to; }
+  else S.scene = to;
+  save();
+  busy = false;
+  render();
+  window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+}
+
+$("#restart").addEventListener("click", () => {
+  const b = $("#restart");
+  if (b.dataset.armed) { delete b.dataset.armed; b.textContent = "Ricomincia"; reset(); return; }
+  b.dataset.armed = "1"; b.textContent = "Conferma: cancella la run";
+  setTimeout(() => { delete b.dataset.armed; b.textContent = "Ricomincia"; }, 3500);
+});
+
+rainSetup();
+load();
+S.last = S.last || null;
+render();
+})();
+</script>
+
+<script>if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });</script>
+</body>
+</html>

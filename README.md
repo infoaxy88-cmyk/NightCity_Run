@@ -5,6 +5,8 @@ Avventura testuale a scelta multipla ambientata nella Night City di *Cyberpunk R
 **Capitolo 7: La voce di Mira.** Al Teatro Hanami, nel messaggio nascosto di Mira, Nox scopre chi vendette il piano del lavoro Dune.
 **Capitolo 8: L'eco di Mira.** Al faro del Molo 17, Orbital Ventures vuole il fantasma digitale di Mira.
 
+**Capitolo 9: Il Pettine.** Nella Torre Orbital, Ravel e il suo Pettine danno la caccia a Mira e al Coro di voci prigioniere.
+
 **Sfondi.** Ogni scena ha uno sfondo pixel-art generato a runtime (`tools/art.js`), scelto dal luogo della scena.
 
 **Capitolo 6: Il debito di Mira.** Al gala di Adrian Kessler, nella Corporate Zone, Nox cerca il traditore del lavoro in cui è morta sua sorella.
