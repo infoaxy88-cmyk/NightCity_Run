@@ -94,7 +94,6 @@ a.ghost { color: inherit; text-decoration: none; display: inline-block; }
 .choice { display: flex; gap: 12px; align-items: baseline; text-align: left; background: var(--panel2); border: 1px solid var(--line); border-radius: 4px; padding: 10px 14px; transition: border-color .15s, background .15s; }
 .choice:hover:not(:disabled) { border-color: var(--red); background: #211c2a; }
 .choice:disabled { opacity: .5; cursor: default; }
-.choice .k { font: 600 .9rem var(--display); color: var(--red); min-width: 1.2em; }
 .choice .l { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .choice.picked { border-color: var(--yellow); opacity: 1; }
 .dice { display: none; align-items: center; gap: 14px; border: 1px dashed var(--yellow); border-radius: 4px; padding: 10px 14px; }
@@ -928,7 +927,7 @@ function render() {
     v.innerHTML = '<article class="card"><div class="meta"><span>' + esc(sc.time) + '</span><span>' + esc(sc.loc) + '</span></div><h2>' + esc(sc.t) + '</h2>' +
       outcomeHTML(S.last) + brief + '<div class="story">' + paras(sc.txt) + '</div>' +
       '<div class="dice" id="dice" aria-live="polite"><div class="die" id="die">d10</div><div class="msg" id="dmsg"></div></div>' +
-      luckRow() + '<div class="choices" id="choices">' + S.perm.map((i, pos) => '<button type="button" class="choice" data-i="' + i + '"><span class="k">' + KEYS[pos] + '</span><span class="l">' + esc(sc.ch[i][0]) + "</span></button>").join("") + "</div>" +
+      luckRow() + '<div class="choices" id="choices">' + S.perm.map((i, pos) => '<button type="button" class="choice" data-i="' + i + '"><span class="l">' + esc(sc.ch[i][0]) + "</span></button>").join("") + "</div>" +
       '<p class="hint">Dopo ogni scelta il destino tira un d10. Il 10 e l\'1 possono cambiare tutto.</p></article>';
     v.querySelectorAll(".choice").forEach((b) => b.addEventListener("click", () => choose(Number(b.dataset.i))));
   }
@@ -971,7 +970,7 @@ function outcomeHTML(o) {
   if (!o) return "";
   const title = o.kind === "cs" ? "Successo critico" : o.kind === "cf" ? "Fallimento critico" : "Esito";
   const cls = o.kind === "n" ? "" : " " + o.kind;
-  return '<div class="outcome' + cls + '"><div class="oh"><span class="ok">' + esc(o.key) + '</span><span class="pick">' + esc(o.label) + '</span><span class="rl">d10 = ' + o.roll + (o.alt ? " (Luck: " + o.alt + " e " + o.roll + ")" : "") + '</span></div>' +
+  return '<div class="outcome' + cls + '"><div class="oh"><span class="pick">' + esc(o.label) + '</span><span class="rl">d10 = ' + o.roll + (o.alt ? " (Luck: " + o.alt + " e " + o.roll + ")" : "") + '</span></div>' +
     '<div class="ot">' + title + '</div><p>' + esc(o.text) + '</p></div>';
 }
 function paintDiary() {
@@ -1010,7 +1009,7 @@ function advance(sc, i, roll, kind, text, to, delta, alt) {
   S.acid = clamp(S.acid + delta, 0, 100);
   S.delta = S.acid - before;
   S.turn += 1;
-  S.log.push({ t: sc.t + " > " + KEYS[pos] + (kind === "n" ? "" : kind === "cs" ? " (critico)" : " (disastro)"), roll, acid: S.acid });
+  S.log.push({ t: sc.t + " > " + sc.ch[i][0] + (kind === "n" ? "" : kind === "cs" ? " (critico)" : " (disastro)"), roll, acid: S.acid });
   S.last = { key: KEYS[pos], label: sc.ch[i][0], roll, alt, kind, text: kind === "n" ? (sc.ch[i][3] || "") : text };
   if (S.acid >= 100) { S.over = "typhoon"; S.scene = to; }
   else S.scene = to;
