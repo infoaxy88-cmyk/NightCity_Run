@@ -31,7 +31,8 @@ body {
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
 }
-#sky, #rain { position: fixed; inset: 0; pointer-events: none; }
+#sky, #rain, #art { position: fixed; inset: 0; pointer-events: none; }
+#art { z-index: 0; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; opacity: .8; transition: opacity .6s; }
 #sky { z-index: 0; transition: opacity .8s; }
 #rain { z-index: 0; width: 100%; height: 100%; }
 .app { position: relative; z-index: 1; max-width: 760px; margin: 0 auto; padding-block: 16px 40px; display: grid; gap: 16px; }
@@ -134,6 +135,7 @@ details.diary summary { cursor: pointer; font-size: .85rem; }
 @media (prefers-reduced-motion: reduce) { .track i, #sky { transition: none; } }
 </style>
 
+<canvas id="art" aria-hidden="true"></canvas>
 <div id="sky"></div>
 <canvas id="rain" aria-hidden="true"></canvas>
 <div class="app">
@@ -157,6 +159,8 @@ details.diary summary { cursor: pointer; font-size: .85rem; }
 const SCENES = {}, ENDINGS = {}, INTROS = {}, START = [];
 let CHAR = null, TYPHOON = null, BRIEF = null;
 const FEAT = /*FEATURES*/{};
+const CHNUM = "{{NUM}}";
+/*ART*/
 /*DATA*/
 
 const KEY = "ncrun.ch1.v1";
@@ -253,8 +257,19 @@ function rainSetup() {
 
 /* ---------- rendering ---------- */
 function paras(t) { return t.split(/\n\n/).map((p) => "<p>" + esc(p) + "</p>").join(""); }
+function paintArt() {
+  try {
+    let id = S.scene, loc = "", title = "";
+    const o = SCENES[id] || ENDINGS[id] || INTROS[id];
+    if (o) { loc = o.loc || ""; title = o.t || ""; }
+    else if (S.over === "typhoon") { loc = "tetto tempesta"; id = "typhoon"; }
+    else { loc = "strada Night City"; }
+    ART.draw($("#art"), CHNUM, id, loc, title);
+  } catch (e) { /* the backdrop is optional */ }
+}
 function render() {
   paintGauge();
+  paintArt();
   paintChar();
   const v = $("#view");
   if (S.scene === "__start") {

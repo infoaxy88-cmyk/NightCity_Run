@@ -1,0 +1,829 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#090a10">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+</head>
+<body>
+<title>Night City Run 8</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: one narrow story column over a fixed weather layer; the sky and rain follow the Acid Rain gauge.
+   Committed single look (night city), so the dark palette sits on bare :root. */
+:root {
+  --bg: #090a10;
+  --panel: #13131c;
+  --panel2: #1a1a26;
+  --line: #2b2b3a;
+  --ink: #e9e4da;
+  --muted: #9a97a8;
+  --red: #ff3355;
+  --red-dim: #3d1220;
+  --yellow: #f6d82b;
+  --cyan: #3ad6d0;
+  --green: #7be05c;
+  --display: "Chakra Petch", system-ui, sans-serif;
+  --body: "IBM Plex Sans", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --sky: 0;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg); color: var(--ink);
+  font: 16px/1.6 var(--body);
+  padding-block: 0;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+#sky, #rain, #art { position: fixed; inset: 0; pointer-events: none; }
+#art { z-index: 0; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; opacity: .8; transition: opacity .6s; }
+#sky { z-index: 0; transition: opacity .8s; }
+#rain { z-index: 0; width: 100%; height: 100%; }
+.app { position: relative; z-index: 1; max-width: 760px; margin: 0 auto; padding-block: 16px 40px; display: grid; gap: 16px; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+
+.top { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: end; justify-content: space-between; }
+.brand h1 { margin: 0; font: 700 1.6rem/1 var(--display); letter-spacing: .05em; }
+.brand h1 span { color: var(--red); margin-left: .3em; }
+.brand p { margin: 4px 0 0; color: var(--muted); font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; }
+.ghost { background: transparent; border: 1px solid var(--line); border-radius: 4px; padding: 6px 12px; font-size: .85rem; transition: border-color .15s; }
+.tbtns { display: flex; flex-wrap: wrap; gap: 8px; }
+a.ghost { color: inherit; text-decoration: none; display: inline-block; }
+.ghost:hover { border-color: var(--red); }
+
+/* acid rain gauge */
+.gauge { background: #0d0e16cc; border: 1px solid var(--line); border-radius: 4px; padding: 10px 14px; display: grid; gap: 6px; backdrop-filter: blur(3px); }
+.gtop { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; font-family: var(--mono); font-size: .8rem; }
+.gtop b { font: 600 .8rem var(--display); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.gtop .pct { font-size: 1.3rem; font-weight: 500; color: var(--ink); }
+.gtop .state { margin-right: auto; color: var(--muted); }
+.gtop .delta { min-width: 3.4em; text-align: right; }
+.delta.up { color: #ff7088; } .delta.down { color: var(--green); }
+.track { position: relative; height: 10px; border: 1px solid var(--line); border-radius: 2px; background: var(--panel2); overflow: hidden; }
+.track i { position: absolute; inset: 0 auto 0 0; width: 0; background: linear-gradient(90deg, var(--cyan), var(--green) 55%, var(--yellow) 80%, var(--red)); transition: width .6s; }
+.ticks { display: flex; justify-content: space-between; font: .65rem var(--mono); color: var(--muted); }
+
+/* scene card */
+.card { background: #101018ee; border: 1px solid var(--line); border-top: 3px solid var(--red); border-radius: 4px; padding: 18px; display: grid; gap: 14px; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px; font: .72rem var(--mono); color: var(--cyan); letter-spacing: .08em; text-transform: uppercase; }
+.meta span { border: 1px solid var(--line); border-radius: 3px; padding: 2px 8px; }
+.card h2 { margin: 0; font: 600 1.45rem/1.2 var(--display); letter-spacing: .03em; text-wrap: balance; }
+.story p { margin: 0 0 .85em; max-width: 65ch; overflow-wrap: anywhere; }
+.story p:last-child { margin-bottom: 0; }
+.outcome { border: 1px solid var(--line); border-left: 3px solid var(--cyan); background: #0e1418; border-radius: 4px; padding: 10px 14px; display: grid; gap: 6px; }
+.outcome .oh { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font: .78rem var(--mono); color: var(--muted); }
+.outcome .oh .ok { font: 600 .9rem var(--display); color: var(--red); }
+.outcome .oh .pick { flex: 1 1 200px; min-width: 0; color: var(--ink); overflow-wrap: anywhere; }
+.outcome .oh .rl { color: var(--cyan); }
+.outcome .ot { font: 600 .72rem var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--cyan); }
+.outcome p { margin: 0; overflow-wrap: anywhere; }
+.outcome.cs { border-color: var(--yellow); border-left-color: var(--yellow); background: #1d1a0c; }
+.outcome.cs .ot, .outcome.cs .rl { color: var(--yellow); }
+.outcome.cf { border-color: var(--red); border-left-color: var(--red); background: var(--red-dim); }
+.outcome.cf .ot, .outcome.cf .rl { color: #ff7088; }
+.choices { display: grid; gap: 8px; }
+.choice { display: flex; gap: 12px; align-items: baseline; text-align: left; background: var(--panel2); border: 1px solid var(--line); border-radius: 4px; padding: 10px 14px; transition: border-color .15s, background .15s; }
+.choice:hover:not(:disabled) { border-color: var(--red); background: #211c2a; }
+.choice:disabled { opacity: .5; cursor: default; }
+.choice .k { font: 600 .9rem var(--display); color: var(--red); min-width: 1.2em; }
+.choice .l { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.choice.picked { border-color: var(--yellow); opacity: 1; }
+.dice { display: none; align-items: center; gap: 14px; border: 1px dashed var(--yellow); border-radius: 4px; padding: 10px 14px; }
+.dice.on { display: flex; }
+.die { width: 52px; height: 52px; display: grid; place-items: center; border: 2px solid var(--yellow); border-radius: 8px; font: 600 1.5rem var(--display); color: var(--yellow); background: #1d1a0c; flex: none; }
+.dice .msg { font: .85rem var(--mono); color: var(--muted); }
+.cont { justify-self: start; background: var(--red); border: 1px solid var(--red); color: #19040a; font: 600 .95rem var(--display); letter-spacing: .06em; border-radius: 4px; padding: 8px 18px; }
+.cont:hover { background: #ff5572; }
+.hint { color: var(--muted); font-size: .8rem; margin: 0; }
+.luckrow { display: flex; align-items: center; gap: 10px; font: .85rem var(--mono); color: var(--muted); border: 1px dashed var(--line); border-radius: 4px; padding: 8px 12px; cursor: pointer; }
+.luckrow input { width: 18px; height: 18px; accent-color: var(--yellow); flex: none; }
+.luckrow.off { opacity: .5; cursor: default; }
+.luckrow b { color: var(--yellow); font-weight: 500; }
+.brief { background: #0d0e16cc; border: 1px solid var(--line); border-left: 3px solid var(--cyan); border-radius: 4px; padding: 12px 14px; display: grid; gap: 8px; }
+.brief h3 { margin: 0; font: 600 .78rem var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--cyan); }
+.brief p { margin: 0; font-size: .92rem; color: var(--muted); }
+.charbox { background: #0d0e16cc; border: 1px solid var(--line); border-radius: 4px; padding: 8px 14px; }
+.charbox summary { cursor: pointer; font: 600 .85rem var(--display); letter-spacing: .12em; text-transform: uppercase; color: var(--cyan); }
+.charbox .cg { display: grid; gap: 12px; margin-top: 10px; }
+.charbox h3 { margin: 0 0 4px; font: 600 .72rem var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.charbox .st { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.charbox .st div { text-align: center; background: var(--panel2); border: 1px solid var(--line); border-radius: 3px; padding: 3px 0; }
+.charbox .st b { display: block; font: .65rem var(--display); color: var(--muted); letter-spacing: .1em; font-weight: 600; }
+.charbox .st span { font: 1rem var(--mono); }
+.charbox .st .up span { color: var(--green); }
+.charbox ul { margin: 0; padding-left: 1.2em; font-size: .88rem; display: grid; gap: 2px; }
+.charbox .sk { display: flex; flex-wrap: wrap; gap: 4px 6px; }
+.charbox .sk span { font: .75rem var(--mono); border: 1px solid var(--line); border-radius: 3px; padding: 2px 7px; }
+.charbox .sk span.up { border-color: var(--green); color: var(--green); }
+.charbox .note { color: var(--muted); font-size: .8rem; margin: 0; }
+.pickbtn { text-align: left; background: var(--panel2); border: 1px solid var(--line); border-radius: 4px; padding: 10px 14px; display: grid; gap: 2px; transition: border-color .15s; }
+.pickbtn:hover { border-color: var(--red); }
+.pickbtn b { font: 600 .95rem var(--display); }
+.pickbtn small { color: var(--muted); font-size: .8rem; }
+
+/* end screens */
+.end.storm { border-top-color: var(--yellow); }
+.end.good { border-top-color: var(--green); }
+.end.bad { border-top-color: var(--red); }
+.tag { font: 600 .78rem var(--display); letter-spacing: .16em; text-transform: uppercase; }
+.tag.good { color: var(--green); } .tag.mid { color: var(--cyan); } .tag.bad { color: #ff7088; } .tag.storm { color: var(--yellow); }
+.stats { display: flex; flex-wrap: wrap; gap: 6px 18px; font: .8rem var(--mono); color: var(--muted); }
+.stats b { color: var(--ink); font-weight: 500; }
+
+details.diary { background: #0d0e16cc; border: 1px solid var(--line); border-radius: 4px; padding: 8px 14px; color: var(--muted); }
+details.diary summary { cursor: pointer; font-size: .85rem; }
+.diary ol { margin: 10px 0 2px; padding-left: 1.4em; font: .8rem var(--mono); display: grid; gap: 3px; }
+.diary li span { color: var(--muted); }
+@media (max-width: 520px) { .card { padding: 14px; } .card h2 { font-size: 1.25rem; } .brand h1 { font-size: 1.35rem; } }
+@media (prefers-reduced-motion: reduce) { .track i, #sky { transition: none; } }
+</style>
+
+<canvas id="art" aria-hidden="true"></canvas>
+<div id="sky"></div>
+<canvas id="rain" aria-hidden="true"></canvas>
+<div class="app">
+  <header class="top">
+    <div class="brand"><h1>NIGHT CITY<span>RUN</span></h1><p>Capitolo 8 &middot; L'eco di Mira</p></div>
+    <div class="tbtns"><a class="ghost" id="hub" href="index.html">Selezione Capitoli</a><button class="ghost" id="restart" type="button">Ricomincia</button></div>
+  </header>
+  <section class="gauge" aria-label="Acid Rain">
+    <div class="gtop"><b>Acid Rain</b><span class="state" id="gstate"></span><span class="delta" id="gdelta"></span><span class="pct" id="gpct">0%</span></div>
+    <div class="track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="gbar"><i id="gfill"></i></div>
+    <div class="ticks"><span>0</span><span>25</span><span>50</span><span>75</span><span>100 tifone</span></div>
+  </section>
+  <details class="charbox" id="charbox" hidden></details>
+  <main id="view"></main>
+  <details class="diary" id="diary"><summary>Diario della run</summary><ol id="dlist"></ol></details>
+</div>
+
+<script>
+(() => {
+"use strict";
+const SCENES = {}, ENDINGS = {}, INTROS = {}, START = [];
+let CHAR = null, TYPHOON = null, BRIEF = null;
+const FEAT = {"luck":6};
+const CHNUM = "8";
+/* Procedural pixel-art backdrops: one scene per place, seeded so every scene looks different. */
+const ART = (function () {
+  const W = 224, H = 126;
+  const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+  const mulberry = (a) => () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  function theme(loc, title) {
+    const s = (loc + " " + title).toLowerCase();
+    const has = (re) => re.test(s);
+    if (/^net|net,|architettura|nel net/.test(loc.toLowerCase()) || has(/architettura n17|nel net/)) return "net";
+    if (has(/teatro|palcoscenico|platea|retropalco|camerino|foyer|sipario|ballatoio|biglietteria/)) return "theater";
+    if (has(/clinica|istituto|lete|giardino interno|terapie|stanza 17|piano inferiore|ala est|ala ovest/)) return "clinic";
+    if (has(/metro|stazione del molo|treno|vagone|binario/)) return "metro";
+    if (has(/faro|molo 17/)) return "lighthouse";
+    if (has(/tetto|eliporto|terrazza|cornicione|facciata|ponte del mercato/)) return "rooftop";
+    if (has(/magazzino|hangar|caveau|dormitor|sottosuolo|tunnel|sala controllo|corridoio|scala|vano|cantina|seminterrato|rifugio/)) return "interior";
+    if (has(/torre|attico|ufficio|ascensore|redwood|kessler|galleria|piano \d|corporate|downtown|salone|lobby|boutique|ostrander|cancello della torre/)) return "tower";
+    if (has(/scogliera|pacifica|spiaggia|lungomare|porticciolo|costa|pescator|mare|sentiero/)) return "seaside";
+    if (has(/badlands|deserto|duna|pozzo|aurora|santo domingo|campo|strada nei/)) return "desert";
+    if (has(/molo|porto|container|banchina|gru|watson/)) return "harbor";
+    return "street";
+  }
+  function draw(canvas, chapter, id, loc, title) {
+    const th = theme(loc || "", title || "");
+    const R = mulberry(hash(chapter + ":" + id + ":" + th));
+    const ri = (a, b) => a + Math.floor(R() * (b - a + 1));
+    const ctx = canvas.getContext("2d");
+    canvas.width = W; canvas.height = H;
+    const px = (x, y, w, h, c, a) => { ctx.globalAlpha = a == null ? 1 : a; ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); ctx.globalAlpha = 1; };
+    const NEON = ["#ff2e88", "#38e1ff", "#a64bff", "#ff5a3c", "#3cffb0"];
+    const neon = () => NEON[ri(0, 4)];
+    const glow = (x, y, w, h, c) => { px(x - 3, y - 3, w + 6, h + 6, c, .08); px(x - 1, y - 1, w + 2, h + 2, c, .18); px(x, y, w, h, c); };
+    // sky bands
+    const skyTop = { desert: ["#1b1030", "#3b1a45", "#6b2a4a"], clinic: ["#0b1830", "#12305a", "#1f4a7a"], theater: ["#12060c", "#2a0b16", "#3a1020"], net: ["#04050f", "#0b1030", "#14104a"] }[th] || ["#070a1c", "#121648", "#2a1a5c"];
+    const bands = 14;
+    for (let i = 0; i < bands; i++) {
+      const t = i / (bands - 1), c = t < .5 ? skyTop[0] : t < .8 ? skyTop[1] : skyTop[2];
+      px(0, i * (H * .8 / bands), W, H * .8 / bands + 1, c);
+      px(0, i * (H * .8 / bands), W, H * .8 / bands + 1, skyTop[2], t * .35);
+    }
+    px(0, H * .8, W, H * .2, skyTop[0]);
+    // stars / moon / clouds
+    if (th !== "interior" && th !== "theater" && th !== "net") {
+      for (let i = 0; i < 26; i++) px(ri(0, W), ri(0, 40), 1, 1, "#9fb0ff", .5);
+      if (R() < .75) { const mx = ri(20, W - 30), my = ri(8, 30), mr = th === "desert" ? 15 : ri(7, 10); for (let y = -mr; y <= mr; y++) for (let x = -mr; x <= mr; x++) if (x * x + y * y <= mr * mr) px(mx + x, my + y, 1, 1, x * x + y * y > (mr - 2) * (mr - 2) ? "#cfd8ff" : "#aebbe8", .85); }
+      for (let i = 0; i < 6; i++) { const cx = ri(-10, W), cy = ri(4, 48), cw = ri(30, 80); for (let k = 0; k < cw; k += 2) px(cx + k, cy + Math.sin(k / 7 + i) * 2, 3, 2, "#2a2f66", .35); }
+    }
+    // skyline layers
+    const skyline = (base, hMin, hMax, col, litChance, step) => {
+      let x = -4;
+      while (x < W) {
+        const w = ri(8, 18), h = ri(hMin, hMax);
+        px(x, base - h, w, h + 2, col);
+        if (R() < .3) px(x + w / 2 - 1, base - h - ri(3, 8), 2, ri(3, 8), col);
+        for (let wy = base - h + 3; wy < base - 2; wy += step) for (let wx = x + 2; wx < x + w - 2; wx += 3) if (R() < litChance) px(wx, wy, 1, 1, R() < .15 ? "#ff9a3c" : "#ffd98a", .75);
+        x += w + ri(0, 2);
+      }
+    };
+    const horizon = th === "street" ? 84 : 82;
+    const cityThemes = ["street", "harbor", "rooftop", "tower", "metro", "seaside", "lighthouse", "desert", "clinic"];
+    if (cityThemes.includes(th) && th !== "desert") {
+      skyline(horizon - 10, 14, 40, "#0b0d2a", .12, 4);
+      skyline(horizon - 2, 20, th === "tower" ? 62 : 52, "#0a0b20", .22, 3);
+    }
+    // theme-specific scene
+    const figure = (x, y, s) => { px(x - 2 * s, y - 9 * s, 4 * s, 4 * s, "#0a0a12"); px(x - 3 * s, y - 6 * s, 6 * s, 9 * s, "#0a0a12"); px(x - s, y - 6 * s, 2 * s, 2 * s, "#8a1e30"); px(x - 3 * s, y + 3 * s, 2 * s, 5 * s, "#0a0a12"); px(x + s, y + 3 * s, 2 * s, 5 * s, "#0a0a12"); };
+    const car = (x, y) => { px(x, y, 12, 3, "#14142e"); px(x + 2, y - 2, 7, 2, "#1d1d44"); px(x - 1, y + 1, 2, 1, "#ff2e88"); px(x + 11, y + 1, 2, 1, "#38e1ff", .9); px(x - 8, y + 1, 7, 1, "#ff2e88", .2); };
+    const signs = (n, yMin, yMax) => { for (let i = 0; i < n; i++) { const sx = ri(4, W - 10), sy = ri(yMin, yMax), sw = ri(3, 6), sh = ri(10, 24), c = neon(); glow(sx, sy, sw, sh, c); for (let k = 0; k < sh; k += 4) px(sx + 1, sy + k + 1, sw - 2, 1, "#0a0a16", .55); } };
+    const hologram = (x, y, w, h, c) => { px(x - 2, y - 2, w + 4, h + 4, c, .12); px(x, y, w, h, "#10104a"); const cx = x + w / 2, cy = y + h * .4; for (let yy = -h * .3; yy < h * .3; yy++) for (let xx = -w * .22; xx < w * .22; xx++) if ((xx / (w * .22)) ** 2 + (yy / (h * .3)) ** 2 < 1 && ((xx + yy) & 1) === 0) px(cx + xx, cy + yy, 1, 1, c, .8); px(cx - w * .3, cy + h * .3, w * .6, h * .22, c, .45); for (let k = 0; k < h; k += 3) px(x, y + k, w, 1, "#000", .15); };
+    const wetGround = (y, c) => { px(0, y, W, H - y, "#06060f"); for (let i = 0; i < 40; i++) { const rx = ri(0, W), ry = ri(y + 1, H - 1); px(rx, ry, ri(6, 22), 1, c(), .28); } };
+    if (th === "street") {
+      signs(ri(5, 8), 24, 70);
+      hologram(ri(60, 120), ri(12, 24), 36, 56, R() < .5 ? "#b05bff" : "#38e1ff");
+      for (let i = 0; i < ri(2, 4); i++) car(ri(10, W - 20), ri(8, 36));
+      px(0, horizon + 6, W, 3, "#101030"); for (let x = 0; x < W; x += 12) px(x, horizon + 4, 2, 6, "#080814");
+      wetGround(horizon + 9, neon);
+      for (let i = 0; i < ri(5, 9); i++) { const cx = ri(8, W - 8), cy = horizon + ri(14, 30); if (R() < .45) px(cx - 4, cy - 12, 9, 2, neon(), .8); px(cx - 2, cy - 10, 4, 14, "#07070e"); }
+      figure(ri(30, 70), horizon + 28, 2);
+    } else if (th === "harbor") {
+      px(0, horizon, W, H - horizon, "#050a1e"); for (let i = 0; i < 50; i++) px(ri(0, W), ri(horizon + 1, H - 1), ri(8, 30), 1, ["#ff9a3c", "#38e1ff", "#ff2e88"][ri(0, 2)], .22);
+      for (let i = 0; i < ri(2, 4); i++) { const gx = ri(20, W - 40); px(gx, horizon - 52, 3, 54, "#1c1c46"); px(gx - 18, horizon - 52, 38, 3, "#1c1c46"); px(gx + 20, horizon - 52, 1, 20, "#1c1c46"); px(gx - 18, horizon - 50, 2, 2, "#ff2e88"); }
+      px(ri(4, 40), horizon - 22, ri(60, 90), 20, "#080a1e"); px(ri(10, 60), horizon - 30, 8, 10, "#080a1e");
+      const wx = ri(120, 170); px(wx, horizon - 30, 56, 32, "#0b0b1e"); px(wx + 10, horizon - 22, 20, 22, "#ff9a3c", .9); px(wx + 6, horizon - 26, 28, 4, "#ff9a3c", .15); glow(wx + 36, horizon - 28, 12, 8, "#ff2e88");
+      px(0, horizon + 18, W, 10, "#0b0b1c"); px(0, horizon + 18, W, 1, "#38e1ff", .3);
+      figure(ri(60, 100), horizon + 30, 2);
+    } else if (th === "rooftop") {
+      signs(ri(4, 6), 26, 60); hologram(ri(70, 130), 14, 34, 52, "#38e1ff");
+      for (let i = 0; i < 3; i++) car(ri(10, W - 20), ri(6, 34));
+      px(0, horizon + 20, W, H - horizon - 20, "#06060f"); px(0, horizon + 20, W, 3, "#1a1a3a"); for (let x = 0; x < W; x += 9) px(x, horizon + 12, 1, 12, "#14142c");
+      px(ri(120, 190), horizon - 8, 1, 30, "#0a0a1c"); glow(ri(120, 190), horizon - 12, 2, 2, "#ff2e88");
+      figure(ri(20, 60), horizon + 32, 2);
+    } else if (th === "tower") {
+      const tx = ri(110, 150), tw = ri(36, 50); px(tx, 4, tw, horizon, "#0a0c28"); for (let y = 8; y < horizon - 4; y += 3) for (let x = tx + 3; x < tx + tw - 3; x += 3) if (R() < .55) px(x, y, 1, 1, R() < .2 ? "#ff9a3c" : "#9fe9ff", .75);
+      glow(tx + tw / 2 - 5, 12, 10, 10, "#ff2e88"); px(tx + tw / 2 - 1, 15, 2, 4, "#0a0c28");
+      for (let k = 0; k < 3; k++) { const bx = ri(20, 100); px(bx, 0, 3, horizon, "#a8e8ff", .05); px(bx - 4, 0, 11, horizon, "#a8e8ff", .03); }
+      hologram(ri(14, 60), 20, 28, 44, "#b05bff"); car(ri(30, 140), ri(14, 30));
+      px(0, horizon + 4, W, H - horizon - 4, "#07071a"); for (let x = 0; x < W; x += 14) px(x, horizon + 6, 1, 20, "#1c1c44");
+      figure(ri(30, 90), horizon + 30, 2);
+    } else if (th === "metro") {
+      px(0, 0, W, H, "#06070f"); const vx = W / 2 + ri(-20, 20), vy = 60;
+      for (let i = 0; i < 28; i++) { const t = i / 27; px(vx - 90 * t * 1.4, vy - 52 * t * 1.2, 2, 2, "#38e1ff", .05 + .55 * (1 - t)); }
+      for (let i = 0; i < 11; i++) { const t = i / 10, hh = 6 + t * 56, ww = 4 + t * 96; px(vx - ww, vy - hh, ww * 2, 1 + t * 2, "#0f1030"); px(vx - ww, vy + hh * .7, ww * 2, 1 + t * 2, "#0f1030"); px(vx - ww + 2, vy - hh + 3, 4, 1 + t, R() < .5 ? "#38e1ff" : "#ff2e88", .55); }
+      px(vx - 5, vy - 4, 10, 8, "#fff7c8", .85); px(vx - 12, vy - 10, 24, 20, "#fff7c8", .08);
+      for (let i = 0; i < 8; i++) px(vx - 80 + i * 22, 108 + i, 14, 1, "#38e1ff", .25);
+      figure(ri(30, 60), 116, 2);
+    } else if (th === "interior") {
+      px(0, 0, W, H, "#07080f"); for (let i = 0; i < 8; i++) px(ri(0, W), 0, 2, ri(30, 90), "#38e1ff", .08);
+      const lx = ri(60, 160); px(lx, 14, 40, 3, "#ffb25a"); px(lx - 18, 17, 76, 70, "#ffb25a", .06); px(lx - 8, 17, 56, 40, "#ffb25a", .07);
+      for (let i = 0; i < ri(5, 9); i++) { const bx = ri(0, W - 24), bw = ri(12, 26), bh = ri(10, 28); px(bx, 96 - bh, bw, bh, "#0c0d1c"); px(bx, 96 - bh, bw, 1, "#2a2a5a"); if (R() < .3) px(bx + 3, 98 - bh, 3, 1, neon(), .9); }
+      px(0, 96, W, 30, "#05050c"); for (let i = 0; i < 14; i++) px(ri(0, W), ri(98, 124), ri(10, 30), 1, "#ffb25a", .12);
+      figure(ri(20, 70), 112, 2);
+    } else if (th === "clinic") {
+      px(0, 0, W, H, "#0a1a30"); for (let i = 0; i < 5; i++) px(0, 10 + i * 20, W, 1, "#7fd8ff", .06);
+      const fx = ri(10, 80); px(fx, 12, 90, 66, "#0b2848"); px(fx + 2, 14, 86, 62, "#173f72"); for (let k = 0; k < 4; k++) px(fx + 2 + k * 22, 14, 1, 62, "#0a1a30");
+      for (let y = 16; y < 76; y++) px(fx + 3, y, 84, 1, "#23609a", .15 + (y - 16) / 220);
+      px(fx + 52, 36, 18, 12, "#7fd8ff", .2); px(0, 80, W, 46, "#07101e"); px(0, 80, W, 1, "#7fd8ff", .4);
+      for (let i = 0; i < 5; i++) px(ri(90, W - 20), ri(40, 76), 6, 30, "#10243f");
+      for (let i = 0; i < 6; i++) px(ri(110, W - 8), ri(30, 78), 1, 1, "#7fd8ff", .8);
+      figure(ri(110, 170), 112, 2);
+    } else if (th === "theater") {
+      px(0, 0, W, H, "#12060c");
+      for (let x = 0; x < W; x += 6) { const sh = 2 + Math.sin(x / 9) * 2; px(x, 0, 5, 76 + sh, x % 12 < 6 ? "#7c1020" : "#5c0b18"); }
+      px(60, 0, 90, 76, "#05030a"); for (let i = 0; i < 20; i++) px(ri(60, 150), ri(0, 70), 1, 1, "#ffd98a", .5);
+      const cx = ri(90, 130); px(cx - 5, 0, 10, 6, "#ffe6a8"); for (let y = 6; y < 100; y++) { const w = 5 + (y - 6) * .45; px(cx - w, y, w * 2, 1, "#ffe6a8", .035); }
+      px(0, 96, W, 30, "#0a0408"); for (let x = 0; x < W; x += 14) px(x, 100, 10, 10, "#240a14");
+      px(ri(80, 130), 98, 10, 2, "#ffe6a8", .6);
+      figure(ri(20, 50), 114, 2);
+    } else if (th === "desert") {
+      for (let i = 0; i < 16; i++) { const t = i / 15; px(0, horizon - 20 + i * 2, W, 2, "#ff7a3c", .02 + t * .08); }
+      for (let layer = 0; layer < 3; layer++) { const col = ["#2a1238", "#1a0c2a", "#0e0718"][layer], base = horizon + layer * 8; for (let x = 0; x < W; x++) px(x, base - 6 + Math.sin(x / (22 - layer * 5) + layer * 3 + R()) * (6 + layer * 2), 1, 60, col); }
+      for (let i = 0; i < 3; i++) { const sx = ri(8, W - 20); px(sx, horizon - 22, 1, 24, "#09050f"); px(sx - 4, horizon - 22, 9, 1, "#09050f"); px(sx - 4, horizon - 20, 9, 1, "#09050f"); }
+      const bx = ri(110, 170); px(bx, horizon - 12, 26, 12, "#0b0614"); px(bx + 3, horizon - 9, 4, 3, "#ffb25a"); px(bx + 14, horizon - 9, 4, 3, "#ffb25a");
+      for (let i = 0; i < 30; i++) px(ri(0, W), ri(horizon - 10, H), ri(8, 24), 1, "#ff9a5a", .08);
+      px(0, horizon + 32, W, H, "#0a0614"); figure(ri(30, 80), horizon + 38, 2);
+    } else if (th === "seaside" || th === "lighthouse") {
+      px(0, horizon + 4, W, H - horizon, "#050a1e"); for (let i = 0; i < 60; i++) px(ri(0, W), ri(horizon + 5, H - 1), ri(6, 26), 1, ["#38e1ff", "#a64bff", "#ff2e88"][ri(0, 2)], .18);
+      for (let x = 0; x < 100; x++) px(x, horizon - 14 + Math.sin(x / 11) * 5 + x * .12, 1, 60, "#0a0810");
+      const lx = ri(130, 190); px(lx, horizon - 56, 9, 56, th === "lighthouse" ? "#14143a" : "#0b0b1c"); px(lx - 2, horizon - 60, 13, 5, "#0b0b1c"); glow(lx + 2, horizon - 58, 5, 3, "#fff2a8");
+      for (let k = 0; k < 70; k++) px(lx + 5 - k * 2.4, horizon - 58 + k * .12, 2.4, 3 + k * .12, "#fff2a8", .035);
+      figure(ri(14, 40), horizon + 22, 2);
+    } else if (th === "net") {
+      px(0, 0, W, H, "#04050f"); const hy = 66;
+      for (let i = 0; i < 18; i++) { const t = i / 17, y = hy + t * t * 60; px(0, y, W, 1, "#38e1ff", .1 + t * .45); }
+      for (let i = -14; i <= 14; i++) { for (let k = 0; k < 40; k++) { const t = k / 39; px(W / 2 + i * (4 + t * 22), hy + t * t * 60, 1, 2, "#a64bff", .15 + t * .5); } }
+      for (let i = 0; i < ri(8, 14); i++) { const cx = ri(6, W - 20), cw = ri(5, 14), chh = ri(18, 58), c = ["#38e1ff", "#ff2e88", "#a64bff"][ri(0, 2)]; px(cx, hy - chh, cw, chh, c, .12); px(cx, hy - chh, cw, 1, c, .9); px(cx, hy - chh, 1, chh, c, .5); for (let y = hy - chh + 3; y < hy - 2; y += 4) px(cx + 2, y, cw - 4, 1, c, .35); }
+      px(W / 2 - 18, 6, 36, 36, "#38e1ff", .06); for (let i = 0; i < 40; i++) px(ri(0, W), ri(0, hy), 1, 1, "#9fe9ff", .6);
+    }
+    // vignette and scanlines
+    for (let y = 0; y < H; y += 2) px(0, y, W, 1, "#000", .1);
+    for (let i = 0; i < 6; i++) { px(0, i * 2, W, 2, "#000", .1 - i * .015); px(0, H - i * 2 - 2, W, 2, "#000", .12 - i * .015); }
+    return th;
+  }
+  return { draw: draw, theme: theme };
+})();
+
+Object.assign(SCENES, {
+c1: { t: "Tre mesi fa", time: "21:00", loc: "Officina, Little Kabuki",
+ txt: `La data in fondo al nastro non è un errore. Il deck l'ha controllata dieci volte: la registrazione di Mira è stata scritta sul disco tre mesi fa, con un firma di sistema che non appartiene a nessun registratore: «FARO/N17».\n\nMira è morta sette anni fa. Hai visto il referto, hai ricordato il grido. Eppure qualcuno, o qualcosa, ha parlato con la sua voce molto dopo.\n\n«N17» è un codice di molo. Il Molo 17, Watson, dove nessuno va più dopo il tramonto.`,
+ ch: [["Traccia la firma FARO/N17 con il deck", "c2", 0, "Il deck scende nei registri del NET. Il segnale si ferma in un nodo non pubblico, vicino al Molo 17, a un chilometro dal posto in cui Mako ti diede l'asta."],
+      ["Chiama Teo e Dalla e raccontagli cosa hai trovato", "d1", 5, "Teo e Dalla ascoltano in silenzio. Poi Dalla dice piano: «Non può essere lei.» E Teo risponde: «Forse è meglio saperlo.»"],
+      ["Controlla la voce con un analizzatore", "c2", -5, "La voce è autentica nel timbro, ma contiene micro-ripetizioni. Qualcuno l'ha generata, o riprodotta da un modello molto fedele."],
+      ["Aspetta l'alba per muoverti", "c1", 5, "Aspetti. Fuori, la pioggia acida corrode le grondaie, e il segnale del nodo si indebolisce ogni ora."]],
+ cs: ["Il segnale si ripete: un secondo messaggio di Mira, appena arrivato, con una frase sola: «Vieni da sola, Nox.»", "c3", -15],
+ cf: ["Il deck lampeggia di rosso. Qualcuno ha rilevato la tua ricerca e sta tracciando il tuo Agent.", "d1", 10] },
+
+d1: { t: "Teo e Dalla", time: "21:30", loc: "Rifugio di Teo, Watson",
+ txt: `Il rifugio di Teo è un seminterrato con pareti coperte di cavi e di caffè freddo. Dalla cammina avanti e indietro, Teo si tiene la mano fasciata. Nessuno dei due ti guarda.\n\n«E se fosse una trappola?» chiede Dalla. «Se qualcuno avesse costruito Mira solo per fare male a te?»\n\nTeo non risponde. Poi dice: «Io vengo. Ma tu decidi.»`,
+ ch: [["Accetta il loro aiuto e andate insieme", "c2", 0, "Teo annuisce e Dalla si ferma. «Va bene,» dice. Il silenzio che segue è quasi un abbraccio."],
+      ["Digli che andrai da sola", "c2", -5, "Teo protesta, ma ti dà un rilevatore. «Ti seguo da lontano,» dice. Dalla non parla."],
+      ["Chiedi a Dalla cosa sa sul Faro", "d2", 5, "Dalla impallidisce. «Un nome che ho già sentito: Orbital Ventures. Una società di Pacifica.»"],
+      ["Aspetta che si calmino", "d1", 5, "Aspetti. Teo e Dalla litigano a bassa voce e il tempo scorre."]],
+ cs: ["Teo ti porge una mappa del Molo 17 disegnata a mano. «Ci lavoravo da sette anni,» dice.", "c3", -15],
+ cf: ["Una finestra del seminterrato salta in aria. Un drone entra con un faro bianco.", "d2", 10] },
+
+d2: { t: "Il posto di blocco di Orbital", time: "22:10", loc: "Strada di Watson",
+ txt: `Due furgoni neri sono fermi di traverso sulla strada per il Molo 17. Uomini in tuta grigia con il logo di Orbital Ventures controllano chiunque passi. Non portano insegne della polizia, ma hanno l'aria di chi può permettersi di non averne.\n\nNon c'è modo di aggirarli a piedi senza rischiare. Né di passare per le vie sul retro.`,
+ ch: [["Usa un'identità falsa da tecnico di manutenzione", "c3", 0, "Il capo del blocco scansiona il badge e ti fa cenno di passare. Il tuo nome non è nei loro elenchi, ma l'identità regge."],
+      ["Hackera i furgoni e mettili fuori uso", "c3", -10, "I due furgoni si spengono insieme. Gli uomini in tuta grigia cominciano a litigare mentre scivoli oltre."],
+      ["Aggira il blocco passando dal canale", "d3", 5, "Scendi in un canale di scolo, con l'acqua che ti arriva alle caviglie. Ma una torcia, dall'alto, ti trova."],
+      ["Torna indietro e prova da un'altra parte", "c2", 0, "Torni indietro. Il tempo è prezioso, ma anche la prudenza."]],
+ cs: ["Un uomo del blocco riconosce Teo e fa finta di niente. «Passate in fretta,» dice.", "c3", -15],
+ cf: ["Una sirena suona. Gli uomini in tuta grigia puntano le armi.", "d3", 10] },
+
+c2: { t: "Il piano", time: "22:30", loc: "Rifugio di Teo, Watson",
+ txt: `Teo ha preparato una lavagna con la pianta del Molo 17: magazzini, gru, un faro in cemento alto dodici piani. Dalla distribuisce tazze di caffè senza una parola. Il rumore della pioggia sul tetto copre il silenzio.\n\n«Il Faro è un data haven,» spiega Teo. «Un posto dove si nascondono dati che nessuno deve trovare. Tre mesi fa qualcuno ci ha caricato una cosa grande. Qualcosa che si muove.»\n\nCi sono due modi per entrare: fisico, attraverso la banchina, e nel NET, attraverso la porta di servizio.`,
+ ch: [["Prepara un piano combinato: fisico e NET insieme", "c3", 0, "Dividete i ruoli: Teo copre la banchina, Dalla guida il furgone, tu entri nel Faro. Il piano è pulito, quasi elegante."],
+      ["Entra solo dal NET e lascia Teo e Dalla fuori", "c3", 5, "Decidi di andare da sola. Teo accetta, ma ha lo sguardo di chi non crede alle promesse."],
+      ["Studia i turni dei sorveglianti con il deck", "d3", 5, "Il deck legge i registri del molo. Ma un firewall ti rimbalza e un allarme parte a due chilometri da te."],
+      ["Discuti ancora il piano", "c2", 5, "Il confronto si accende. Il tempo scivola via."]],
+ cs: ["Dalla ti porge una chiave: «L'ho trovata nel camerino di Mira. Credo apra il Faro.»", "c4", -20],
+ cf: ["Un colpo sulla porta del rifugio. Orbital ha trovato anche loro.", "d3", 10] },
+
+d3: { t: "Il cortile dei container", time: "23:00", loc: "Molo 17, Watson",
+ txt: `Un labirinto di container impilati, con corridoi stretti e luci a sodio. Il vento fischia tra le lamiere e un cane abbaia da qualche parte. Sei in mezzo, sola, con il deck sulla schiena.\n\nUna torcia ti ha trovata e ti insegue. Il Faro, in fondo, sembra ancora lontano.`,
+ ch: [["Corri tra i container fino al Faro", "c4", 0, "Ti nascondi tra due pile di container, poi scatti verso il Faro. Il fascio di luce ti sfiora e si perde."],
+      ["Hackera le luci del cortile", "c4", -10, "Le luci a sodio si spengono tutte insieme. Il cortile diventa un abisso nero, in cui sei l'unica a vedere."],
+      ["Nasconditi in un container aperto", "d3", 5, "Ti infili in un container pieno di casse. La torcia passa davanti e si ferma."],
+      ["Spara alla torcia", "d3", 10, "La torcia esplode, ma gli spari attirano altri uomini."]],
+ cs: ["Un cane randagio ti guida lungo un percorso tra i container, abbaiando piano. Ti porta fino al Faro.", "c5", -20],
+ cf: ["Un container si apre di scatto: due uomini in tuta grigia ti afferrano per le braccia.", "c4", 10] },
+
+c3: { t: "Il molo", time: "23:10", loc: "Molo 17, Watson",
+ txt: `Il Molo 17 è un nastro di cemento che si allunga nel porto buio. Gru ferme come scheletri, magazzini con le porte chiuse, un odore di nafta e di pesce. In fondo, il Faro: un cilindro di cemento armato, alto dodici piani, con una finestra accesa in cima.\n\nIl vento porta il rumore di una voce che canta piano. Una canzone di bambina.`,
+ ch: [["Avanza lungo il molo, restando nell'ombra delle gru", "c4", 0, "Cammini tra le gru, con la pioggia sul collo. La voce si fa più chiara a ogni passo."],
+      ["Controlla il molo con il deck alla ricerca di sensori", "c4", -5, "Il deck mappa una dozzina di sensori. Li aggiri uno a uno con calma."],
+      ["Chiama il nome di Mira ad alta voce", "d4", 10, "La tua voce rimbalza tra i capannoni. La canzone si ferma. Qualcuno, sulla banchina, si volta."],
+      ["Aspetta che il vento cambi", "c3", 5, "Aspetti. Il vento cambia, ma la pioggia no."]],
+ cs: ["La canzone cambia: Mira, dal Faro, canta il tuo nome. E il molo si apre davanti a te come una porta.", "c5", -20],
+ cf: ["Un faro si accende sul tetto del Faro e ti inquadra in pieno.", "d4", 10] },
+
+d4: { t: "La gru", time: "23:35", loc: "Molo 17, Watson",
+ txt: `Una gru enorme, alta trenta metri, ruota piano sopra di te. Il suo braccio porta un container pieno, sospeso per un cavo. Qualcuno, dalla cabina, lo sta manovrando.\n\nIl container si abbassa verso di te con lentezza studiata. Non è un incidente.`,
+ ch: [["Corri sotto la gru e raggiungi il Faro", "c5", 0, "Ti getti a terra e rotoli di lato. Il container si schianta con un tuono, e ti ritrovi a pochi metri dal Faro."],
+      ["Hackera la gru e fermala", "c5", -10, "Il deck blocca il braccio. Dalla cabina, una voce bestemmia."],
+      ["Spara al cavo", "d4", 10, "Il cavo si spezza e il container cade con un frastuono. Ma sei più vicina di quanto volevi."],
+      ["Nasconditi dietro un magazzino", "c4", 0, "Ti ritiri dietro un magazzino. La gru si ferma, aspetta, ricomincia."]],
+ cs: ["Il gruista è un vecchio amico di Teo. Ti lascia passare con un cenno di mano.", "c5", -20],
+ cf: ["Il container ti sfiora il fianco. Un frammento di metallo ti taglia la spalla.", "c5", 10] },
+
+c4: { t: "L'ingresso del Faro", time: "23:45", loc: "Faro, Molo 17",
+ txt: `La base del Faro è una porta d'acciaio con un lettore a chiave fisica. Sopra, una targa di bronzo con il nome: «N17: Stazione di segnalazione, Watson». Qualcuno ha dipinto sopra, con vernice nera, una sola parola: «ASCOLTA.»\n\nLa chiave di Dalla scivola nella serratura come se la porta la stesse aspettando.`,
+ ch: [["Gira la chiave ed entra", "c5", 0, "La porta si apre con uno scatto. L'interno è un'ampia stanza circolare con una scala a chiocciola che sale nel buio."],
+      ["Hackera il lettore per sicurezza", "c5", -5, "Il deck verifica che la chiave sia vera, e che il lettore non nasconda trappole. Entri a testa alta."],
+      ["Controlla le finestre prima di entrare", "d5", 5, "Dalle finestre vedi due sagome in controluce. Qualcuno ti ha preceduta."],
+      ["Aspetta Teo e Dalla all'esterno", "c4", 5, "Aspetti. La pioggia continua a battere, e la canzone, nel Faro, ricomincia da capo."]],
+ cs: ["La porta si apre prima ancora che tu giri la chiave. Dentro, la scala brilla come se fosse appena stata accesa.", "c6", -20],
+ cf: ["Il lettore si illumina di rosso. Un allarme sordo scuote il pavimento.", "d5", 10] },
+
+d5: { t: "Il guardiano del Faro", time: "00:10", loc: "NET, architettura N17",
+ txt: `Nel NET, il Faro è un'architettura a spirale, con un'unica scala di luce che sale nell'oscurità. All'ingresso, una creatura di vetro e fumo ti sbarra la strada: un Guardiano, ICE antica, di quelle che chiedono una risposta prima di lasciarti passare.\n\n«Chi sei?» chiede con una voce di bambina. «Chi cerchi? E perché?»`,
+ ch: [["Rispondi con sincerità: «Sono Nox, cerco mia sorella»", "c6", 0, "Il Guardiano ti osserva. Poi si sposta di lato, piano, come un gatto stanco."],
+      ["Aggira la domanda con un'identità falsa", "c6", -10, "Il Guardiano esita. Il deck gli sottopone un profilo credibile, e la creatura ti lascia passare."],
+      ["Attaccalo con un programma", "d5", 10, "Il tuo programma lo colpisce, ma il Guardiano si divide in dieci copie. L'architettura trema."],
+      ["Scollegati e riprova", "c4", 0, "Esci dal NET. L'ingresso fisico del Faro è ancora aperto."]],
+ cs: ["Il Guardiano ti riconosce: «Nox. Sei la sorella.» E si inchina, svanendo.", "c6", -25],
+ cf: ["Il Guardiano ti afferra con una mano di fumo e ti trascina giù di un livello.", "c6", 10] },
+
+c5: { t: "La scala a chiocciola", time: "00:20", loc: "Faro, interno",
+ txt: `La scala sale a spirale attraverso dodici piani, con porte chiuse a ogni pianerottolo. Dai muri sale un ronzio basso, quasi un respiro. Sulle pareti, scritte a mano: nomi, date, frasi spezzate. Qualcuno ci ha vissuto, o ci ha pregato.\n\nAl terzo piano, una porta è socchiusa e da lì filtra una luce azzurra.`,
+ ch: [["Sali la scala senza fermarti", "c6", 0, "Sali tre piani alla volta, con il fiato che si accorcia. La luce azzurra si fa sempre più vicina."],
+      ["Entra nella stanza della luce azzurra", "c6", 5, "La stanza è piena di schermi spenti. Uno solo è acceso, e mostra un volto che non sai definire."],
+      ["Controlla le scritte sulle pareti", "d6", 5, "Leggi i nomi. Alcuni sono sbiaditi, altri ancora freschi. Uno è il tuo."],
+      ["Resta ad ascoltare il respiro del Faro", "c5", 5, "Ascolti. Il respiro si sincronizza con il tuo, e ti accorgi di averlo trattenuto."]],
+ cs: ["Un gradino brilla, poi un altro, e poi tutta la scala: il Faro ti sta accompagnando fino in cima.", "c7", -25],
+ cf: ["Un gradino cede. Cadi di tre metri sul pianerottolo sottostante.", "d6", 10] },
+
+d6: { t: "Il diluvio dei ricordi", time: "00:40", loc: "NET, architettura N17",
+ txt: `Il Faro ti inonda di immagini: Mira bambina, Mira adolescente, Mira in palcoscenico. Mira che ride, Mira che piange, Mira che ti tiene la mano. Sono ricordi veri, ma non sono tuoi. Sono dati. Sono lei.\n\nOgni immagine ti entra nella testa come un ago. Se resti ferma, ti perdi.`,
+ ch: [["Chiudi gli occhi e ripeti il tuo nome", "c7", 0, "«Nox. Nox. Nox.» Il tuo nome diventa un'ancora. Le immagini si diradano, e ti ritrovi su un pianerottolo."],
+      ["Assorbi le immagini una per una, lentamente", "c7", -5, "Ti lasci attraversare. Piangi, ma resti in piedi. Ogni immagine ha un posto."],
+      ["Scollega i plug per interrompere il flusso", "c6", 5, "Strappi i plug. Il dolore ti piega in due, ma il diluvio si ferma."],
+      ["Insegui un ricordo che ti chiama", "d6", 10, "Corri dietro un'immagine di Mira bambina. Ti sembra di raggiungerla, ma ti perdi."]],
+ cs: ["Un'immagine si ferma: Mira, adulta, ti guarda direttamente e ti dice: «Eccoti. Ti aspettavo.»", "c8", -25],
+ cf: ["Le immagini si fanno violente: il grido, il sangue, il lavoro Dune. Barcolli.", "c7", 10] }
+});
+
+Object.assign(SCENES, {
+c6: { t: "La sala degli schermi", time: "01:00", loc: "Faro, sesto piano",
+ txt: `Una sala circolare, piena di schermi spenti che riflettono la tua figura da cento angoli. Al centro, un tavolo con un solo terminale acceso e un cavo per i plug. Sullo schermo, una riga di testo che si scrive da sola: «Ciao, Nox.»\n\nNon c'è nessuno. Ma la stanza respira, e il testo continua: «Aspettavo da molto. Non avere paura. Siediti.»`,
+ ch: [["Siediti e collega i plug al terminale", "c7", 0, "Il cavo scivola nel plug con un clic morbido. Il mondo si piega, e la sala degli schermi scompare."],
+      ["Rispondi per iscritto, senza collegarti", "c7", 5, "Scrivi: «Chi sei?» La risposta arriva subito: «Quello che resta di lei.» Il cuore ti si chiude."],
+      ["Scansiona il terminale con il deck", "d7", 5, "Il deck trova un secondo flusso dati: qualcuno sta ascoltando la conversazione dall'esterno."],
+      ["Resta in piedi e osserva la sala", "c6", 5, "Resti in piedi. Gli schermi si accendono uno ad uno, tutti con lo stesso testo."]],
+ cs: ["Il terminale si spegne e una porta nascosta si apre alle tue spalle. Il percorso più breve per arrivare alla voce.", "c8", -25],
+ cf: ["Un impulso elettrico passa dal cavo al deck. Per un attimo vedi bianco.", "d7", 10] },
+
+d7: { t: "Orbital nel NET", time: "01:20", loc: "NET, architettura N17",
+ txt: `Un'ondata di dati ti investe da dietro: quattro avatar in tuta grigia sono entrati nell'architettura. Orbital Ventures ha mandato una squadra di netrunner per portare via Mira.\n\nSono veloci, precisi, e hanno armi più pesanti delle tue. Ma non conoscono il Faro come lo conosci tu, adesso.`,
+ ch: [["Chiudi il portale alle loro spalle", "c7", 0, "Il portale si richiude con uno schiocco. Gli avatar urlano senza voce e svaniscono nel vuoto."],
+      ["Intrappolali in un loop di dati", "c7", -10, "Crei un ciclo infinito. Gli avatar corrono su una scala che non finisce mai."],
+      ["Combattili uno per uno", "d7", 10, "Il tuo avatar vince il primo scontro, ma il secondo ti ferisce. Dal naso del tuo corpo scende sangue."],
+      ["Scollegati e fuggi", "c6", 5, "Esci dal NET con il cuore in gola. Gli avatar ti inseguono per un attimo, poi svaniscono."]],
+ cs: ["Mira interviene: un muro di luce blocca i quattro avatar. «Non toccatela,» dice la sua voce.", "c8", -25],
+ cf: ["Un avatar ti afferra il braccio e ti strappa un file. Il Faro trema.", "c7", 10] },
+
+c7: { t: "La biblioteca", time: "01:30", loc: "NET, architettura N17",
+ txt: `Sei in un enorme salone di luce, con migliaia di libri sospesi nell'aria. Ogni libro è un ricordo di Mira: il primo giorno di scuola, la prima canzone, il primo lavoro. Ne sfogli uno a caso, e sei dentro: una sera in platea, con il suo braccio sul tuo.\n\nIn fondo, un unico libro nero. Sul dorso, una sola parola: «Ultimo.»`,
+ ch: [["Raggiungi il libro nero senza leggere altro", "c8", 0, "Cammini tra i libri senza guardarli. Il libro nero si apre da solo quando lo tocchi."],
+      ["Leggi un ricordo felice prima di proseguire", "c8", 5, "Una cucina, un canto, due bambine che ridono. Il ricordo ti scalda, ma ti rallenta."],
+      ["Cerca il nome di Dalla tra i libri", "d6", 5, "Trovi un libro con il suo nome. Dentro, un solo ricordo: lei che piange fuori da una clinica."],
+      ["Resta tra gli scaffali e ascolta", "c7", 5, "Ascolti il fruscio dei libri che si sfogliano da soli. Il tempo si ferma."]],
+ cs: ["Il libro nero si apre alla pagina giusta: una lettera di Mira, scritta per te. «Ti aspetto in cima.»", "c9", -25],
+ cf: ["Una pagina si trasforma in un artiglio e ti graffia la mano.", "d6", 10] },
+
+c8: { t: "Mira", time: "01:50", loc: "NET, architettura N17",
+ txt: `In cima alla biblioteca, una ragazza di vent'anni è seduta su una sedia di luce, con le gambe incrociate e uno sguardo curioso. Ha i capelli corti, una giacca troppo grande e la voce che conosci a memoria.\n\n«Nox,» dice. «Sei venuta.»\n\nNon è un ricordo, né una registrazione. È un'ombra di lei, un'eco allenata a rispondere: un ghost, direbbero i netrunner. Non è viva, ma non è nemmeno morta.\n\nTi prende la mano. Il tocco è fresco, appena percettibile.`,
+ ch: [["Siediti accanto a lei e ascolta", "c9", 0, "Mira ti racconta di sette anni di attesa, di dati che si sommavano, di una promessa: aspettare finché tu non ricordassi."],
+      ["Chiedile chi l'ha costruita", "c9", 5, "«Voss,» risponde Mira. «Ha preso quello che restava di me e mi ha chiusa qui. Poi se n'è dimenticato.»"],
+      ["Chiedile se vuole che la liberi", "d8", 5, "Mira sorride. «Non lo so. Non so cosa sia la libertà per una come me.» Alle sue spalle, il Faro comincia a tremare."],
+      ["Resta in silenzio e guardala", "c8", 5, "La guardi. Lei ti guarda. Il Faro trema e il tempo passa."]],
+ cs: ["Mira ti sussurra una parola che solo voi due conoscevate. Poi sorride. «Eccoti, sorella.»", "c10", -25],
+ cf: ["Mira urla. Un'ombra di fumo la ricopre, e il Faro si riempie di allarmi.", "d8", 10] },
+
+d8: { t: "Il Faro trema", time: "02:10", loc: "Faro, interno",
+ txt: `L'intero Faro vibra: il cemento si spacca, le scale ondeggiano, le luci si spengono a ondate. Qualcuno, dall'esterno, ha attivato una carica sul pilastro portante. Orbital Ventures non ha intenzione di lasciare nulla.\n\nHai pochi minuti per uscire. E per decidere cosa fare di Mira.`,
+ ch: [["Corri giù per la scala a chiocciola", "c9", 0, "Scendi a due gradini per volta, con Teo e Dalla che ti urlano dal basso. Le scale tremano ma reggono."],
+      ["Disattiva la carica con il deck", "c9", -10, "Il deck trova la sequenza di detonazione e la annulla. Il Faro smette di tremare."],
+      ["Resta con Mira e proteggila", "d8", 10, "Resti accanto a lei. Un pezzo di soffitto cade a un passo da te."],
+      ["Salta dalla finestra sul molo", "c10", 5, "Rompi un vetro e salti sul tetto di un magazzino. L'atterraggio ti toglie il fiato."]],
+ cs: ["Una luce bianca ti avvolge: Mira ha aperto un passaggio nel NET che ti porta fuori dal Faro in un istante.", "c10", -25],
+ cf: ["Un frammento di cemento ti colpisce la spalla. L'armorjack regge, ma barcolli.", "c9", 10] },
+
+c9: { t: "La squadra di Orbital", time: "02:20", loc: "Molo 17, Watson",
+ txt: `Fuori dal Faro, la banchina è piena di uomini in tuta grigia. Hanno portato due elicotteri, una dozzina di droni e un camion con un'antenna parabolica. Sono qui per prendere Mira, o per spegnerla.\n\nTeo e Dalla, riparati dietro un container, ti fanno segno di muoverti. Sulla strada, il furgone di Dalla ha il motore acceso.`,
+ ch: [["Corri verso il furgone con Teo e Dalla", "c10", 0, "Corri sotto il fuoco dei droni. Teo ti copre, Dalla apre il portello. Salite e il furgone parte in un'esplosione di fango."],
+      ["Spegni l'antenna parabolica di Orbital", "c10", -5, "Il deck trova il ricevitore e lo brucia. L'antenna si spegne con un lampo."],
+      ["Torna dentro il Faro e salva Mira", "d8", 5, "Torni indietro. Il Faro vibra, ma la scala regge ancora."],
+      ["Resta nascosta tra i container", "c9", 5, "Ti nascondi. I droni passano sopra di te e si allontanano."]],
+ cs: ["Teo accende un diversivo: un camion carico di fuochi d'artificio. La squadra di Orbital si disperde.", "c10", -25],
+ cf: ["Un drone ti inquadra con una luce rossa. Una raffica passa a un palmo dal tuo viso.", "d8", 10] },
+
+c10: { t: "La scelta di Mira", time: "02:40", loc: "Molo 17, Watson",
+ txt: `Sul furgone, con il Faro che brucia alle spalle, hai in mano un cavo e un piccolo modulo azzurro: tutto ciò che resta di Mira, a portata di mano. Teo guida, Dalla stringe il volante con le nocche bianche.\n\nMira ti parla dall'auricolare, con voce serena. «Decidi tu, Nox. Qualunque cosa sceglierai, sarà giusta.»\n\nQuattro strade. Nessuna senza costo.`,
+ ch: [["Libera Mira nel NET e lasciala vivere in rete", "e1", 0, "Trasferisci il modulo in un canale libero. Mira sorride, e scompare in un fiume di luce. «Grazie,» dice."],
+      ["Conserva Mira in un chip e portala con te", "e2", 0, "Il modulo si infila nel tuo socket. Mira è con te, ma resta una voce nella tua testa."],
+      ["Vendi Mira a Orbital Ventures", "e3", 0, "Orbital ti offre una cifra che ti fa girare la testa. Accetti. Mira non protesta, ma il suo sguardo si spegne."],
+      ["Lascia che Mira si spenga", "e4", 0, "Mira ti sorride. «Va bene,» dice. «Sono stanca.» E si spegne piano, come una candela."]],
+ cs: ["Mira fa un'ultima cosa: apre il canale più sicuro del NET e ti lascia la chiave. «Continuiamo insieme,» sussurra.", "e1", -25],
+ cf: ["Un colpo di cecchino spezza il parabrezza. Il furgone sbanda e la voce di Mira si interrompe.", "e5", 10] }
+});
+
+Object.assign(ENDINGS, {
+e1: { kind: "good", t: "Mira nella rete", time: "05:30", loc: "Watson, all'alba",
+ txt: `Il Faro crolla all'alba, tra il fumo e le sirene. Orbital Ventures ritira le sue squadre, senza nulla in mano: il modulo è vuoto, e Mira non è più dove la cercavano.\n\nLa sua voce arriva sul tuo Agent una settimana dopo, da un canale sconosciuto. «Sto bene,» dice. «Ho trovato un posto dove nessuno mi cerca.»\n\nTeo ti prende la mano. Dalla piange e ride insieme. Dopo sette anni, la vostra famiglia è di nuovo intera, seppure in un modo che nessuno avrebbe previsto.\n\nIl capitolo è chiuso. Il prossimo comincia da un nome in rete: Mira. E da qualcuno che la sta cercando.` },
+e2: { kind: "mid", t: "Una voce nella testa", time: "05:00", loc: "Watson, all'alba",
+ txt: `Mira vive nel tuo socket, in un angolo del tuo cervello che non sapevi di avere. Ti parla di notte, ti ricorda cose che avevi dimenticato, ti sveglia con una canzone.\n\nÈ la cosa più vicina a una sorella che potrai avere. Ma sai che non è giusto, e che ogni giorno ti costerà qualcosa.` },
+e3: { kind: "mid", t: "Il prezzo di Mira", time: "05:10", loc: "Watson, all'alba",
+ txt: `Orbital paga bene, e senza domande. Il modulo sparisce in una valigetta con un lucchetto biometrico. Teo non ti rivolge la parola. Dalla ti guarda come se non ti riconoscesse.\n\nAvrai soldi per anni. E un silenzio nella testa che nessun eddies riempirà.` },
+e4: { kind: "mid", t: "La candela", time: "04:50", loc: "Watson, all'alba",
+ txt: `Mira si spegne con un respiro. Il modulo diventa freddo tra le tue mani. Teo ferma il furgone e scende. Dalla ti stringe in un abbraccio lungo e muto.\n\nÈ la seconda volta che perdi tua sorella. Ma questa volta, almeno, hai potuto dirle addio.` },
+e5: { kind: "bad", t: "Flatline sul furgone", time: "02:45", loc: "Strada di Watson",
+ txt: `Il proiettile ti prende alla gola. Il furgone sbanda, Teo urla, Dalla si lancia verso di te. Vedi il cielo grigio girare sopra il finestrino, e il modulo azzurro cadere sul sedile.\n\nLa voce di Mira, nell'auricolare, ripete il tuo nome. Poi più niente.` }
+});
+
+Object.assign(INTROS, {
+i1: { t: "Una data che non torna", time: "21:00", loc: "Officina, Little Kabuki",
+ txt: `Dalla e Teo sono tornati nelle tue giornate come se non se ne fossero mai andati. Cenate insieme, litigate, ridete. Ma una sera, nel nastro di Mira, hai scoperto una data che non torna.\n\nTre mesi fa. Qualcuno, o qualcosa, ha scritto sul disco con la voce di tua sorella. E il segnale arriva da un posto preciso: Molo 17, Watson.`, to: "c1" },
+i2: { t: "Il conto di Dalla", time: "21:00", loc: "Officina, Little Kabuki",
+ txt: `Dalla è nelle mani di Mako e Teo non ti parla più. Per settimane hai vissuto con il peso di quella scelta.\n\nPoi, una sera, hai riascoltato il nastro di Mira. E hai notato una data che non torna: tre mesi fa. Qualcuno ha scritto sul disco con la voce di tua sorella. Il segnale arriva dal Molo 17, Watson.`, to: "c1" },
+i3: { t: "Un debito con Mako", time: "21:00", loc: "Officina, Little Kabuki",
+ txt: `Hai dato la chiave a Mako e Teo è salvo. Ma l'archivio di Mira è ora nelle mani di un fixer che sa troppo.\n\nUna sera, riascoltando il nastro, hai notato una data che non torna: tre mesi fa. Qualcuno ha scritto sul disco con la voce di tua sorella. Il segnale arriva dal Molo 17, Watson.`, to: "c1" },
+i4: { t: "Il nastro in tasca", time: "21:00", loc: "Officina, Little Kabuki",
+ txt: `Sei uscita dal teatro senza decidere. Per settimane hai evitato Teo e Dalla, il registratore in tasca come un sasso.\n\nUna sera lo hai riacceso. E hai notato una data che non torna: tre mesi fa. Qualcuno ha scritto sul disco con la voce di tua sorella. Il segnale arriva dal Molo 17, Watson.`, to: "c1" }
+});
+
+START.push(
+ { t: "La famiglia ritrovata", sub: "Finale ideale del Capitolo 7. Parti da zero Acid Rain.", intro: "i1", acid: 0 },
+ { t: "Il prezzo di Dalla", sub: "Dalla è con Mako. Parti al 10%.", intro: "i2", acid: 10 },
+ { t: "La chiave di Mako", sub: "Hai ceduto la chiave. Parti al 10%.", intro: "i3", acid: 10 },
+ { t: "Il silenzio del teatro", sub: "Hai lasciato il teatro. Parti al 15%.", intro: "i4", acid: 15 }
+);
+
+TYPHOON = `Il cielo sopra il porto di Watson si fa verde, poi nero. Le gru dondolano come foglie, i container si schiantano uno sull'altro e la pioggia acida corrode i cavi degli ormeggi. Le sirene d'allerta coprono ogni altra voce.\n\nNon c'è più tempo per il Faro, per Orbital, per Mira. Devi lasciare l'avventura e metterti in salvo, adesso, prima che il mare ti inghiotta.`;
+
+Object.assign(SCENES, {
+m1: { t: "Il mercato del pesce", time: "22:50", loc: "Watson, vicino al Molo 17",
+ txt: `Prima del molo, un mercato di pesce già chiuso, con banchi sgocciolanti e odore di sale e metallo. Un vecchio pescatore pulisce una rete sotto una tettoia. Ti vede e solleva lo sguardo.\n\n«Vai al Faro?» chiede. «Brutta idea. Ci sono luci strane, di notte. E una voce che canta.»`,
+ ch: [["Chiedigli di raccontare cosa ha visto", "c3", 0, "Il pescatore dice che la canzone comincia a mezzanotte. «Una voce di donna, giovane. Sempre la stessa melodia.»"],
+      ["Offrigli dei soldi per fargli da guida", "c3", 5, "Il pescatore accetta, ma ti rallenta con i suoi racconti."],
+      ["Chiedigli se ha visto uomini in tuta grigia", "d2", 5, "Il vecchio annuisce con un brivido. «Ne ho visti dieci. Con i furgoni.»"],
+      ["Ringrazialo e vai avanti", "m1", 5, "Prosegui. Il tempo scorre sotto la pioggia."]],
+ cs: ["Il pescatore ti presta una barchetta: un modo silenzioso per raggiungere il Faro dal mare.", "c3", -15],
+ cf: ["Un faro di pattuglia ti inquadra. Il pescatore sparisce sotto la tettoia.", "d2", 10] },
+
+m2: { t: "Il labirinto di container", time: "23:50", loc: "Molo 17, Watson",
+ txt: `Prima della base del Faro, un campo di container impilati disegna corridoi stretti, con luci rosse che si accendono e si spengono. Sui container, graffiti: nomi, date, un disegno di un faro con una bambina.\n\nQualcuno ha segnato la strada con piccole frecce bianche.`,
+ ch: [["Segui le frecce bianche", "c5", 0, "Le frecce ti guidano per un percorso tortuoso. Dopo dieci minuti, sei ai piedi del Faro."],
+      ["Mappa il labirinto con il deck", "c5", -5, "Il deck disegna una mappa tridimensionale. Trovi un passaggio che le frecce ignorano."],
+      ["Ignora le frecce e vai dritto", "d4", 5, "Ti perdi tra i container. Una sirena si accende da qualche parte."],
+      ["Aspetta che le luci si spengano", "m2", 5, "Aspetti. Le luci rosse pulsano come un cuore."]],
+ cs: ["Un container si apre di scatto: dentro c'è Teo, con una torcia e un sorriso. «Ti aspettavo.»", "c5", -15],
+ cf: ["Una luce rossa ti inchioda. Qualcuno grida da un container in alto.", "d4", 10] },
+
+m3: { t: "La scala di luce", time: "01:15", loc: "NET, architettura N17",
+ txt: `Nel NET, il Faro è una colonna di luce con una scala che sale in spirale. Sui pianerottoli, porte chiuse con piccole targhe: «Infanzia», «Scuola», «Teatro», «Lavoro Dune».\n\nOgni porta è un ricordo. Una sola è socchiusa: «Nox».`,
+ ch: [["Passa oltre senza entrare in nessuna porta", "c7", 0, "Sali. Dietro le porte senti voci, risate, un pianoforte. Non ti fermi."],
+      ["Apri la porta con il tuo nome", "c7", 5, "Dentro, una stanza vuota con un letto e una foto: due bambine. Ti rimane un nodo in gola."],
+      ["Apri la porta «Lavoro Dune»", "d6", 10, "Dietro la porta, il grido. Il sangue. Il ricordo ti travolge."],
+      ["Resta sul pianerottolo ad ascoltare", "m3", 5, "Ascolti le voci dietro le porte. Il tempo scorre."]],
+ cs: ["La porta con il tuo nome si apre su una scala nascosta che sale direttamente alla biblioteca.", "c7", -15],
+ cf: ["Una porta si spalanca e un'ombra nera ti afferra il polso.", "d6", 10] },
+
+m4: { t: "Il corridoio di specchi", time: "02:10", loc: "Faro, interno",
+ txt: `Un corridoio di specchi sporchi, che moltiplicano la tua immagine all'infinito. Ogni tuo riflesso ti guarda con un'espressione diversa: paura, rabbia, tristezza, speranza.\n\nIn fondo, la porta d'uscita. Ma lo specchio di mezzo mostra Mira, non te.`,
+ ch: [["Passa davanti allo specchio di Mira senza fermarti", "c9", 0, "Passi oltre. Il riflesso di Mira ti sorride, e per un attimo senti la sua mano sulla tua spalla."],
+      ["Ferma lo specchio e guardala negli occhi", "c9", 5, "Mira ti dice una sola frase: «Fidati.» Poi scompare."],
+      ["Rompi lo specchio con un colpo", "d8", 10, "Lo specchio si frantuma. Una pioggia di vetri riempie il corridoio e il Faro vibra."],
+      ["Torna indietro", "m4", 5, "Torni indietro. Gli specchi moltiplicano il tuo rimorso."]],
+ cs: ["Lo specchio di Mira si trasforma in una porta. La attraversi e ti ritrovi sul molo, sana e salva.", "c10", -20],
+ cf: ["Gli specchi cominciano a incrinarsi. Una scheggia ti taglia la guancia.", "d8", 10] },
+
+m5: { t: "Il furgone", time: "02:30", loc: "Strada di Watson",
+ txt: `Il furgone corre lungo il lungomare, con la pioggia che sferza il parabrezza e i droni di Orbital dietro di voi. Teo guida con una mano, Dalla controlla i retrovisori, e tu hai in mano il modulo azzurro.\n\nMira ti parla piano: «Non devi decidere adesso. Ma il tempo stringe.»`,
+ ch: [["Ascolta Mira fino in fondo", "c10", 0, "Mira ti racconta di un posto nel NET dove potrebbe vivere in pace. Ti chiede di crederle."],
+      ["Chiedi a Teo e Dalla cosa ne pensano", "c10", 5, "Teo dice: «Tu decidi.» Dalla piange in silenzio. Il tempo stringe."],
+      ["Spegni i droni con il deck", "d8", 5, "I droni si fermano a mezz'aria. Ma il deck scotta."],
+      ["Fermati sul ciglio della strada", "m5", 5, "Il furgone si ferma. Il motore ansima, la pioggia batte sul tetto."]],
+ cs: ["Un varco nella strada porta il furgone dritto all'ingresso di un tunnel sicuro. Orbital perde le vostre tracce.", "c10", -20],
+ cf: ["Un colpo di fucile spezza il lunotto posteriore. Dalla grida.", "d8", 10] }
+});
+(function () {
+  const map = { c3: "m1", c5: "m2", c7: "m3", c9: "m4", c10: "m5" };
+  Object.keys(SCENES).forEach((id) => {
+    if (/^m\d/.test(id)) return;
+    const sc = SCENES[id];
+    const fix = (e) => { if (map[e[1]] && e[1] !== id) e[1] = map[e[1]]; };
+    sc.ch.forEach(fix); fix(sc.cs); fix(sc.cf);
+  });
+})();
+
+
+const KEY = "ncrun.ch8.v1";
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const KEYS = ["A", "B", "C", "D"];
+
+let S = { scene: "__start", acid: 0, turn: 0, log: [], over: null, delta: 0, luck: FEAT.luck || 0 };
+let busy = false;
+
+/* ---------- persistence ---------- */
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* storage blocked */ } }
+function load() {
+  try {
+    const o = JSON.parse(localStorage.getItem(KEY) || "null");
+    if (o && (SCENES[o.scene] || ENDINGS[o.scene] || INTROS[o.scene] || o.scene === "__start") && typeof o.acid === "number") { S = Object.assign(S, o); return true; }
+  } catch (e) { /* ignore */ }
+  return false;
+}
+function reset() { S = { scene: "__start", acid: 0, turn: 0, log: [], over: null, delta: 0, last: null, luck: FEAT.luck || 0 }; save(); busy = false; render(); window.scrollTo({ top: 0 }); }
+
+/* ---------- dice ---------- */
+function rnd() { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] / 4294967296; }
+function d10() {
+  const a = new Uint32Array(1);
+  crypto.getRandomValues(a);
+  return (a[0] % 10) + 1;
+}
+
+/* ---------- weather ---------- */
+function stateName(a) {
+  if (a < 10) return "Cielo sereno";
+  if (a < 30) return "Nuvole basse";
+  if (a < 55) return "Pioggia acida";
+  if (a < 75) return "Temporale";
+  if (a < 90) return "Tempesta forte";
+  return "Allerta tifone";
+}
+function paintGauge() {
+  const a = S.acid;
+  $("#gpct").textContent = a + "%";
+  $("#gfill").style.width = a + "%";
+  $("#gbar").setAttribute("aria-valuenow", String(a));
+  $("#gstate").textContent = stateName(a);
+  const d = $("#gdelta");
+  d.textContent = S.delta ? (S.delta > 0 ? "+" : "") + S.delta + "%" : "";
+  d.className = "delta " + (S.delta > 0 ? "up" : S.delta < 0 ? "down" : "");
+  // sky tint: clear blue-black -> sickly green -> bruise red
+  const t = a / 100;
+  const hue = 225 - 150 * Math.min(1, t * 1.4) + (t > .7 ? -((t - .7) / .3) * 80 : 0);
+  const sat = 40 + 30 * t, lig = 8 + 9 * t;
+  $("#sky").style.background = "radial-gradient(120% 80% at 50% 0%, hsl(" + hue + " " + sat + "% " + lig + "%) 0%, transparent 70%)";
+  $("#sky").style.opacity = String(0.55 + 0.45 * t);
+  rain.target = a;
+}
+
+/* ---------- rain canvas ---------- */
+const rain = { target: 0, drops: [], flash: 0, ctx: null, w: 0, h: 0 };
+function rainSetup() {
+  const c = $("#rain");
+  rain.ctx = c.getContext("2d");
+  const fit = () => { rain.w = c.width = innerWidth; rain.h = c.height = innerHeight; };
+  fit(); addEventListener("resize", fit);
+  if (reduce) return;
+  let last = 0;
+  const frame = (ts) => {
+    requestAnimationFrame(frame);
+    if (document.hidden || ts - last < 33) return;
+    last = ts;
+    const a = rain.target, want = Math.round(a * 3.2);
+    const ctx = rain.ctx;
+    ctx.clearRect(0, 0, rain.w, rain.h);
+    while (rain.drops.length < want) rain.drops.push({ x: Math.random() * rain.w, y: Math.random() * rain.h, v: 10 + Math.random() * 10 });
+    if (rain.drops.length > want) rain.drops.length = want;
+    const wind = 2 + a * 0.12;
+    ctx.lineWidth = 1;
+    const g = Math.round(150 + a), r = Math.round(120 + a * 0.4);
+    ctx.strokeStyle = "rgba(" + (170 - a) + "," + g + "," + (150 - a) + ",.35)";
+    ctx.beginPath();
+    for (const p of rain.drops) {
+      ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - wind, p.y + p.v * 1.2);
+      p.y += p.v * 1.4; p.x -= wind * 0.6;
+      if (p.y > rain.h) { p.y = -20; p.x = Math.random() * (rain.w + 60); }
+      if (p.x < -10) p.x = rain.w;
+    }
+    ctx.stroke();
+    if (a >= 70 && Math.random() < 0.004 + (a - 70) * 0.0004) rain.flash = 1;
+    if (rain.flash > 0) { ctx.fillStyle = "rgba(220,255,200," + (rain.flash * 0.18) + ")"; ctx.fillRect(0, 0, rain.w, rain.h); rain.flash -= 0.18; }
+  };
+  requestAnimationFrame(frame);
+}
+
+/* ---------- rendering ---------- */
+function paras(t) { return t.split(/\n\n/).map((p) => "<p>" + esc(p) + "</p>").join(""); }
+function paintArt() {
+  try {
+    let id = S.scene, loc = "", title = "";
+    const o = SCENES[id] || ENDINGS[id] || INTROS[id];
+    if (o) { loc = o.loc || ""; title = o.t || ""; }
+    else if (S.over === "typhoon") { loc = "tetto tempesta"; id = "typhoon"; }
+    else { loc = "strada Night City"; }
+    ART.draw($("#art"), CHNUM, id, loc, title);
+  } catch (e) { /* the backdrop is optional */ }
+}
+function render() {
+  paintGauge();
+  paintArt();
+  paintChar();
+  const v = $("#view");
+  if (S.scene === "__start") {
+    renderStart(v);
+  } else if (INTROS[S.scene]) {
+    renderIntro(v);
+  } else if (S.over === "typhoon") {
+    v.innerHTML = '<article class="card end storm"><div class="tag storm">Game over</div><h2>Il tifone su Night City</h2>' + outcomeHTML(S.last) + '<div class="story">' +
+      paras(TYPHOON || "Il cielo sopra il porto diventa verde, poi nero. Il vento strappa le insegne dalle facciate di Little Kabuki e le sirene d'allerta coprono ogni altra voce. L'acido scende ormai in lenzuoli, e l'intero Molo 9 sembra voler scivolare in mare.\n\nNon c'è più tempo per l'asta, per i Claws, per Teo. Devi lasciare l'avventura e metterti in salvo, adesso, prima che la città ti inghiotta.") +
+      '</div><div class="stats"><span>Scene giocate: <b>' + S.turn + '</b></span><span>Acid Rain: <b>100%</b></span></div><button class="cont" id="again" type="button">Riprova dall\'inizio</button></article>';
+    $("#again").onclick = reset;
+  } else if (ENDINGS[S.scene]) {
+    const e = ENDINGS[S.scene];
+    const label = e.kind === "good" ? "Finale ideale" : e.kind === "mid" ? "Finale alternativo" : "Finale tragico";
+    v.innerHTML = '<article class="card end ' + e.kind + '"><div class="tag ' + e.kind + '">' + label + '</div><div class="meta"><span>' + esc(e.time) + '</span><span>' + esc(e.loc) + '</span></div><h2>' + esc(e.t) + '</h2>' +
+      outcomeHTML(S.last) + '<div class="story">' + paras(e.txt) + '</div><div class="stats"><span>Scene giocate: <b>' + S.turn + '</b></span><span>Acid Rain finale: <b>' + S.acid + '%</b></span></div>' +
+      '<p class="hint">Il Capitolo 9 comincerà da qui. Puoi riprovare per vedere gli altri finali.</p><button class="cont" id="again" type="button">Gioca di nuovo</button></article>';
+    $("#again").onclick = reset;
+  } else {
+    const sc = SCENES[S.scene];
+    if (!S.perm || S.permTurn !== S.turn || S.permScene !== S.scene || S.perm.length !== sc.ch.length) {
+      const a = sc.ch.map((_, k) => k);
+      for (let k = a.length - 1; k > 0; k--) { const j = Math.floor(rnd() * (k + 1)); const t = a[k]; a[k] = a[j]; a[j] = t; }
+      S.perm = a; S.permTurn = S.turn; S.permScene = S.scene; save();
+    }
+    const brief = BRIEF && S.turn === 0 ? '<aside class="brief"><h3>' + esc(BRIEF.t) + "</h3>" + paras(BRIEF.txt) + "</aside>" : "";
+    v.innerHTML = '<article class="card"><div class="meta"><span>' + esc(sc.time) + '</span><span>' + esc(sc.loc) + '</span></div><h2>' + esc(sc.t) + '</h2>' +
+      outcomeHTML(S.last) + brief + '<div class="story">' + paras(sc.txt) + '</div>' +
+      '<div class="dice" id="dice" aria-live="polite"><div class="die" id="die">d10</div><div class="msg" id="dmsg"></div></div>' +
+      luckRow() + '<div class="choices" id="choices">' + S.perm.map((i, pos) => '<button type="button" class="choice" data-i="' + i + '"><span class="k">' + KEYS[pos] + '</span><span class="l">' + esc(sc.ch[i][0]) + "</span></button>").join("") + "</div>" +
+      '<p class="hint">Dopo ogni scelta il destino tira un d10. Il 10 e l\'1 possono cambiare tutto.</p></article>';
+    v.querySelectorAll(".choice").forEach((b) => b.addEventListener("click", () => choose(Number(b.dataset.i))));
+  }
+  paintDiary();
+}
+function luckRow() {
+  if (!FEAT.luck) return "";
+  const off = S.luck <= 0;
+  return '<label class="luckrow' + (off ? " off" : "") + '"><input type="checkbox" id="luckbox"' + (off ? " disabled" : "") + '><span>Usa un punto <b>Luck</b>: il destino tira due d10 e tieni il migliore. Rimasti: <b>' + S.luck + "</b></span></label>";
+}
+function renderStart(v) {
+  v.innerHTML = '<article class="card"><div class="meta"><span>Prologo</span></div><h2>Come è finito il Capitolo 1?</h2><div class="story"><p>La storia riparte dal tuo finale. Scegli quello che hai raggiunto: cambia l\'inizio e quanta pioggia acida ti aspetta già addosso.</p></div><div class="choices">' +
+    START.map((s, k) => '<button type="button" class="pickbtn" data-k="' + k + '"><b>' + esc(s.t) + "</b><small>" + esc(s.sub) + "</small></button>").join("") +
+    '</div><p class="hint">Se nel Capitolo 1 sei morto sul molo, il Capitolo 2 non ti riguarda: rigioca il primo e scegli un altro percorso.</p></article>';
+  v.querySelectorAll(".pickbtn").forEach((b) => b.addEventListener("click", () => {
+    const s = START[Number(b.dataset.k)];
+    S.scene = s.intro; S.acid = s.acid; S.delta = 0; S.log.push({ t: "Prologo: " + s.t, roll: 0, acid: S.acid });
+    save(); render(); window.scrollTo({ top: 0 });
+  }));
+}
+function renderIntro(v) {
+  const e = INTROS[S.scene];
+  v.innerHTML = '<article class="card"><div class="meta"><span>' + esc(e.time) + "</span><span>" + esc(e.loc) + "</span></div><h2>" + esc(e.t) + '</h2><div class="story">' + paras(e.txt) + '</div><button class="cont" id="go" type="button">Continua</button></article>';
+  $("#go").onclick = () => { S.scene = e.to; S.last = null; save(); render(); window.scrollTo({ top: 0 }); };
+}
+function paintChar() {
+  const box = $("#charbox");
+  if (!CHAR) { box.hidden = true; return; }
+  box.hidden = false;
+  if (box.dataset.ready) { const lk = $("#charluck"); if (lk) lk.textContent = String(S.luck); return; }
+  box.dataset.ready = "1";
+  const up = (CHAR.up || []);
+  const stats = CHAR.stats.map((s) => '<div class="' + (up.includes(s[0]) ? "up" : "") + '"><b>' + esc(s[0]) + "</b><span>" + s[1] + "</span></div>").join("");
+  const skills = CHAR.skills.map((s) => '<span class="' + (s[2] ? "up" : "") + '">' + esc(s[0]) + " " + s[1] + "</span>").join("");
+  box.innerHTML = "<summary>Scheda di " + esc(CHAR.name) + "</summary><div class=\"cg\"><p class=\"note\">" + esc(CHAR.intro) + "</p><div><h3>STAT</h3><div class=\"st\">" + stats + "</div></div><div><h3>Skill</h3><div class=\"sk\">" + skills + "</div></div>" +
+    "<div><h3>Cyberware</h3><ul>" + CHAR.cyberware.map((x) => "<li>" + esc(x) + "</li>").join("") + "</ul></div><div><h3>Equipaggiamento</h3><ul>" + CHAR.gear.map((x) => "<li>" + esc(x) + "</li>").join("") + "</ul></div>" +
+    (FEAT.luck ? "<p class=\"note\">Luck: <b id=\"charluck\">" + S.luck + "</b> punti per questa run. Spendine uno prima di una scelta per tirare due d10 e tenere il migliore.</p>" : "") + "</div>";
+}
+function outcomeHTML(o) {
+  if (!o) return "";
+  const title = o.kind === "cs" ? "Successo critico" : o.kind === "cf" ? "Fallimento critico" : "Esito";
+  const cls = o.kind === "n" ? "" : " " + o.kind;
+  return '<div class="outcome' + cls + '"><div class="oh"><span class="ok">' + esc(o.key) + '</span><span class="pick">' + esc(o.label) + '</span><span class="rl">d10 = ' + o.roll + (o.alt ? " (Luck: " + o.alt + " e " + o.roll + ")" : "") + '</span></div>' +
+    '<div class="ot">' + title + '</div><p>' + esc(o.text) + '</p></div>';
+}
+function paintDiary() {
+  $("#dlist").innerHTML = S.log.map((l) => "<li>" + esc(l.t) + " <span>" + (l.roll ? "d10 " + l.roll + " &middot; " : "") + l.acid + "%</span></li>").join("") || "<li>La run è appena iniziata.</li>";
+}
+
+/* ---------- play ---------- */
+function choose(i) {
+  if (busy) return;
+  const sc = SCENES[S.scene];
+  if (!sc) return;
+  busy = true;
+  document.querySelectorAll(".choice").forEach((b, j) => { b.disabled = true; if (j === i) b.classList.add("picked"); });
+  const dice = $("#dice"), die = $("#die"), msg = $("#dmsg");
+  dice.classList.add("on");
+  msg.textContent = "Il destino tira...";
+  const lk = !!(FEAT.luck && S.luck > 0 && $("#luckbox") && $("#luckbox").checked);
+  let roll = d10(), alt = 0;
+  if (lk) { alt = d10(); S.luck -= 1; if (alt > roll) { const x = roll; roll = alt; alt = x; } }
+  let n = 0;
+  const finish = () => {
+    die.textContent = String(roll);
+    let kind = "n", to, delta, text = "";
+    if (roll === 10) { kind = "cs"; [text, to, delta] = sc.cs; msg.textContent = (lk ? "Luck. " : "") + "10! Successo critico."; }
+    else if (roll === 1) { kind = "cf"; [text, to, delta] = sc.cf; msg.textContent = (lk ? "Luck. " : "") + "1. Fallimento critico."; }
+    else { [, to, delta] = sc.ch[i]; msg.textContent = (lk ? "Luck (" + roll + " e " + alt + "). " : "") + roll + ". L'azione va come previsto."; }
+    const go = () => advance(sc, i, roll, kind, text, to, delta, lk ? alt : 0);
+    setTimeout(go, kind === "n" ? 700 : 1100);
+  };
+  if (reduce) { finish(); return; }
+  const spin = setInterval(() => { die.textContent = String(1 + Math.floor(Math.random() * 10)); if (++n > 9) { clearInterval(spin); finish(); } }, 70);
+}
+function advance(sc, i, roll, kind, text, to, delta, alt) {
+  const before = S.acid;
+  const pos = Math.max(0, (S.perm || []).indexOf(i));
+  S.acid = clamp(S.acid + delta, 0, 100);
+  S.delta = S.acid - before;
+  S.turn += 1;
+  S.log.push({ t: sc.t + " > " + KEYS[pos] + (kind === "n" ? "" : kind === "cs" ? " (critico)" : " (disastro)"), roll, acid: S.acid });
+  S.last = { key: KEYS[pos], label: sc.ch[i][0], roll, alt, kind, text: kind === "n" ? (sc.ch[i][3] || "") : text };
+  if (S.acid >= 100) { S.over = "typhoon"; S.scene = to; }
+  else S.scene = to;
+  save();
+  busy = false;
+  render();
+  window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+}
+
+$("#restart").addEventListener("click", () => {
+  const b = $("#restart");
+  if (b.dataset.armed) { delete b.dataset.armed; b.textContent = "Ricomincia"; reset(); return; }
+  b.dataset.armed = "1"; b.textContent = "Conferma: cancella la run";
+  setTimeout(() => { delete b.dataset.armed; b.textContent = "Ricomincia"; }, 3500);
+});
+
+rainSetup();
+load();
+S.last = S.last || null;
+render();
+})();
+</script>
+
+<script>if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });</script>
+</body>
+</html>

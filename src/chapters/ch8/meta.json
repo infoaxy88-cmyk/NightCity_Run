@@ -1,0 +1,10 @@
+{
+  "number": 8,
+  "title": "L'eco di Mira",
+  "blurb": "Il Faro, nel NET: una voce che non dovrebbe esistere",
+  "pageTitle": "Night City Run 8",
+  "storageKey": "ncrun.ch8.v1",
+  "start": "__start",
+  "features": { "luck": 6 },
+  "files": ["part1.js", "part2.js", "part3.js", "extra.js"]
+}
