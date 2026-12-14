@@ -185,7 +185,7 @@ const ART = (function () {
     if (/^officina/.test(l)) return "workshop";
     if (/facciata del teatro|^teatro hanami$|teatro hanami, ingresso/.test(l)) return "hanami";
     if (has(/teatro|palcoscenico|platea|retropalco|camerino|foyer|sipario|ballatoio|biglietteria/) && !/tetto/.test(l)) return "theater";
-    if (has(/clinica|istituto lete, (atrio|ala|corridoio|piano|giardino)|terapie|stanza 17/)) return "clinic";
+    if (has(/clinica|istituto aster, (atrio|ala|corridoio|piano|giardino)|terapie|stanza 17/)) return "clinic";
     if (has(/metro|stazione del molo|treno|vagone|binario/)) return "metro";
     if (/^faro, molo|^molo 17|vicino al molo 17/.test(l)) return "faro";
     if (/faro, (interno|sesto)/.test(l)) return "interior";
@@ -195,7 +195,7 @@ const ART = (function () {
     if (has(/magazzino|hangar|caveau|dormitor|sottosuolo|tunnel|sala controllo|corridoio|scala|vano|cantina|seminterrato|rifugio|cucina|ufficio|attico|ala privata|ingresso di servizio/)) return "interior";
     if (has(/molo 9|vicoli del molo/)) return "harbor9";
     if (has(/torre|lobby|redwood|kessler|galleria|piano \d|corporate|downtown|salone|boutique|ostrander|cancello della torre|ascensore/)) return "tower";
-    if (has(/scogliera|pacifica|spiaggia|lungomare|porticciolo|costa|pescator|molo vecchio|sentiero|istituto lete/)) return "seaside";
+    if (has(/scogliera|pacifica|spiaggia|lungomare|porticciolo|costa|pescator|molo vecchio|sentiero|istituto aster/)) return "seaside";
     if (has(/badlands|deserto|duna|pozzo|aurora|santo domingo|campo/)) return "desert";
     if (has(/molo|porto|container|banchina|gru|watson/)) return "harbor";
     return "street";
@@ -536,22 +536,22 @@ const ART = (function () {
 
 Object.assign(SCENES, {
 c1: { t: "La chiave di Teo", time: "22:10", loc: "Officina, Little Kabuki",
- txt: `Sono passate tre settimane. L'officina ha un banco nuovo, un cyberdeck da cinque slot e una armorjack più solida di quella che ti ha salvato al Molo 9. Fuori, la pioggia acida non ha mai smesso.\n\nSul tuo Agent suona il messaggio di Teo, finalmente decifrato. La sua voce è stanca, ma è lui: «Nox. Se senti questo, sono ancora vivo. Mercato Notturno di Japantown, bancarella 41. Cerca Sib. Mostrale la chiave. Non dire niente a Dalla.»\n\nLa chiave è un cristallo di dati grande come un'unghia, e ce l'hai in tasca. Dalla chiama ogni sera da quando è finita la notte del Molo. Stasera ha chiamato due volte.`,
+ txt: `Sono passate tre settimane. L'officina ha un banco nuovo, un cyberdeck da cinque slot e una armorjack più solida di quella che ti ha salvato al Molo 9. Fuori, la pioggia acida non ha mai smesso.\n\nSul tuo Agent suona il messaggio di Teo, finalmente decifrato. La sua voce è stanca, ma è lui: «Nox. Se senti questo, sono ancora vivo. Mercato Notturno di Japantown, bancarella 41. Cerca Sib. Mostrale la chiave. Non dire niente a Rina.»\n\nLa chiave è un cristallo di dati grande come un'unghia, e ce l'hai in tasca. Rina chiama ogni sera da quando è finita la notte del Molo. Stasera ha chiamato due volte.`,
  ch: [["Esci dal retro con la chiave e raggiungi il Mercato Notturno a piedi", "c2", 0, "Spegni le luci, infili la chiave nella giacca e scendi dalla scala di servizio. Il vicolo è vuoto, la pioggia ti scivola addosso e per ora nessuno sa dove stai andando."],
-      ["Chiama Dalla e dille che hai un messaggio di Teo", "d1", 5, "Al secondo squillo Dalla risponde, troppo in fretta. Le dici più di quanto avresti voluto, e dall'altra parte il silenzio dura un attimo di troppo."],
+      ["Chiama Rina e dille che hai un messaggio di Teo", "d1", 5, "Al secondo squillo Rina risponde, troppo in fretta. Le dici più di quanto avresti voluto, e dall'altra parte il silenzio dura un attimo di troppo."],
       ["Traccia il messaggio con il deck per capire da dove arriva", "d2", 5, "Il deck risale il percorso del file. Il segnale rimbalza su tre relay prima di fermarsi vicino a Japantown, ma nel farlo lascia un'impronta: qualcuno ti sta guardando."],
-      ["Aspetta la mattina per decidere con calma", "c1", 5, "Rimandi. Le ore scorrono, Dalla chiama ancora e il cielo sopra Little Kabuki si fa più verde. Ogni ora in più rende più facile per qualcuno trovare te prima di Teo."]],
+      ["Aspetta la mattina per decidere con calma", "c1", 5, "Rimandi. Le ore scorrono, Rina chiama ancora e il cielo sopra Little Kabuki si fa più verde. Ogni ora in più rende più facile per qualcuno trovare te prima di Teo."]],
  cs: ["Il messaggio ha un secondo strato nascosto: un invito per Sib, già avvisata del tuo arrivo. Troverai la bancarella libera e nessuno a ostacolarti.", "c3", -10],
  cf: ["Il deck suona un allarme di tracciamento: qualcuno sta rintracciando il tuo Agent in tempo reale.", "d2", 10] },
 
-d1: { t: "Dalla al telefono", time: "22:20", loc: "Officina, Little Kabuki",
- txt: `«Nox! Teo? Dimmi dove, posso mandare qualcuno.» La voce di Dalla è calda, fin troppo. Sullo sfondo senti un'altra voce, più bassa, che dice: «Tienila in linea.»\n\nIl tono di Dalla non è quello di una sorella preoccupata. Ha il passo di chi sta già muovendo pedine. «Non fare l'eroe, tesoro. Dimmi dove devo mandare l'auto.»\n\nAlle tue spalle il deck vibra: qualcuno sta provando a tracciare la chiamata.`,
+d1: { t: "Rina al telefono", time: "22:20", loc: "Officina, Little Kabuki",
+ txt: `«Nox! Teo? Dimmi dove, posso mandare qualcuno.» La voce di Rina è calda, fin troppo. Sullo sfondo senti un'altra voce, più bassa, che dice: «Tienila in linea.»\n\nIl tono di Rina non è quello di una sorella preoccupata. Ha il passo di chi sta già muovendo pedine. «Non fare l'eroe, tesoro. Dimmi dove devo mandare l'auto.»\n\nAlle tue spalle il deck vibra: qualcuno sta provando a tracciare la chiamata.`,
  ch: [["Riaggancia e spegni l'Agent", "c2", -5, "Chiudi la chiamata e stacchi la batteria. Il silenzio dell'officina ti sembra improvvisamente enorme. Qualunque cosa succeda ora, lo affronti senza che lei sappia dove sei."],
-      ["Mentile: è stato un falso allarme", "c2", -10, "«Era uno scherzo di cattivo gusto, Dalla. Teo non c'entra.» Lei esita, poi ride piano. Ti crede, o fa finta di crederti. Intanto hai guadagnato ore."],
+      ["Mentile: è stato un falso allarme", "c2", -10, "«Era uno scherzo di cattivo gusto, Rina. Teo non c'entra.» Lei esita, poi ride piano. Ti crede, o fa finta di crederti. Intanto hai guadagnato ore."],
       ["Traccia la sua linea con il deck", "d2", 5, "Il tuo deck risale la sua chiamata: un relay di un'azienda con un logo a elica piegata. Appena ti accorgi di averlo visto, qualcosa sopra il tetto cambia quota."],
-      ["Accetta di incontrarla", "e4", 5, "«Dove?» chiedi. Dalla ti dà un indirizzo e un'ora. Mentre scendi in strada, due berline nere si fermano senza luci davanti al tuo portone."]],
- cs: ["La linea di Dalla si interrompe, ma nel rumore di fondo ti resta un nome: Sable Ridge. Ora sai dove cercare.", "c2", -15],
- cf: ["Dalla capisce che mentisci e il suo tono cambia di colpo. «Va bene, Nox. Facciamo a modo mio.»", "d2", 10] },
+      ["Accetta di incontrarla", "e4", 5, "«Dove?» chiedi. Rina ti dà un indirizzo e un'ora. Mentre scendi in strada, due berline nere si fermano senza luci davanti al tuo portone."]],
+ cs: ["La linea di Rina si interrompe, ma nel rumore di fondo ti resta un nome: Sable Ridge. Ora sai dove cercare.", "c2", -15],
+ cf: ["Rina capisce che mentisci e il suo tono cambia di colpo. «Va bene, Nox. Facciamo a modo mio.»", "d2", 10] },
 
 d2: { t: "Occhi sul cielo", time: "22:30", loc: "Little Kabuki, sopra i tetti",
  txt: `Un drone da sorveglianza, grande come un piatto, scivola dietro le insegne al neon. Non è dei Claws: sul ventre ha il logo di un'elica piegata, e la luce a infrarossi ti passa addosso come un dito.\n\nSai già che se lo lasci fare, il mercato di Japantown avrà un ospite non invitato prima di te. Se invece lo distruggi, farai rumore.\n\nIl drone si ferma a venti metri, in attesa. Aspetta che tu faccia la prima mossa.`,
@@ -666,10 +666,10 @@ d8: { t: "Il corridoio in fiamme", time: "01:10", loc: "Clinica di Haze, Combat 
 
 Object.assign(SCENES, {
 c7: { t: "Teo", time: "01:20", loc: "Clinica di Haze, Combat Zone",
- txt: `Teo è seduto sul bordo di un lettino, con una flebo al braccio e la barba di una settimana. È più magro di come lo ricordavi. Ti guarda come se fossi un fantasma.\n\n«Sapevo che l'avresti trovata,» dice. Ti racconta in poche frasi quello che è successo: la Sable Ridge Biotech gli aveva commissionato un lavoro, un chip neurale chiamato Halcyon, capace di cancellare ricordi. Quando ha capito a cosa serviva, l'ha rubato. Da allora lo cercano.\n\n«E Dalla?» chiedi. Teo abbassa lo sguardo. «Dalla lavora per loro. Da sempre.»`,
+ txt: `Teo è seduto sul bordo di un lettino, con una flebo al braccio e la barba di una settimana. È più magro di come lo ricordavi. Ti guarda come se fossi un fantasma.\n\n«Sapevo che l'avresti trovata,» dice. Ti racconta in poche frasi quello che è successo: la Sable Ridge Biotech gli aveva commissionato un lavoro, un chip neurale chiamato Halcyon, capace di cancellare ricordi. Quando ha capito a cosa serviva, l'ha rubato. Da allora lo cercano.\n\n«E Rina?» chiedi. Teo abbassa lo sguardo. «Rina lavora per loro. Da sempre.»`,
  ch: [["Credigli e chiedigli il piano per uscire dal Combat Zone", "c8", 0, "Teo ti guarda grato. «C'è un tunnel di servizio sotto la clinica. Ci porta al Mercato in venti minuti. Ma dobbiamo partire subito.»"],
       ["Chiedi a Haze di analizzare il chip prima di muoverti", "d8", 5, "Haze collega il chip a una macchina, e per un attimo lo schermo mostra il logo di Sable Ridge. Un secondo dopo, una sirena silenziosa si accende sul tetto."],
-      ["Esigi di sapere tutto di Dalla", "c8", 5, "Teo ti racconta il resto: Dalla gli pagava le fatture, lo controllava, lo teneva vicino. «Ti ha usata come esca, Nox. Era lei a volere che ti trovassero.»"],
+      ["Esigi di sapere tutto di Rina", "c8", 5, "Teo ti racconta il resto: Rina gli pagava le fatture, lo controllava, lo teneva vicino. «Ti ha usata come esca, Nox. Era lei a volere che ti trovassero.»"],
       ["Rifiuta di muoverti finché non dorme un po'", "c7", 5, "Teo ha bisogno di riposo, ma il tempo non ti aiuta. Fuori, i droni passano a bassa quota sui tetti."]],
  cs: ["Teo apre la mano: nel palmo ha il chip Halcyon, già pronto, e un secondo disco con le prove. «Ti ho preparato tutto, Nox.»", "c8", -20],
  cf: ["Mentre parlate, Haze cade a terra: un colpo silenziato dal soffitto l'ha preso alla spalla. Il tetto non è più sicuro.", "c8", 10] },
@@ -693,37 +693,37 @@ c9: { t: "La fuga nel tunnel", time: "02:10", loc: "Tunnel di servizio, Combat Z
  cf: ["Il tunnel si allaga. L'acqua vi arriva al petto e la corrente trascina Teo via da te.", "d8", 10] },
 
 c10: { t: "Il ponte del mercato", time: "03:20", loc: "Ponte del Mercato Notturno, Japantown",
- txt: `Il mercato è deserto. Le bancarelle sono chiuse, i neon sfarfallano, e dall'alto del ponte pedonale il cielo ha il colore di un livido. La pioggia acida picchia sui teloni.\n\nAl centro del ponte vi aspettano due figure. Una è Dalla, avvolta in un impermeabile bianco, con la voce di sempre: «Nox, finalmente.» L'altra è Mako Ibuki, con una tazza di tè in mano.\n\nTeo ti stringe il braccio. Il chip Halcyon pulsa tra le sue dita. Dalla vuole il chip. Mako vuole Teo e i suoi debiti. E tu hai una sola occasione per decidere come va a finire.`,
- ch: [["Trasmetti le prove di Sable Ridge sugli schermi del mercato", "e1", 0, "Colleghi il deck alla rete pubblicitaria del mercato. Ogni schermo, ogni insegna, ogni totem mostra il logo di Sable Ridge e i file di Halcyon. Dalla ti guarda con orrore. Mako si volta e se ne va, ridendo piano."],
+ txt: `Il mercato è deserto. Le bancarelle sono chiuse, i neon sfarfallano, e dall'alto del ponte pedonale il cielo ha il colore di un livido. La pioggia acida picchia sui teloni.\n\nAl centro del ponte vi aspettano due figure. Una è Rina, avvolta in un impermeabile bianco, con la voce di sempre: «Nox, finalmente.» L'altra è Mako Ibuki, con una tazza di tè in mano.\n\nTeo ti stringe il braccio. Il chip Halcyon pulsa tra le sue dita. Rina vuole il chip. Mako vuole Teo e i suoi debiti. E tu hai una sola occasione per decidere come va a finire.`,
+ ch: [["Trasmetti le prove di Sable Ridge sugli schermi del mercato", "e1", 0, "Colleghi il deck alla rete pubblicitaria del mercato. Ogni schermo, ogni insegna, ogni totem mostra il logo di Sable Ridge e i file di Halcyon. Rina ti guarda con orrore. Mako si volta e se ne va, ridendo piano."],
       ["Offri il chip a Mako in cambio della libertà di Teo", "e3", 0, "Allunghi il chip. Mako lo prende con la punta delle dita e sorride. «Affare fatto. Ma tu lavorerai per me, Nox.»"],
-      ["Consegna il chip a Dalla e ottieni la sua protezione", "e2", 0, "Dalla ti prende il chip dalle mani, con una dolcezza falsa. «Brava, tesoro.» Dietro di lei i suoi uomini abbassano le armi, ma il tuo nome è ormai nel loro libro paga."],
+      ["Consegna il chip a Rina e ottieni la sua protezione", "e2", 0, "Rina ti prende il chip dalle mani, con una dolcezza falsa. «Brava, tesoro.» Dietro di lei i suoi uomini abbassano le armi, ma il tuo nome è ormai nel loro libro paga."],
       ["Lascia Teo e fuggi da sola", "e4", 0, "Ti volti. Corri. Dietro di te, Teo grida il tuo nome, e poi più niente. La pioggia ti sembra leggera, mentre sparisci nel mercato."]],
  cs: ["Il segnale è già pronto: Teo ha preparato tutto. In un solo tocco, le prove vanno in onda su ogni schermo di Night City.", "e1", -20],
- cf: ["Dalla ha già un cecchino sul tetto. Il colpo ti prende al petto prima che tu abbia finito di parlare.", "e5", 10] }
+ cf: ["Rina ha già un cecchino sul tetto. Il colpo ti prende al petto prima che tu abbia finito di parlare.", "e5", 10] }
 });
 
 Object.assign(ENDINGS, {
 e1: { kind: "good", t: "Il segnale su Night City", time: "05:00", loc: "Ponte del Mercato, Japantown",
- txt: `Gli schermi del mercato si accendono uno dopo l'altro. Il logo di Sable Ridge, i contratti, i file di Halcyon, le firme di Dalla in calce a ogni pagina. La città, per una volta, guarda tutta nella stessa direzione.\n\nDalla non scappa. Resta ferma sul ponte, con l'impermeabile bianco bagnato di pioggia, a guardare il proprio nome scorrere sugli schermi. Poi si volta, mormora qualcosa a uno dei suoi uomini e sparisce nel fumo di una bancarella.\n\nTeo ti stringe la spalla. È libero, e il chip Halcyon, ormai pubblico, non vale più niente a nessuno. Resta una cosa sola: la firma sul file di prova non era solo di Dalla. C'è un secondo nome, e un'altra azienda, più grande di Sable Ridge.\n\nIl secondo capitolo è chiuso. Il terzo ha già una pista.` },
-e2: { kind: "mid", t: "La protezione di Dalla", time: "04:50", loc: "Ponte del Mercato, Japantown",
- txt: `Dalla gira il chip tra le dita come una moneta. «Hai fatto la scelta più saggia, tesoro.» Poi fa un cenno, e due uomini portano via Teo senza una parola.\n\nTi lasciano mille eddies e un biglietto: un numero di telefono e un nome, Sable Ridge. «Lavorerai per noi,» dice Dalla, con la voce gentile di sempre. «Non ti fanno male quelli che stanno dalla parte giusta.»\n\nTeo non ti guarda mentre sale sul furgone. Non è rabbia, è delusione. E questa ti pesa più di qualunque pistola.` },
+ txt: `Gli schermi del mercato si accendono uno dopo l'altro. Il logo di Sable Ridge, i contratti, i file di Halcyon, le firme di Rina in calce a ogni pagina. La città, per una volta, guarda tutta nella stessa direzione.\n\nDalla non scappa. Resta ferma sul ponte, con l'impermeabile bianco bagnato di pioggia, a guardare il proprio nome scorrere sugli schermi. Poi si volta, mormora qualcosa a uno dei suoi uomini e sparisce nel fumo di una bancarella.\n\nTeo ti stringe la spalla. È libero, e il chip Halcyon, ormai pubblico, non vale più niente a nessuno. Resta una cosa sola: la firma sul file di prova non era solo di Rina. C'è un secondo nome, e un'altra azienda, più grande di Sable Ridge.\n\nIl secondo capitolo è chiuso. Il terzo ha già una pista.` },
+e2: { kind: "mid", t: "La protezione di Rina", time: "04:50", loc: "Ponte del Mercato, Japantown",
+ txt: `Rina gira il chip tra le dita come una moneta. «Hai fatto la scelta più saggia, tesoro.» Poi fa un cenno, e due uomini portano via Teo senza una parola.\n\nTi lasciano mille eddies e un biglietto: un numero di telefono e un nome, Sable Ridge. «Lavorerai per noi,» dice Rina, con la voce gentile di sempre. «Non ti fanno male quelli che stanno dalla parte giusta.»\n\nTeo non ti guarda mentre sale sul furgone. Non è rabbia, è delusione. E questa ti pesa più di qualunque pistola.` },
 e3: { kind: "mid", t: "Il runner di Mako", time: "04:55", loc: "Ponte del Mercato, Japantown",
  txt: `Mako sorseggia il suo tè, poi fa un piccolo cenno. I suoi uomini lasciano libero Teo, che si accascia contro il parapetto, stremato ma vivo.\n\n«Il chip è mio,» dice Mako. «Sable Ridge pagherà bene per riaverlo, e io sarò generoso con chi me l'ha portato.» Ti allunga un nuovo Agent, con un contatto già salvato. «Da domani lavori per me, Nox. Nessuna scadenza. Nessuna via d'uscita.»\n\nDalla ti guarda dall'altra parte del ponte con un sorriso gelido. Non ha perso, ha solo cambiato avversario.` },
 e4: { kind: "mid", t: "Teo è perso", time: "04:40", loc: "Vicoli di Japantown",
- txt: `Corri finché il mercato non è soltanto un rumore lontano. Quando ti fermi, nel buio di un portone, il tuo Agent vibra: un messaggio di Dalla, senza testo, con in allegato una foto di Teo, sul sedile di un furgone, con un sacco sulla testa.\n\nHai la pelle intera e i tuoi eddies. Ti resta anche il cristallo di dati, ancora in tasca. Non vale niente, ora. Sable Ridge ha già quello che voleva.\n\nTeo è sparito. La tua storia, per ora, finisce qui.` },
+ txt: `Corri finché il mercato non è soltanto un rumore lontano. Quando ti fermi, nel buio di un portone, il tuo Agent vibra: un messaggio di Rina, senza testo, con in allegato una foto di Teo, sul sedile di un furgone, con un sacco sulla testa.\n\nHai la pelle intera e i tuoi eddies. Ti resta anche il cristallo di dati, ancora in tasca. Non vale niente, ora. Sable Ridge ha già quello che voleva.\n\nTeo è sparito. La tua storia, per ora, finisce qui.` },
 e5: { kind: "bad", t: "Flatline sul ponte", time: "03:25", loc: "Ponte del Mercato, Japantown",
- txt: `Il proiettile entra tra le costole e non esce. Il mercato, immobile, ti sale incontro mentre cadi in ginocchio sul ponte.\n\nTeo urla il tuo nome. Dalla non si muove. Mako, qualche passo più in là, posa la tazza sul parapetto con la cura di chi non vuole sporcarsi.\n\nLa pioggia acida ti cola negli occhi, e per la prima volta da settimane smette di bruciare. Nessuno ricorderà il tuo nome. Il segnale non andrà mai in onda.` }
+ txt: `Il proiettile entra tra le costole e non esce. Il mercato, immobile, ti sale incontro mentre cadi in ginocchio sul ponte.\n\nTeo urla il tuo nome. Rina non si muove. Mako, qualche passo più in là, posa la tazza sul parapetto con la cura di chi non vuole sporcarsi.\n\nLa pioggia acida ti cola negli occhi, e per la prima volta da settimane smette di bruciare. Nessuno ricorderà il tuo nome. Il segnale non andrà mai in onda.` }
 });
 
 Object.assign(INTROS, {
 i1: { t: "Tre settimane dopo", time: "22:00", loc: "Officina, Little Kabuki",
- txt: `Sono passate tre settimane dalla notte del Molo 9. Il deck di Teo è tornato a casa sua, i Claws non ti cercano più, e l'officina ha un banco nuovo.\n\nHai usato i soldi di Dalla per un cyberdeck da cinque slot, una armorjack più pesante e un chipware socket nuovo. Ti senti più forte. Più veloce, forse, ma non più tranquilla: la cartella cifrata con la tua firma è ancora lì, sul vecchio deck.\n\nStanotte l'hai finalmente decifrata.`, to: "c1" },
+ txt: `Sono passate tre settimane dalla notte del Molo 9. Il deck di Teo è tornato a casa sua, i Claws non ti cercano più, e l'officina ha un banco nuovo.\n\nHai usato i soldi di Rina per un cyberdeck da cinque slot, una armorjack più pesante e un chipware socket nuovo. Ti senti più forte. Più veloce, forse, ma non più tranquilla: la cartella cifrata con la tua firma è ancora lì, sul vecchio deck.\n\nStanotte l'hai finalmente decifrata.`, to: "c1" },
 i2: { t: "Un nome in chiaro", time: "22:00", loc: "Officina, Little Kabuki",
  txt: `Il deck è tuo, e con lui un conto aperto. Mako ha saputo prima di sera che il tuo nome era nei log di Teo, e da allora ti manda un messaggio ogni due giorni: nessuna minaccia, solo una cortesia fredda.\n\nIn tre settimane hai investito tutto in te stessa: un nuovo deck, una armorjack più solida, un chipware socket. Ti senti più pronta. La paura è rimasta.\n\nStanotte hai finalmente decifrato la cartella «Nox» sul deck di Teo.`, to: "c1" },
 i3: { t: "Il lavoro nuovo", time: "22:00", loc: "Officina, Little Kabuki",
  txt: `Per tre settimane hai lavorato per Mako Ibuki. Piccole intrusioni, qualche furto di dati, un paio di sere in cui hai chiuso gli occhi e hai fatto quello che serviva. In cambio, hai avuto un deck da cinque slot e un'armorjack nuova.\n\nMako non ha chiesto niente di Teo. Tu sì: nelle notti libere hai lavorato alla cartella cifrata che porta il tuo nome.\n\nStanotte l'hai aperta. E non l'hai detto a nessuno.`, to: "c1" },
 i4: { t: "Senza il deck", time: "22:00", loc: "Officina, Little Kabuki",
- txt: `Il deck di Teo è andato all'asta senza di te. Sei rimasta con la tua pistola, una armorjack ammaccata e il ricordo dell'ultima voce di Dalla.\n\nHai ricostruito tutto da zero: un deck nuovo, più economico ma tuo, una armorjack migliore e il chipware socket che ti serviva. Tre settimane di lavoro duro e di silenzi.\n\nIeri è arrivato un messaggio anonimo con un solo allegato. Stanotte sei riuscita ad aprirlo: è la voce di Teo.`, to: "c1" }
+ txt: `Il deck di Teo è andato all'asta senza di te. Sei rimasta con la tua pistola, una armorjack ammaccata e il ricordo dell'ultima voce di Rina.\n\nHai ricostruito tutto da zero: un deck nuovo, più economico ma tuo, una armorjack migliore e il chipware socket che ti serviva. Tre settimane di lavoro duro e di silenzi.\n\nIeri è arrivato un messaggio anonimo con un solo allegato. Stanotte sei riuscita ad aprirlo: è la voce di Teo.`, to: "c1" }
 });
 
 START.push(
@@ -733,7 +733,7 @@ START.push(
  { t: "A mani vuote", sub: "Hai perso il deck e il lavoro. Parti al 15%.", intro: "i4", acid: 15 }
 );
 
-TYPHOON = `Il cielo sopra Japantown diventa verde, poi nero. Il vento strappa i teloni del mercato e li spedisce per aria come uccelli ciechi. Le sirene d'allerta coprono ogni altra voce, e la pioggia acida scende ormai in lenzuoli che sciolgono le insegne.\n\nNon c'è più tempo per Teo, per Dalla, per Sable Ridge. Devi lasciare l'avventura e metterti in salvo, adesso, prima che la città ti inghiotta.`;
+TYPHOON = `Il cielo sopra Japantown diventa verde, poi nero. Il vento strappa i teloni del mercato e li spedisce per aria come uccelli ciechi. Le sirene d'allerta coprono ogni altra voce, e la pioggia acida scende ormai in lenzuoli che sciolgono le insegne.\n\nNon c'è più tempo per Teo, per Rina, per Sable Ridge. Devi lasciare l'avventura e metterti in salvo, adesso, prima che la città ti inghiotta.`;
 
 Object.assign(SCENES, {
 m1: { t: "Il venditore di cavi", time: "23:05", loc: "Mercato Notturno, Japantown",

@@ -11,7 +11,7 @@ const ART = (function () {
     if (/^officina/.test(l)) return "workshop";
     if (/facciata del teatro|^teatro hanami$|teatro hanami, ingresso/.test(l)) return "hanami";
     if (has(/teatro|palcoscenico|platea|retropalco|camerino|foyer|sipario|ballatoio|biglietteria/) && !/tetto/.test(l)) return "theater";
-    if (has(/clinica|istituto lete, (atrio|ala|corridoio|piano|giardino)|terapie|stanza 17/)) return "clinic";
+    if (has(/clinica|istituto aster, (atrio|ala|corridoio|piano|giardino)|terapie|stanza 17/)) return "clinic";
     if (has(/metro|stazione del molo|treno|vagone|binario/)) return "metro";
     if (/^faro, molo|^molo 17|vicino al molo 17/.test(l)) return "faro";
     if (/faro, (interno|sesto)/.test(l)) return "interior";
@@ -21,7 +21,7 @@ const ART = (function () {
     if (has(/magazzino|hangar|caveau|dormitor|sottosuolo|tunnel|sala controllo|corridoio|scala|vano|cantina|seminterrato|rifugio|cucina|ufficio|attico|ala privata|ingresso di servizio/)) return "interior";
     if (has(/molo 9|vicoli del molo/)) return "harbor9";
     if (has(/torre|lobby|redwood|kessler|galleria|piano \d|corporate|downtown|salone|boutique|ostrander|cancello della torre|ascensore/)) return "tower";
-    if (has(/scogliera|pacifica|spiaggia|lungomare|porticciolo|costa|pescator|molo vecchio|sentiero|istituto lete/)) return "seaside";
+    if (has(/scogliera|pacifica|spiaggia|lungomare|porticciolo|costa|pescator|molo vecchio|sentiero|istituto aster/)) return "seaside";
     if (has(/badlands|deserto|duna|pozzo|aurora|santo domingo|campo/)) return "desert";
     if (has(/molo|porto|container|banchina|gru|watson/)) return "harbor";
     return "street";

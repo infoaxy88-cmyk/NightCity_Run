@@ -185,7 +185,7 @@ const ART = (function () {
     if (/^officina/.test(l)) return "workshop";
     if (/facciata del teatro|^teatro hanami$|teatro hanami, ingresso/.test(l)) return "hanami";
     if (has(/teatro|palcoscenico|platea|retropalco|camerino|foyer|sipario|ballatoio|biglietteria/) && !/tetto/.test(l)) return "theater";
-    if (has(/clinica|istituto lete, (atrio|ala|corridoio|piano|giardino)|terapie|stanza 17/)) return "clinic";
+    if (has(/clinica|istituto aster, (atrio|ala|corridoio|piano|giardino)|terapie|stanza 17/)) return "clinic";
     if (has(/metro|stazione del molo|treno|vagone|binario/)) return "metro";
     if (/^faro, molo|^molo 17|vicino al molo 17/.test(l)) return "faro";
     if (/faro, (interno|sesto)/.test(l)) return "interior";
@@ -195,7 +195,7 @@ const ART = (function () {
     if (has(/magazzino|hangar|caveau|dormitor|sottosuolo|tunnel|sala controllo|corridoio|scala|vano|cantina|seminterrato|rifugio|cucina|ufficio|attico|ala privata|ingresso di servizio/)) return "interior";
     if (has(/molo 9|vicoli del molo/)) return "harbor9";
     if (has(/torre|lobby|redwood|kessler|galleria|piano \d|corporate|downtown|salone|boutique|ostrander|cancello della torre|ascensore/)) return "tower";
-    if (has(/scogliera|pacifica|spiaggia|lungomare|porticciolo|costa|pescator|molo vecchio|sentiero|istituto lete/)) return "seaside";
+    if (has(/scogliera|pacifica|spiaggia|lungomare|porticciolo|costa|pescator|molo vecchio|sentiero|istituto aster/)) return "seaside";
     if (has(/badlands|deserto|duna|pozzo|aurora|santo domingo|campo/)) return "desert";
     if (has(/molo|porto|container|banchina|gru|watson/)) return "harbor";
     return "street";
@@ -611,7 +611,7 @@ d4: { t: "Fuoco incrociato", time: "05:20", loc: "Stazione Aurora, recinto",
 Object.assign(SCENES, {
 c5: { t: "L'hangar bianco", time: "05:40", loc: "Stazione Aurora, hangar",
  txt: `L'hangar è silenzioso e freddo, pieno di pannelli ormai spenti. Sul pavimento, lettini di metallo allineati in file, ognuno con un casco sottile e un paio di cinghie di cuoio. Sui muri, fotografie sbiadite di persone che sorridono con un numero scritto sul petto.\n\nIn fondo, un portellone d'acciaio con un lettore. Sopra, una targa: ARCHIVIO, ACCESSO CONSENTITO AL PERSONALE DEL PROGETTO LETE.`,
- ch: [["Prova il codice trovato sul disco di Lete", "c6", 0, "Il lettore lampeggia di verde. Il portellone scivola di lato con un lungo sospiro."],
+ ch: [["Prova il codice trovato sul disco di Aster", "c6", 0, "Il lettore lampeggia di verde. Il portellone scivola di lato con un lungo sospiro."],
       ["Hackera il lettore con il deck", "c6", -5, "Il deck capisce lo schema del lettore in dieci secondi e lo riscrive. Il portellone si apre senza un suono."],
       ["Controlla i lettini e le fotografie", "d5", 5, "Nelle foto vedi volti giovani e uno sguardo che conosci. Una di loro ha i tuoi occhi."],
       ["Forza il portellone con una sbarra", "d5", 10, "La sbarra cede e il portellone si spalanca con un clangore. Per un attimo, ogni luce dell'hangar si accende."]],
@@ -717,16 +717,16 @@ Object.assign(INTROS, {
 i1: { t: "Sette anni", time: "21:00", loc: "Officina, Little Kabuki",
  txt: `Dopo Pacifica, per giorni non hai parlato con nessuno. La riga in fondo al disco ti è rimasta addosso: «Soggetto 0: N.» Una data di sette anni fa, in un anno di cui non hai alcun ricordo.\n\nHai provato a cercare nei vecchi archivi, nelle foto, nei referti. Nessuna traccia. Come se qualcuno avesse tolto con una pinza un anno intero.\n\nStanotte, per la prima volta, il tuo Agent squilla con un nome che non senti da mesi.`, to: "c1" },
 i2: { t: "Il vecchio conto", time: "21:00", loc: "Officina, Little Kabuki",
- txt: `Hai riportato Dalla a casa, ma l'Istituto Lete è rimasto aperto, e una riga in fondo a un disco non ti ha lasciata dormire: «Soggetto 0: N.»\n\nSette anni fa. Un anno vuoto. Nel frattempo, i tuoi lavori sono diventati più rischiosi e la tua fiducia più sottile.\n\nStanotte il tuo Agent squilla: è Teo.`, to: "c1" },
+ txt: `Hai riportato Rina a casa, ma l'Istituto Aster è rimasto aperto, e una riga in fondo a un disco non ti ha lasciata dormire: «Soggetto 0: N.»\n\nSette anni fa. Un anno vuoto. Nel frattempo, i tuoi lavori sono diventati più rischiosi e la tua fiducia più sottile.\n\nStanotte il tuo Agent squilla: è Teo.`, to: "c1" },
 i3: { t: "Un pegno di Mako", time: "21:00", loc: "Officina, Little Kabuki",
  txt: `Con la valigetta di eddies hai comprato silenzio e comfort, ma non pace. Il contatto che ti ha lasciato la fixer di Pacifica ti ha dato un nome: Aurora.\n\nIn quel nome c'era una data di sette anni fa e una riga: «Soggetto 0: N.» Hai cominciato a cercare per conto tuo.\n\nStanotte, il tuo Agent squilla con un nome inatteso: Teo.`, to: "c1" },
-i4: { t: "Il biglietto di Dalla", time: "21:00", loc: "Officina, Little Kabuki",
- txt: `Ti sei svegliata sul divano di un atrio bianco, con una busta in mano e un livido sul polso. Non ricordi le settimane prima, ma il biglietto di Dalla ti ha guidata a casa.\n\nSul banco, un disco che non ricordi di aver copiato, con una riga: «Soggetto 0: N.»\n\nStanotte, il tuo Agent squilla. È Teo.`, to: "c1" }
+i4: { t: "Il biglietto di Rina", time: "21:00", loc: "Officina, Little Kabuki",
+ txt: `Ti sei svegliata sul divano di un atrio bianco, con una busta in mano e un livido sul polso. Non ricordi le settimane prima, ma il biglietto di Rina ti ha guidata a casa.\n\nSul banco, un disco che non ricordi di aver copiato, con una riga: «Soggetto 0: N.»\n\nStanotte, il tuo Agent squilla. È Teo.`, to: "c1" }
 });
 
 START.push(
  { t: "La luce su Pacifica", sub: "Finale ideale del Capitolo 4. Parti da zero Acid Rain.", intro: "i1", acid: 0 },
- { t: "Dalla libera, Lete intatto", sub: "Hai portato via Dalla. Parti al 10%.", intro: "i2", acid: 10 },
+ { t: "Rina libera, Aster intatto", sub: "Hai portato via Rina. Parti al 10%.", intro: "i2", acid: 10 },
  { t: "Il contatto della valigetta", sub: "Hai venduto l'archivio. Parti al 10%.", intro: "i3", acid: 10 },
  { t: "Sonno senza sogni", sub: "Hai cancellato le tue settimane. Parti al 15%.", intro: "i4", acid: 15 }
 );

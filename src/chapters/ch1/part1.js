@@ -1,6 +1,6 @@
 Object.assign(SCENES, {
 s1: { t: "Bussano alla porta", time: "02:10", loc: "Officina, Little Kabuki",
- txt: `La pioggia acida batte sul tetto di lamiera della tua officina. L'aria sa di saldatura e ozono. Sul banco, tra schede madri smontate, il tuo Agent vibra: Dalla, la sorella di Teo, ti offre 500 eddies per recuperare il vecchio cyberdeck di Teo, che i Tyger Claws metteranno all'asta all'alba al Molo 9. Dentro ci sono i suoi log, e il tuo nome.\n\nPoi due moto si fermano sotto la finestra. Tre colpi alla porta. Una voce roca, quasi annoiata: "Apri, Nox. Mako manda i suoi saluti. Vuole solo parlare."\n\nHai la pistola silenziata sotto la giacca, il deck sul banco e una finestra sul retro che dà su un vicolo.`,
+ txt: `La pioggia acida batte sul tetto di lamiera della tua officina. L'aria sa di saldatura e ozono. Sul banco, tra schede madri smontate, il tuo Agent vibra: Rina, la sorella di Teo, ti offre 500 eddies per recuperare il vecchio cyberdeck di Teo, che i Tyger Claws metteranno all'asta all'alba al Molo 9. Dentro ci sono i suoi log, e il tuo nome.\n\nPoi due moto si fermano sotto la finestra. Tre colpi alla porta. Una voce roca, quasi annoiata: "Apri, Nox. Mako manda i suoi saluti. Vuole solo parlare."\n\nHai la pistola silenziata sotto la giacca, il deck sul banco e una finestra sul retro che dà su un vicolo.`,
  ch: [["Esci dalla finestra sul retro e scendi la scala antincendio", "s2", 0],
       ["Parla attraverso la porta per prendere tempo", "d1", 5],
       ["Spara attraverso la porta con la pistola silenziata", "d2", 5],

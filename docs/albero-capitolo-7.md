@@ -21,14 +21,14 @@ Mappa dell'albero delle scelte. File generato da `tools/gen-tree.js`, non modifi
 
 ## Serie ideale
 
-`c1` Il messaggio nascosto → `c2` Il vicolo dei lampioni → `m1` Il venditore di castagne → `c3` Il portone sbarrato → `c4` La sala vuota → `m2` La biglietteria → `c5` Dietro le quinte → `c6` Il camerino 7 → `m3` I manifesti → `c7` Dalla → `c8` L'imboscata di Mako → `m4` Il ballatoio → `c9` Sotto il sipario → `m5` Il sipario → `c10` Il perdono sul palco → `e1` La famiglia ritrovata
+`c1` Il messaggio nascosto → `c2` Il vicolo dei lampioni → `m1` Il venditore di castagne → `c3` Il portone sbarrato → `c4` La sala vuota → `m2` La biglietteria → `c5` Dietro le quinte → `c6` Il camerino 7 → `m3` I manifesti → `c7` Rina → `c8` L'imboscata di Mako → `m4` Il ballatoio → `c9` Sotto il sipario → `m5` Il sipario → `c10` Il perdono sul palco → `e1` La famiglia ritrovata
 
 ## Diagramma
 
 ```mermaid
 flowchart TD
   c1["c1: Il messaggio nascosto"]
-  d1["d1: La telefonata di Dalla"]
+  d1["d1: La telefonata di Rina"]
   d2["d2: Il posto di blocco dei Claws"]
   c2["c2: Il vicolo dei lampioni"]
   d3["d3: Droni sulla facciata"]
@@ -40,7 +40,7 @@ flowchart TD
   d6["d6: Teo dietro il fondale"]
   c6["c6: Il camerino 7"]
   d7["d7: La botola del palco"]
-  c7["c7: Dalla"]
+  c7["c7: Rina"]
   d8["d8: Il tetto del teatro"]
   c8["c8: L'imboscata di Mako"]
   c9["c9: Sotto il sipario"]
@@ -51,7 +51,7 @@ flowchart TD
   m4["m4: Il ballatoio"]
   m5["m5: Il sipario"]
   e1(["e1: La famiglia ritrovata"])
-  e2(["e2: Il prezzo di Dalla"])
+  e2(["e2: Il prezzo di Rina"])
   e3(["e3: La chiave di Mako"])
   e4(["e4: Il silenzio del teatro"])
   e5(["e5: Flatline sul palcoscenico"])
@@ -138,13 +138,13 @@ Deviazione. 20:00, Officina, Little Kabuki.
 | | Scelta | Va a | Acid Rain |
 |---|---|---|---|
 | A | Prepara l'attrezzatura e parti per il Teatro Hanami | `c2` Il vicolo dei lampioni | 0% |
-| B | Rispondi a Dalla e chiedile cosa vuole | `d1` La telefonata di Dalla | +5% |
-| C | Traccia la chiamata di Dalla con il deck | `c2` Il vicolo dei lampioni | -5% |
+| B | Rispondi a Rina e chiedile cosa vuole | `d1` La telefonata di Rina | +5% |
+| C | Traccia la chiamata di Rina con il deck | `c2` Il vicolo dei lampioni | -5% |
 | D | Aspetta un'altra ora per essere più preparata | `c1` Il messaggio nascosto | +5% |
 | 10 | *Successo critico* | `m1` Il venditore di castagne | -15% |
-| 1 | *Fallimento critico* | `d1` La telefonata di Dalla | +10% |
+| 1 | *Fallimento critico* | `d1` La telefonata di Rina | +10% |
 
-### `d1` La telefonata di Dalla
+### `d1` La telefonata di Rina
 
 Deviazione. 20:15, Officina, Little Kabuki.
 
@@ -153,7 +153,7 @@ Deviazione. 20:15, Officina, Little Kabuki.
 | A | Dille di aspettare al teatro e prosegui | `c2` Il vicolo dei lampioni | 0% |
 | B | Riaggancia senza rispondere | `c2` Il vicolo dei lampioni | -5% |
 | C | Chiedi a Teo di raggiungerti | `d2` Il posto di blocco dei Claws | +5% |
-| D | Rimani in linea e fatti spiegare tutto | `d1` La telefonata di Dalla | +5% |
+| D | Rimani in linea e fatti spiegare tutto | `d1` La telefonata di Rina | +5% |
 | 10 | *Successo critico* | `m1` Il venditore di castagne | -15% |
 | 1 | *Fallimento critico* | `d2` Il posto di blocco dei Claws | +10% |
 
@@ -300,7 +300,7 @@ Deviazione. 23:40, Palcoscenico, Teatro Hanami.
 | 10 | *Successo critico* | `c8` L'imboscata di Mako | -25% |
 | 1 | *Fallimento critico* | `m3` I manifesti | +10% |
 
-### `c7` Dalla
+### `c7` Rina
 
 Deviazione. 00:00, Palcoscenico, Teatro Hanami.
 
@@ -309,7 +309,7 @@ Deviazione. 00:00, Palcoscenico, Teatro Hanami.
 | A | Chiedile perché l'ha fatto | `c8` L'imboscata di Mako | 0% |
 | B | Ascolta la voce di Mira fino in fondo prima di rispondere | `c8` L'imboscata di Mako | -5% |
 | C | Puntale la pistola contro | `d6` Teo dietro il fondale | +10% |
-| D | Resta in silenzio e aspetta che continui | `c7` Dalla | +5% |
+| D | Resta in silenzio e aspetta che continui | `c7` Rina | +5% |
 | 10 | *Successo critico* | `m4` Il ballatoio | -25% |
 | 1 | *Fallimento critico* | `d8` Il tetto del teatro | +10% |
 
@@ -332,7 +332,7 @@ Deviazione. 00:30, Platea, Teatro Hanami.
 
 | | Scelta | Va a | Acid Rain |
 |---|---|---|---|
-| A | Metti Dalla alle tue spalle e affronta Mako | `m4` Il ballatoio | 0% |
+| A | Metti Rina alle tue spalle e affronta Mako | `m4` Il ballatoio | 0% |
 | B | Hackera le armi dei Claws | `m4` Il ballatoio | -10% |
 | C | Spara a Mako | `d8` Il tetto del teatro | +10% |
 | D | Cerca una via di fuga dietro il palco | `c8` L'imboscata di Mako | +5% |
@@ -345,7 +345,7 @@ Deviazione. 00:50, Palcoscenico, Teatro Hanami.
 
 | | Scelta | Va a | Acid Rain |
 |---|---|---|---|
-| A | Porta Dalla e Teo nella botola e fuggi | `m5` Il sipario | 0% |
+| A | Porta Rina e Teo nella botola e fuggi | `m5` Il sipario | 0% |
 | B | Fai cadere il sipario sui Claws | `m5` Il sipario | -5% |
 | C | Resta sul palco e parla con Mako | `d7` La botola del palco | +5% |
 | D | Spegni le luci del teatro | `c9` Sotto il sipario | +5% |
@@ -358,8 +358,8 @@ Deviazione. 01:20, Palcoscenico, Teatro Hanami.
 
 | | Scelta | Va a | Acid Rain |
 |---|---|---|---|
-| A | Perdona Dalla e trasmetti la confessione per chiudere con Mako | `e1` La famiglia ritrovata | 0% |
-| B | Consegna Dalla a Mako in cambio della tua libertà | `e2` Il prezzo di Dalla | 0% |
+| A | Perdona Rina e trasmetti la confessione per chiudere con Mako | `e1` La famiglia ritrovata | 0% |
+| B | Consegna Rina a Mako in cambio della tua libertà | `e2` Il prezzo di Rina | 0% |
 | C | Scambia la chiave con Mako per proteggere Teo | `e3` La chiave di Mako | 0% |
 | D | Lascia il teatro senza decidere | `e4` Il silenzio del teatro | 0% |
 | 10 | *Successo critico* | `e1` La famiglia ritrovata | -25% |
@@ -397,11 +397,11 @@ Deviazione. 23:45, Retropalco, Teatro Hanami.
 
 | | Scelta | Va a | Acid Rain |
 |---|---|---|---|
-| A | Studia i manifesti e cerca altri messaggi | `c7` Dalla | 0% |
-| B | Strappa il manifesto con la scritta | `c7` Dalla | +5% |
+| A | Studia i manifesti e cerca altri messaggi | `c7` Rina | 0% |
+| B | Strappa il manifesto con la scritta | `c7` Rina | +5% |
 | C | Scatta una foto con l'Agent | `d6` Teo dietro il fondale | +5% |
 | D | Resta a guardare in silenzio | `m3` I manifesti | +5% |
-| 10 | *Successo critico* | `c7` Dalla | -15% |
+| 10 | *Successo critico* | `c7` Rina | -15% |
 | 1 | *Fallimento critico* | `d6` Teo dietro il fondale | +10% |
 
 ### `m4` Il ballatoio
@@ -435,7 +435,7 @@ Deviazione. 01:10, Palcoscenico, Teatro Hanami.
 | Id | Tipo | Titolo |
 |---|---|---|
 | `e1` | ideale | La famiglia ritrovata |
-| `e2` | alternativo | Il prezzo di Dalla |
+| `e2` | alternativo | Il prezzo di Rina |
 | `e3` | alternativo | La chiave di Mako |
 | `e4` | alternativo | Il silenzio del teatro |
 | `e5` | tragico | Flatline sul palcoscenico |

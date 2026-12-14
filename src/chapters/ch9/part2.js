@@ -45,7 +45,7 @@ d8: { t: "La facciata", time: "10:50", loc: "Torre Orbital, facciata",
  cf: ["Il cavo cede di scatto. Precipiti di un piano e ti aggrappi a un davanzale.", "d8", 10] },
 
 c9: { t: "Il tetto", time: "11:20", loc: "Tetto, Torre Orbital",
- txt: `Sul tetto, Voigt aspetta con le braccia incrociate. Dietro di lei, gli elicotteri sono in assetto di decollo. Ravel è accanto a te, con il cristallo in mano. Teo e Dalla, in basso, tengono il furgone acceso.\n\n«Consegnami il cuore,» dice Voigt. «E ti lascio andare, tutti e tre. Nessuno saprà mai cosa è successo qui.»\n\nSotto i tuoi piedi, il Pettine pulsa. Nel cristallo, Mira ti guarda.`,
+ txt: `Sul tetto, Voigt aspetta con le braccia incrociate. Dietro di lei, gli elicotteri sono in assetto di decollo. Ravel è accanto a te, con il cristallo in mano. Teo e Rina, in basso, tengono il furgone acceso.\n\n«Consegnami il cuore,» dice Voigt. «E ti lascio andare, tutti e tre. Nessuno saprà mai cosa è successo qui.»\n\nSotto i tuoi piedi, il Pettine pulsa. Nel cristallo, Mira ti guarda.`,
  ch: [["Corri verso il bordo e salta sul furgone", "c10", 0, "Salti. Il telo di gomma ti assorbe, e il furgone parte tra i fumi degli scarichi."],
       ["Spegni il Pettine con la chiave d'argento", "c10", -5, "La chiave gira. Il Pettine emette un sospiro lungo e si spegne, uno dopo l'altro, in tutti i nodi del NET."],
       ["Consegna il cristallo a Voigt", "d8", 10, "Voigt prende il cristallo. «Brava ragazza,» dice. E ordina ai suoi di spararti."],
@@ -54,11 +54,11 @@ c9: { t: "Il tetto", time: "11:20", loc: "Tetto, Torre Orbital",
  cf: ["Gli elicotteri accendono i riflettori. Una luce bianca ti schiaccia a terra.", "d8", 10] },
 
 c10: { t: "La scelta del Coro", time: "12:10", loc: "Molo vecchio, Pacifica",
- txt: `Il furgone si ferma sul vecchio molo di Pacifica, dove nessuno viene più. Il mare è grigio, l'aria sa di sale e di ruggine. In mano hai il cristallo, un po' più caldo di prima.\n\nIn mezzo al cristallo, due luci: una azzurra e piccola, Mira; e centinaia di fili d'argento, il Coro. Teo e Dalla ti aspettano alle spalle. Ravel guarda il mare.\n\n«Decidi tu,» dice Mira con una voce serena. «Qualunque cosa sceglierai, sarà giusta.»`,
+ txt: `Il furgone si ferma sul vecchio molo di Pacifica, dove nessuno viene più. Il mare è grigio, l'aria sa di sale e di ruggine. In mano hai il cristallo, un po' più caldo di prima.\n\nIn mezzo al cristallo, due luci: una azzurra e piccola, Mira; e centinaia di fili d'argento, il Coro. Teo e Rina ti aspettano alle spalle. Ravel guarda il mare.\n\n«Decidi tu,» dice Mira con una voce serena. «Qualunque cosa sceglierai, sarà giusta.»`,
  ch: [["Libera il Coro e Mira nel NET aperto", "e1", 0, "Rompi il cristallo con la chiave d'argento. Centinaia di luci si sollevano nel cielo, e tra loro un filo azzurro ti sfiora la guancia."],
       ["Nascondi Mira e tienila con te", "e2", 0, "Il cristallo si ritira in un modulo piccolo. Mira vive, ma il Coro resta chiuso, per ora."],
       ["Consegna il cristallo a Ravel in cambio di Elia", "e3", 0, "Ravel prende il cristallo con le due mani. «Grazie,» dice. Poi si allontana verso il mare senza voltarsi."],
       ["Lascia che Mira cancelli il Pettine con la sua firma", "e4", 0, "Mira sorride. «Va bene,» dice. E la sua luce si spegne, mentre il Pettine si dissolve in tutti i nodi."]],
  cs: ["Il Coro canta una sola nota, lunga e luminosa. E dal mare, come una risposta, arriva un'altra voce, che dice il tuo nome.", "e1", -25],
- cf: ["Un colpo di fucile spezza l'aria. Dalla grida, Teo ti afferra e ti trascina dietro il furgone.", "e5", 10] }
+ cf: ["Un colpo di fucile spezza l'aria. Rina grida, Teo ti afferra e ti trascina dietro il furgone.", "e5", 10] }
 });

@@ -36,7 +36,7 @@ m4: { t: "La stanza dell'ostaggio", time: "02:48", loc: "Torre Ostrander, piano 
  cf: ["La porta si chiude alle tue spalle. Un gas anestetico comincia a salire.", "d6", 10] },
 
 m5: { t: "Il messaggio di Teo", time: "03:35", loc: "Tetto, Downtown",
- txt: `Sul tetto del palazzo accanto alla torre, il tuo Agent squilla: Teo, con la voce rotta dal vento. «Ti vedo. Sei in vantaggio. Dalla ti aspetta, ma non è sola.»\n\nSotto di te, le squadre della Meridian stanno ancora cercando. Davanti, due scale e una passerella.`,
+ txt: `Sul tetto del palazzo accanto alla torre, il tuo Agent squilla: Teo, con la voce rotta dal vento. «Ti vedo. Sei in vantaggio. Rina ti aspetta, ma non è sola.»\n\nSotto di te, le squadre della Meridian stanno ancora cercando. Davanti, due scale e una passerella.`,
  ch: [["Prendi la scala che Teo ti indica", "c10", 0, "Scendi sul lato est. La scala è bagnata, ma nessuno sa che sei lì."],
       ["Chiama Teo e chiedigli cosa intende per «non è sola»", "c10", 5, "Teo ti spiega: un cecchino, forse due. La sua voce trema. Hai perso un minuto."],
       ["Prendi la passerella centrale", "d8", 5, "La passerella dondola. Sotto, i droni cominciano a muoversi."],

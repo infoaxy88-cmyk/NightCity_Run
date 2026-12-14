@@ -36,13 +36,13 @@ m4: { t: "La scala antincendio", time: "11:00", loc: "Torre Orbital, scala",
  cf: ["Una porta si spalanca, e un cecchino ti punta il mirino sul petto.", "d8", 10] },
 
 m5: { t: "Il lungomare", time: "11:50", loc: "Pacifica, lungomare",
- txt: `Il furgone corre lungo il lungomare di Pacifica, con il mare grigio a destra e le ville a sinistra. Teo guida in silenzio, Dalla ti stringe la mano. Ravel, sul sedile posteriore, ha il cristallo in grembo.\n\nIl cristallo canta, piano, una melodia che non riconosci. È il Coro. Sta aspettando la tua decisione.`,
+ txt: `Il furgone corre lungo il lungomare di Pacifica, con il mare grigio a destra e le ville a sinistra. Teo guida in silenzio, Rina ti stringe la mano. Ravel, sul sedile posteriore, ha il cristallo in grembo.\n\nIl cristallo canta, piano, una melodia che non riconosci. È il Coro. Sta aspettando la tua decisione.`,
  ch: [["Ascolta il Coro e lascialo parlare", "c10", 0, "Il Coro ti parla con cento voci insieme: «Liberaci, ma non da sole. Vogliamo andare con lei.»"],
       ["Chiedi consiglio a Ravel", "c10", 5, "Ravel risponde: «Io ho già deciso, Nox. Lasciami cercare Elia e il resto lo decidi tu.»"],
       ["Spegni il cristallo per un attimo", "d8", 5, "Il cristallo si spegne. Le voci si lamentano, e il furgone sbanda."],
       ["Fermati sul ciglio della strada", "m5", 5, "Il furgone si ferma. Il motore ansima, il mare si increspa."]],
  cs: ["Il mare davanti al furgone si apre in un fascio di luce: il Coro indica la strada del vecchio molo.", "c10", -20],
- cf: ["Un colpo di fucile spezza il lunotto posteriore. Dalla grida.", "d8", 10] }
+ cf: ["Un colpo di fucile spezza il lunotto posteriore. Rina grida.", "d8", 10] }
 });
 (function () {
   const map = { c3: "m1", c5: "m2", c7: "m3", c9: "m4", c10: "m5" };

@@ -1,7 +1,7 @@
 Object.assign(SCENES, {
 c5: { t: "L'hangar bianco", time: "05:40", loc: "Stazione Aurora, hangar",
  txt: `L'hangar è silenzioso e freddo, pieno di pannelli ormai spenti. Sul pavimento, lettini di metallo allineati in file, ognuno con un casco sottile e un paio di cinghie di cuoio. Sui muri, fotografie sbiadite di persone che sorridono con un numero scritto sul petto.\n\nIn fondo, un portellone d'acciaio con un lettore. Sopra, una targa: ARCHIVIO, ACCESSO CONSENTITO AL PERSONALE DEL PROGETTO LETE.`,
- ch: [["Prova il codice trovato sul disco di Lete", "c6", 0, "Il lettore lampeggia di verde. Il portellone scivola di lato con un lungo sospiro."],
+ ch: [["Prova il codice trovato sul disco di Aster", "c6", 0, "Il lettore lampeggia di verde. Il portellone scivola di lato con un lungo sospiro."],
       ["Hackera il lettore con il deck", "c6", -5, "Il deck capisce lo schema del lettore in dieci secondi e lo riscrive. Il portellone si apre senza un suono."],
       ["Controlla i lettini e le fotografie", "d5", 5, "Nelle foto vedi volti giovani e uno sguardo che conosci. Una di loro ha i tuoi occhi."],
       ["Forza il portellone con una sbarra", "d5", 10, "La sbarra cede e il portellone si spalanca con un clangore. Per un attimo, ogni luce dell'hangar si accende."]],

@@ -152,7 +152,7 @@ details.diary summary { cursor: pointer; font-size: .85rem; }
 <canvas id="rain" aria-hidden="true"></canvas>
 <div class="app">
   <header class="top">
-    <div class="brand"><h1>NIGHT CITY<span>RUN</span></h1><p>Capitolo 4 &middot; L'istituto Lete</p></div>
+    <div class="brand"><h1>NIGHT CITY<span>RUN</span></h1><p>Capitolo 4 &middot; L'istituto Aster</p></div>
     <div class="tbtns"><a class="ghost" id="hub" href="index.html">Selezione Capitoli</a><button class="ghost" id="restart" type="button">Ricomincia</button></div>
   </header>
   <section class="gauge" aria-label="Acid Rain">
@@ -185,7 +185,7 @@ const ART = (function () {
     if (/^officina/.test(l)) return "workshop";
     if (/facciata del teatro|^teatro hanami$|teatro hanami, ingresso/.test(l)) return "hanami";
     if (has(/teatro|palcoscenico|platea|retropalco|camerino|foyer|sipario|ballatoio|biglietteria/) && !/tetto/.test(l)) return "theater";
-    if (has(/clinica|istituto lete, (atrio|ala|corridoio|piano|giardino)|terapie|stanza 17/)) return "clinic";
+    if (has(/clinica|istituto aster, (atrio|ala|corridoio|piano|giardino)|terapie|stanza 17/)) return "clinic";
     if (has(/metro|stazione del molo|treno|vagone|binario/)) return "metro";
     if (/^faro, molo|^molo 17|vicino al molo 17/.test(l)) return "faro";
     if (/faro, (interno|sesto)/.test(l)) return "interior";
@@ -195,7 +195,7 @@ const ART = (function () {
     if (has(/magazzino|hangar|caveau|dormitor|sottosuolo|tunnel|sala controllo|corridoio|scala|vano|cantina|seminterrato|rifugio|cucina|ufficio|attico|ala privata|ingresso di servizio/)) return "interior";
     if (has(/molo 9|vicoli del molo/)) return "harbor9";
     if (has(/torre|lobby|redwood|kessler|galleria|piano \d|corporate|downtown|salone|boutique|ostrander|cancello della torre|ascensore/)) return "tower";
-    if (has(/scogliera|pacifica|spiaggia|lungomare|porticciolo|costa|pescator|molo vecchio|sentiero|istituto lete/)) return "seaside";
+    if (has(/scogliera|pacifica|spiaggia|lungomare|porticciolo|costa|pescator|molo vecchio|sentiero|istituto aster/)) return "seaside";
     if (has(/badlands|deserto|duna|pozzo|aurora|santo domingo|campo/)) return "desert";
     if (has(/molo|porto|container|banchina|gru|watson/)) return "harbor";
     return "street";
@@ -536,7 +536,7 @@ const ART = (function () {
 
 Object.assign(SCENES, {
 c1: { t: "La strada della costa", time: "18:30", loc: "Strada costiera, verso Pacifica",
- txt: `Sei mesi dopo la torre, Night City ti sembra una stanza troppo piccola. Il biglietto di Dalla porta un solo indirizzo: Istituto Lete, Pacifica. Una clinica del sonno sulla scogliera, frequentata da gente che può permettersi di dimenticare.\n\nSei in macchina da tre ore. A sinistra l'oceano è color piombo, a destra le colline sono già nere. Davanti a te, un posto di blocco della Guardia Costiera con una sbarra bassa e un cartello: «Pedaggio e controllo documenti.»\n\nLa pioggia acida qui arriva dal mare, e si sente.`,
+ txt: `Sei mesi dopo la torre, Night City ti sembra una stanza troppo piccola. Il biglietto di Rina porta un solo indirizzo: Istituto Aster, Pacifica. Una clinica del sonno sulla scogliera, frequentata da gente che può permettersi di dimenticare.\n\nSei in macchina da tre ore. A sinistra l'oceano è color piombo, a destra le colline sono già nere. Davanti a te, un posto di blocco della Guardia Costiera con una sbarra bassa e un cartello: «Pedaggio e controllo documenti.»\n\nLa pioggia acida qui arriva dal mare, e si sente.`,
  ch: [["Passa il controllo con i documenti di copertura e prosegui", "c2", 0, "L'agente scansiona la tua carta, ti augura buona serata e alza la sbarra. Hai un nome nuovo e una scusa credibile: una settimana di riposo."],
       ["Paga il pedaggio in contanti e non lasciare traccia", "d1", 5, "L'agente tiene la banconota un po' troppo a lungo. Poi scrive qualcosa sul tablet e ti fa cenno di accostare."],
       ["Aggira il posto di blocco per una strada sterrata", "c2", -5, "Svolti su una strada di ghiaia, i fari spenti. Dopo dieci minuti il mare ti riaccompagna alla strada principale, oltre il blocco."],
@@ -554,12 +554,12 @@ d1: { t: "Il controllo costiero", time: "18:50", loc: "Posto di blocco, Pacifica
  cf: ["Il collega trova la pistola nel doppio fondo. Il tono dell'agente diventa molto formale.", "d3", 10] },
 
 c2: { t: "Hotel Costa Dorata", time: "19:40", loc: "Lungomare, Pacifica",
- txt: `Pacifica è una città sbiadita: palme che sembrano plastica, hotel con le facciate scrostate dal sale, un lungomare dove la gente passeggia con la mascherina contro la pioggia. A nord, sulla scogliera, le luci bianche dell'Istituto Lete.\n\nLa receptionist del Costa Dorata ti consegna la chiave con un sorriso troppo largo. Tra i fogli sul banco vedi un volantino: «Lete: dimenticare è un diritto.»\n\nHai una sola sera per decidere come entrare.`,
+ txt: `Pacifica è una città sbiadita: palme che sembrano plastica, hotel con le facciate scrostate dal sale, un lungomare dove la gente passeggia con la mascherina contro la pioggia. A nord, sulla scogliera, le luci bianche dell'Istituto Aster.\n\nLa receptionist del Costa Dorata ti consegna la chiave con un sorriso troppo largo. Tra i fogli sul banco vedi un volantino: «Aster: dimenticare è un diritto.»\n\nHai una sola sera per decidere come entrare.`,
  ch: [["Sali in camera, studia l'Istituto dalla finestra e prepara il piano", "c3", 0, "Dalla finestra, a tre chilometri, vedi la scogliera, il cancello, le telecamere. Segni gli orari dei furgoni di consegna."],
-      ["Ascolta le chiacchiere al bar dell'hotel", "c3", -5, "Una cameriera ti racconta che i pazienti di Lete vanno e vengono con i pigiami, e non ricordano mai dove sono stati."],
+      ["Ascolta le chiacchiere al bar dell'hotel", "c3", -5, "Una cameriera ti racconta che i pazienti di Aster vanno e vengono con i pigiami, e non ricordano mai dove sono stati."],
       ["Vai subito in spiaggia a osservare la clinica da vicino", "d2", 5, "Cammini sulla riva con le scarpe in mano. A metà strada incroci un uomo che ti guarda troppo a lungo."],
       ["Resta in camera e dormi un po'", "c2", 5, "Dormi un'ora, forse due. Fuori, il vento aumenta e il mare comincia a sbattere sulla scogliera."]],
- cs: ["Nel bar incontri un ex infermiere di Lete che ti vende una planimetria interna per cento eddies.", "c4", -20],
+ cs: ["Nel bar incontri un ex infermiere di Aster che ti vende una planimetria interna per cento eddies.", "c4", -20],
  cf: ["Qualcuno ha frugato nella tua camera mentre eri fuori. Il deck non c'è più.", "d2", 10] },
 
 d2: { t: "L'uomo della spiaggia", time: "20:30", loc: "Spiaggia di Pacifica",
@@ -572,7 +572,7 @@ d2: { t: "L'uomo della spiaggia", time: "20:30", loc: "Spiaggia di Pacifica",
  cf: ["L'uomo urla una parola in codice. Dalla scogliera si accende un riflettore.", "d3", 10] },
 
 c3: { t: "La scogliera", time: "21:30", loc: "Sentiero sulla scogliera, Pacifica",
- txt: `L'Istituto Lete è un edificio bianco a gradoni, con vetrate sul mare e una luce interna che non cambia mai. Il cancello è presidiato da due guardie in divisa chiara. Ai lati, sul bordo della scogliera, corre un muro basso con filo spinato.\n\nIl vento porta il rumore delle onde e un odore dolciastro, come di disinfettante e di lavanda finta.`,
+ txt: `L'Istituto Aster è un edificio bianco a gradoni, con vetrate sul mare e una luce interna che non cambia mai. Il cancello è presidiato da due guardie in divisa chiara. Ai lati, sul bordo della scogliera, corre un muro basso con filo spinato.\n\nIl vento porta il rumore delle onde e un odore dolciastro, come di disinfettante e di lavanda finta.`,
  ch: [["Presentati al cancello come nuova paziente", "c4", 0, "La guardia consulta una lista, fa una telefonata e ti lascia passare. Nell'atrio ti aspetta una donna con un camice color sabbia."],
       ["Entra dal retro seguendo il furgone delle consegne", "c4", -5, "Il furgone entra dal cancello laterale. Ti infili sotto il telone e scendi nel magazzino senza che nessuno ti veda."],
       ["Scala la scogliera e arriva dal mare", "d3", 5, "La roccia è scivolosa e corrosa dall'acido. A metà salita senti un faro girare sopra di te."],
@@ -589,16 +589,16 @@ d3: { t: "Sirene sulla scogliera", time: "21:50", loc: "Scogliera, Pacifica",
  cs: ["Un'onda altissima spegne i fari e copre ogni traccia. Quando la schiuma si ritira, sei già sul cancello laterale.", "c4", -20],
  cf: ["Scivoli sulla roccia, il piede si incastra, e cadi nell'acqua gelida. Il deck sussulta.", "c3", 10] },
 
-c4: { t: "Accoglienza", time: "22:10", loc: "Istituto Lete, atrio",
+c4: { t: "Accoglienza", time: "22:10", loc: "Istituto Aster, atrio",
  txt: `La donna in camice si presenta come la dottoressa Anwar. Ti porge un tablet con un modulo: nome, consenso, firma. L'atrio è silenzioso e pieno di luce bianca; sui divani, pazienti con occhi vuoti e sorrisi gentili.\n\n«Prima di iniziare,» dice la dottoressa, «dobbiamo fare una breve scansione cognitiva. Solo per essere certi che lei sia idonea.»\n\nSe ti sottoponi alla scansione, scopriranno chi sei. Se la rifiuti, sospetteranno di te.`,
  ch: [["Accetta, ma con il deck disturba lo scanner", "c5", 0, "Mentre lo scanner ti legge, il deck gli restituisce un profilo falso: una donna stanca, senza troppi ricordi da perdere."],
       ["Rifiuta con grazia e chiedi un colloquio con il direttore", "c5", 5, "La dottoressa sorride a denti stretti. «Il dottor Voss riceve solo dopo la scansione.» Ma ti fa strada lo stesso."],
       ["Colpisci la dottoressa e prendi il suo badge", "d4", 10, "La dottoressa cade senza un grido. Il badge è tuo, ma le telecamere dell'atrio hanno visto tutto."],
       ["Chiedi un po' di tempo per pensarci", "c4", 5, "La dottoressa annuisce e ti offre un tè. Ogni minuto che passi in atrio è un minuto in cui nessuno ti perde di vista."]],
- cs: ["La dottoressa Anwar abbassa la voce: «Lei è qui per Dalla, vero? Ha bisogno di aiuto.» Ti porta nell'ala riservata.", "c6", -25],
+ cs: ["La dottoressa Anwar abbassa la voce: «Lei è qui per Rina, vero? Ha bisogno di aiuto.» Ti porta nell'ala riservata.", "c6", -25],
  cf: ["Lo scanner si illumina di rosso. Una porta si chiude alle tue spalle.", "d4", 10] },
 
-d4: { t: "Il corridoio bianco", time: "22:30", loc: "Istituto Lete, ala ovest",
+d4: { t: "Il corridoio bianco", time: "22:30", loc: "Istituto Aster, ala ovest",
  txt: `Un corridoio senza finestre, con luci a soffitto che pulsano piano. Dietro di te, passi pesanti e voci basse. Davanti, una porta a vetro con un lettore.\n\nUn gas dolciastro filtra dalle prese d'aria. Chi lo respira, dimentica. Hai pochi secondi prima che ti tocchi.`,
  ch: [["Trattieni il fiato e corri alla porta", "c5", 0, "Tieni il respiro mentre passi sotto le prese d'aria. Il lettore accetta il badge. Sei dentro, e ti ricordi ancora il tuo nome."],
       ["Metti fuori uso le prese d'aria con il deck", "c5", -10, "Il deck blocca la ventilazione. Il gas si arresta a metà corridoio, e le guardie dietro di te cominciano a tossire."],
@@ -609,17 +609,17 @@ d4: { t: "Il corridoio bianco", time: "22:30", loc: "Istituto Lete, ala ovest",
 });
 
 Object.assign(SCENES, {
-c5: { t: "L'ala del sonno", time: "22:40", loc: "Istituto Lete, ala est",
+c5: { t: "L'ala del sonno", time: "22:40", loc: "Istituto Aster, ala est",
  txt: `Corridoi circolari con porte numerate, ognuna con un oblò. Dietro il vetro, pazienti sdraiati con caschi sottili sulla fronte, immobili come bambole. Un'infermiera passa con un carrello senza guardarti.\n\nSull'elenco appeso al muro leggi un nome in stampatello: DALLA R. Stanza 17, piano inferiore. L'ascensore ha un lettore, la scala ha una guardia che sonnecchia.`,
  ch: [["Prendi l'ascensore con il badge della dottoressa", "c6", 0, "Il lettore lampeggia e l'ascensore scende in silenzio. Il piano inferiore ha l'odore di sale e di plastica nuova."],
       ["Passa dalla scala e supera la guardia", "c6", -5, "Scivoli accanto alla guardia che russa piano. Scendi i gradini in punta di piedi, con il cuore che batte forte."],
-      ["Apri le porte dei pazienti per vedere se c'è Dalla", "d7", 5, "Una paziente si sveglia e ti sorride come a una vecchia amica. Ti chiede chi sei, e poi di nuovo, e di nuovo."],
+      ["Apri le porte dei pazienti per vedere se c'è Rina", "d7", 5, "Una paziente si sveglia e ti sorride come a una vecchia amica. Ti chiede chi sei, e poi di nuovo, e di nuovo."],
       ["Aspetta che l'infermiera sparisca", "c5", 5, "Aspetti dietro un pilastro. L'infermiera torna due volte, e ogni volta ti sfiora a un passo."]],
  cs: ["Un paziente in pigiama ti prende per mano e ti accompagna, senza una parola, davanti alla stanza 17.", "c6", -25],
  cf: ["Un allarme di fuga scatta da un casco: un paziente ti ha riconosciuta e grida un nome che non è il tuo.", "d6", 10] },
 
-d6: { t: "Gas dolce", time: "23:00", loc: "Istituto Lete, corridoio di servizio",
- txt: `Le prese d'aria sibilano. Il gas dolce di Lete riempie il corridoio a ondate, e le guardie in fondo indossano maschere. Ogni respiro ti toglie qualcosa: il nome di una via, il volto di un amico.\n\nUn blocco di cemento ti separa dalla porta di servizio. Hai pochi respiri per decidere.`,
+d6: { t: "Gas dolce", time: "23:00", loc: "Istituto Aster, corridoio di servizio",
+ txt: `Le prese d'aria sibilano. Il gas dolce di Aster riempie il corridoio a ondate, e le guardie in fondo indossano maschere. Ogni respiro ti toglie qualcosa: il nome di una via, il volto di un amico.\n\nUn blocco di cemento ti separa dalla porta di servizio. Hai pochi respiri per decidere.`,
  ch: [["Trattieni il fiato e corri verso la porta", "c6", 0, "Corri con i polmoni in fiamme. La porta cede alla spallata e l'aria fredda delle scale ti sveglia di colpo."],
       ["Spegni la ventilazione con il deck", "c6", -10, "Il deck blocca le pompe. Il gas si ferma, e le guardie con le maschere si guardano senza capire."],
       ["Copriti con un panno bagnato e combatti", "d6", 10, "Colpisci alla cieca nel fumo dolce. Due guardie cadono, ma il panno non basta e un velo ti scende sugli occhi."],
@@ -627,25 +627,25 @@ d6: { t: "Gas dolce", time: "23:00", loc: "Istituto Lete, corridoio di servizio"
  cs: ["Una finestra di servizio si rompe da sola e il vento del mare porta via il gas. Respiri a fondo.", "c6", -20],
  cf: ["Respiri troppo. Per un attimo non sai più dove ti trovi, e le guardie ti sono già addosso.", "c6", 10] },
 
-c6: { t: "Stanza 17", time: "23:15", loc: "Istituto Lete, piano inferiore",
- txt: `La stanza 17 è bianca, con un letto, una finestra finta e un casco sottile appeso al muro. Dalla è seduta sul bordo del letto, in pigiama, con i capelli sciolti e lo sguardo di chi cerca una parola.\n\n«Ti conosco?» chiede. «Hai un viso familiare. Forse ti ho già vista in sogno.»\n\nNon ricorda niente. Hai davanti la donna che ti ha mentito, salvata e dimenticata dal suo stesso rimedio. Su un tablet sul comodino c'è un nome: Dott. Imre Voss, ufficio al piano superiore.`,
- ch: [["Siediti accanto a lei e raccontale chi è", "c7", 0, "Le racconti piano il molo, la torre, il ponte. Dalla ascolta senza muoversi, poi stringe la tua mano. «Portami da lui,» dice. «Ho qualcosa da riprendermi.»"],
-      ["Collega il deck al suo casco per recuperare i ricordi", "c7", -5, "Il casco ronza. Dalla chiude gli occhi e sussurra un nome: «Voss.» Poi uno scorcio le attraversa il viso e capisce di sapere la strada."],
-      ["Prendila e portala subito fuori", "d8", 10, "La prendi per un braccio e la porti nel corridoio. Dalla ti segue docile, ma gli allarmi sono già scattati."],
-      ["Chiedile dove tiene gli archivi di Voss", "c6", 5, "Dalla si guarda le mani e non risponde. Ogni minuto in cui il suo sguardo vaga è un minuto perso."]],
- cs: ["Il casco si accende da solo e Dalla ricorda tutto in un attimo. «Nox,» dice. «Hai perso tempo a venirmi a cercare.»", "c7", -25],
+c6: { t: "Stanza 17", time: "23:15", loc: "Istituto Aster, piano inferiore",
+ txt: `La stanza 17 è bianca, con un letto, una finestra finta e un casco sottile appeso al muro. Rina è seduta sul bordo del letto, in pigiama, con i capelli sciolti e lo sguardo di chi cerca una parola.\n\n«Ti conosco?» chiede. «Hai un viso familiare. Forse ti ho già vista in sogno.»\n\nNon ricorda niente. Hai davanti la donna che ti ha mentito, salvata e dimenticata dal suo stesso rimedio. Su un tablet sul comodino c'è un nome: Dott. Imre Voss, ufficio al piano superiore.`,
+ ch: [["Siediti accanto a lei e raccontale chi è", "c7", 0, "Le racconti piano il molo, la torre, il ponte. Rina ascolta senza muoversi, poi stringe la tua mano. «Portami da lui,» dice. «Ho qualcosa da riprendermi.»"],
+      ["Collega il deck al suo casco per recuperare i ricordi", "c7", -5, "Il casco ronza. Rina chiude gli occhi e sussurra un nome: «Voss.» Poi uno scorcio le attraversa il viso e capisce di sapere la strada."],
+      ["Prendila e portala subito fuori", "d8", 10, "La prendi per un braccio e la porti nel corridoio. Rina ti segue docile, ma gli allarmi sono già scattati."],
+      ["Chiedile dove tiene gli archivi di Voss", "c6", 5, "Rina si guarda le mani e non risponde. Ogni minuto in cui il suo sguardo vaga è un minuto perso."]],
+ cs: ["Il casco si accende da solo e Rina ricorda tutto in un attimo. «Nox,» dice. «Hai perso tempo a venirmi a cercare.»", "c7", -25],
  cf: ["La porta si chiude alle tue spalle. Una voce calma dall'altoparlante: «Benvenuta, signora Nox.»", "d7", 10] },
 
-d7: { t: "La memoria di Dalla", time: "23:30", loc: "Istituto Lete, piano inferiore",
- txt: `Dalla ti guarda e per un istante non c'è paura, ma una vertigine. Tiene le mani sul viso e mormora cose che non sono parole: nomi, date, indirizzi, un odore di tè. Ricorda a pezzi, e ogni pezzo la ferisce.\n\nSe la spingi, ricorderà il necessario per aiutarti. Se la lasci stare, resterà un fantasma. Dietro la porta, passi di guardie.`,
- ch: [["Aiutala con calma, una memoria alla volta", "c7", -5, "Le parli piano, un pezzo alla volta. Dalla ritrova il tuo nome, poi quello di Teo. «Andiamo da Voss,» dice."],
-      ["Forzala a ricordare il codice dell'archivio", "c7", 5, "«Pensa!» insisti. Dalla piange, poi urla un numero. Lo ha ricordato, ma ha perso qualcosa di più importante."],
+d7: { t: "La memoria di Rina", time: "23:30", loc: "Istituto Aster, piano inferiore",
+ txt: `Rina ti guarda e per un istante non c'è paura, ma una vertigine. Tiene le mani sul viso e mormora cose che non sono parole: nomi, date, indirizzi, un odore di tè. Ricorda a pezzi, e ogni pezzo la ferisce.\n\nSe la spingi, ricorderà il necessario per aiutarti. Se la lasci stare, resterà un fantasma. Dietro la porta, passi di guardie.`,
+ ch: [["Aiutala con calma, una memoria alla volta", "c7", -5, "Le parli piano, un pezzo alla volta. Rina ritrova il tuo nome, poi quello di Teo. «Andiamo da Voss,» dice."],
+      ["Forzala a ricordare il codice dell'archivio", "c7", 5, "«Pensa!» insisti. Rina piange, poi urla un numero. Lo ha ricordato, ma ha perso qualcosa di più importante."],
       ["Lasciala qui e va' da sola", "c7", 0, "La lasci seduta a fissare il muro. Il suo sguardo ti segue fino alla porta, e ti pesa più del deck."],
-      ["Fai silenzio e aspetta che si calmi", "d7", 5, "Aspetti. Dalla respira più piano, ma le guardie sono vicine e il tempo non ti aiuta."]],
- cs: ["Dalla ride, piano, e ti dice: «Ho sempre saputo che saresti venuta.» Ricorda tutto, e ti porge la chiave dell'archivio.", "c7", -25],
- cf: ["Dalla ti respinge con un grido. Dal soffitto cala una luce gialla: le guardie hanno sentito.", "d6", 10] },
+      ["Fai silenzio e aspetta che si calmi", "d7", 5, "Aspetti. Rina respira più piano, ma le guardie sono vicine e il tempo non ti aiuta."]],
+ cs: ["Rina ride, piano, e ti dice: «Ho sempre saputo che saresti venuta.» Ricorda tutto, e ti porge la chiave dell'archivio.", "c7", -25],
+ cf: ["Rina ti respinge con un grido. Dal soffitto cala una luce gialla: le guardie hanno sentito.", "d6", 10] },
 
-c7: { t: "L'ufficio di Voss", time: "00:10", loc: "Istituto Lete, piano superiore",
+c7: { t: "L'ufficio di Voss", time: "00:10", loc: "Istituto Aster, piano superiore",
  txt: `L'ufficio del dottor Voss è una stanza di vetro sul mare. Sul tavolo, un terminale con un solo schermo acceso e una teca con quattro caschi di prova. Il dottore non c'è. C'è una tazza di tè ancora calda.\n\nSullo schermo, una finestra: ARCHIVIO LETE, ACCESSO RISERVATO. Il NET qui è fatto di acqua nera e luci fredde. In fondo all'architettura, una creatura enorme si muove piano: un Kraken, ICE nera tra le più antiche.`,
  ch: [["Collega i plug e scendi nell'archivio con il deck", "c8", 0, "Il mondo si piega. L'acqua nera ti avvolge e il tuo avatar scende tra le luci, oltre il primo livello dell'architettura."],
       ["Copia l'archivio dal terminale con un cavo", "c8", -5, "Il terminale accetta il cavo e comincia a riversare dati sul tuo disco. In due minuti hai metà archivio."],
@@ -654,7 +654,7 @@ c7: { t: "L'ufficio di Voss", time: "00:10", loc: "Istituto Lete, piano superior
  cs: ["Il terminale ti accoglie con il tuo nome. Voss ha lasciato l'archivio aperto, come un invito.", "c9", -25],
  cf: ["Il Kraken ti vede e un tentacolo di ICE ti avvolge l'avatar.", "d5", 10] },
 
-d5: { t: "Il Kraken", time: "00:30", loc: "NET, architettura Lete",
+d5: { t: "Il Kraken", time: "00:30", loc: "NET, architettura Aster",
  txt: `L'acqua nera ti sale alle ginocchia. Il Kraken si muove sotto di te: tentacoli di luce, un occhio bianco grande come una stanza. Ogni suo respiro scuote la tua mente.\n\nSe lo affronti, rischi di bruciare il cervello. Se lo eviti, resti senza archivio.`,
  ch: [["Attacca con il programma Banhammer", "c8", -5, "Il Banhammer taglia il Kraken in due. Il mostro si dissolve in schiuma di luce e l'archivio ti si apre davanti."],
       ["Aggira il Kraken scivolando lungo il fondale", "c8", -10, "Scivoli sul fondale, sotto i tentacoli. Il Kraken si gira di scatto, ma non ti vede."],
@@ -663,18 +663,18 @@ d5: { t: "Il Kraken", time: "00:30", loc: "NET, architettura Lete",
  cs: ["Il Kraken si ferma. Ti riconosce: Voss ha scritto il tuo nome nel suo codice. L'archivio si apre da sé.", "c9", -25],
  cf: ["Il Kraken ti stringe. L'allarme si accende in tutto l'istituto.", "c8", 10] },
 
-c8: { t: "Protocollo Lete", time: "00:50", loc: "Istituto Lete",
- txt: `Un annuncio calmo, dolce: «Attenzione, protocollo di sicurezza.» Le porte si chiudono, le luci diventano gialle, e dai caschi dei pazienti parte un ronzio basso. Il Protocollo Lete cancellerà i dati dell'archivio, e i pazienti con lui.\n\nHai poco tempo per copiare ciò che serve e portare via Dalla, o fermare il protocollo per salvare tutti.`,
- ch: [["Copia l'archivio e fuggi con Dalla", "c9", 0, "Il disco si riempie. Dalla ti prende per mano e correte lungo il corridoio, mentre le porte si chiudono dietro di voi."],
+c8: { t: "Protocollo Aster", time: "00:50", loc: "Istituto Aster",
+ txt: `Un annuncio calmo, dolce: «Attenzione, protocollo di sicurezza.» Le porte si chiudono, le luci diventano gialle, e dai caschi dei pazienti parte un ronzio basso. Il Protocollo Aster cancellerà i dati dell'archivio, e i pazienti con lui.\n\nHai poco tempo per copiare ciò che serve e portare via Rina, o fermare il protocollo per salvare tutti.`,
+ ch: [["Copia l'archivio e fuggi con Rina", "c9", 0, "Il disco si riempie. Rina ti prende per mano e correte lungo il corridoio, mentre le porte si chiudono dietro di voi."],
       ["Ferma il protocollo con il deck", "c9", -5, "Il deck trova la stringa di comando e la sovrascrive. Il ronzio si spegne e i pazienti sospirano nel sonno."],
       ["Spara al terminale di Voss", "d6", 10, "Le scintille riempiono la stanza. Il protocollo si interrompe a metà, ma l'archivio è perso a metà e il fumo riempie il corridoio."],
       ["Aspetta e guarda cosa succede", "c8", 5, "Aspetti. I caschi si accendono uno a uno e i pazienti cominciano a mormorare nomi che non sono i loro."]],
- cs: ["I pazienti si svegliano in massa e riempiono il corridoio. Nella confusione, Dalla e tu sparite.", "c9", -25],
- cf: ["Una porta blindata ti chiude fuori dall'uscita. Dalla ti guarda attraverso il vetro.", "d6", 10] },
+ cs: ["I pazienti si svegliano in massa e riempiono il corridoio. Nella confusione, Rina e tu sparite.", "c9", -25],
+ cf: ["Una porta blindata ti chiude fuori dall'uscita. Rina ti guarda attraverso il vetro.", "d6", 10] },
 
 c9: { t: "Il sentiero della scogliera", time: "01:20", loc: "Scogliera, Pacifica",
- txt: `Esci all'aperto con Dalla accanto. La scogliera è nera, il mare ruggisce e la pioggia acida frusta le rocce. Alle tue spalle, l'Istituto Lete è una scatola di luce bianca con tutte le finestre accese.\n\nIn basso, un molo di legno con una lancia ormeggiata. In alto, la strada con i fari della Guardia Costiera. Il tempo non gioca per te.`,
- ch: [["Scendi al molo con Dalla e salta sulla lancia", "c10", 0, "Scendete per i gradini scivolosi. La lancia dondola, il motore parte al terzo tentativo e vi allontanate dalla scogliera."],
+ txt: `Esci all'aperto con Rina accanto. La scogliera è nera, il mare ruggisce e la pioggia acida frusta le rocce. Alle tue spalle, l'Istituto Aster è una scatola di luce bianca con tutte le finestre accese.\n\nIn basso, un molo di legno con una lancia ormeggiata. In alto, la strada con i fari della Guardia Costiera. Il tempo non gioca per te.`,
+ ch: [["Scendi al molo con Rina e salta sulla lancia", "c10", 0, "Scendete per i gradini scivolosi. La lancia dondola, il motore parte al terzo tentativo e vi allontanate dalla scogliera."],
       ["Blocca la strada con un'auto hackerata", "c10", -5, "L'auto della Guardia si ferma di traverso sulla strada. Le sirene si fermano a metà e voi scendete in tutta calma."],
       ["Prendi la strada principale", "d8", 5, "Camminate lungo la strada. Dietro di voi, un faro vi prende in pieno."],
       ["Aspetta che le pattuglie si allontanino", "c9", 5, "Aspettate. Le pattuglie passano, tornano, passano di nuovo. Intanto la pioggia vi consuma."]],
@@ -682,7 +682,7 @@ c9: { t: "Il sentiero della scogliera", time: "01:20", loc: "Scogliera, Pacifica
  cf: ["Un faro vi inquadra. Qualcuno spara un colpo di avvertimento.", "d8", 10] },
 
 d8: { t: "Caccia in mare", time: "01:40", loc: "Costa di Pacifica",
- txt: `Due motovedette vi inseguono, con i fari che spazzano l'acqua. Dalla stringe il bordo della lancia, i capelli bagnati incollati al viso. Le onde alte vi sbattono contro le fiancate.\n\nSe riesci a confondere le motovedette, avrete una via d'uscita. Altrimenti, vi raggiungeranno prima del molo.`,
+ txt: `Due motovedette vi inseguono, con i fari che spazzano l'acqua. Rina stringe il bordo della lancia, i capelli bagnati incollati al viso. Le onde alte vi sbattono contro le fiancate.\n\nSe riesci a confondere le motovedette, avrete una via d'uscita. Altrimenti, vi raggiungeranno prima del molo.`,
  ch: [["Spegni i sistemi delle motovedette con il deck", "c10", -10, "I motori delle motovedette si spengono uno dopo l'altro. Il mare si fa buio e silenzioso."],
       ["Vira verso gli scogli per seminarle", "c10", -5, "Passate tra due scogli a pelo d'acqua. Le motovedette non osano seguirvi."],
       ["Spara ai fari", "d8", 10, "Spari ai fari. Il buio ti copre, ma anche i colpi di risposta sono più precisi."],
@@ -691,37 +691,37 @@ d8: { t: "Caccia in mare", time: "01:40", loc: "Costa di Pacifica",
  cf: ["Una raffica colpisce lo scafo. La lancia imbarca acqua.", "c10", 10] },
 
 c10: { t: "Il molo vecchio", time: "02:30", loc: "Molo vecchio, Pacifica",
- txt: `Il molo è un tavolato marcio che si allunga nel mare nero. Alla fine, sotto un lampione che sfarfalla, vi aspettano due figure: Voss, con un impermeabile da pescatore e un bastone, e una donna in tailleur con il logo di un fixer che non riconosci.\n\nIn mano hai il disco con l'archivio Lete: quarant'anni di cancellazioni, nomi di potenti che hanno pagato per dimenticare, e nell'ultimo fascicolo un file con una sola riga, «Soggetto 0: N.». Dalla ti stringe il braccio.\n\nÈ ora di decidere che cosa farne.`,
- ch: [["Trasmetti l'archivio al mondo e libera i pazienti", "e1", 0, "Il deck lancia il segnale. Ogni schermo di Pacifica mostra i nomi e le firme dell'Istituto Lete. Voss china la testa e lascia cadere il bastone."],
-      ["Porta via Dalla e lascia l'archivio a Voss", "e2", 0, "Prendi Dalla per mano e ti volti. Voss alza una mano: «Capisco.» Il molo si svuota dietro di voi."],
+ txt: `Il molo è un tavolato marcio che si allunga nel mare nero. Alla fine, sotto un lampione che sfarfalla, vi aspettano due figure: Voss, con un impermeabile da pescatore e un bastone, e una donna in tailleur con il logo di un fixer che non riconosci.\n\nIn mano hai il disco con l'archivio Aster: quarant'anni di cancellazioni, nomi di potenti che hanno pagato per dimenticare, e nell'ultimo fascicolo un file con una sola riga, «Soggetto 0: N.». Rina ti stringe il braccio.\n\nÈ ora di decidere che cosa farne.`,
+ ch: [["Trasmetti l'archivio al mondo e libera i pazienti", "e1", 0, "Il deck lancia il segnale. Ogni schermo di Pacifica mostra i nomi e le firme dell'Istituto Aster. Voss china la testa e lascia cadere il bastone."],
+      ["Porta via Rina e lascia l'archivio a Voss", "e2", 0, "Prendi Rina per mano e ti volti. Voss alza una mano: «Capisco.» Il molo si svuota dietro di voi."],
       ["Vendi l'archivio alla donna in tailleur", "e3", 0, "La donna sorride. «Un affare, signora Nox.» Ti passa una valigetta di eddies e un contatto che non avresti voluto avere."],
       ["Usa il casco di Voss per cancellare le tue ultime settimane", "e4", 0, "Indossi il casco. Voss lo regola con cura. «Dormi,» sussurra. E il mondo si spegne con un clic."]],
- cs: ["Dalla ti tocca la spalla: ha già preparato il canale di trasmissione. Basta un tuo cenno e tutto va in onda.", "e1", -25],
+ cs: ["Rina ti tocca la spalla: ha già preparato il canale di trasmissione. Basta un tuo cenno e tutto va in onda.", "e1", -25],
  cf: ["Un cecchino sul tetto del capanno prende la mira. Il colpo ti colpisce prima che tu possa parlare.", "e5", 10] }
 });
 
 Object.assign(ENDINGS, {
 e1: { kind: "good", t: "La luce su Pacifica", time: "05:00", loc: "Pacifica, all'alba",
- txt: `All'alba, ogni schermo di Pacifica mostra lo stesso elenco: nomi, firme, date di cancellazioni. Politici, dirigenti, vecchie glorie che hanno pagato per dimenticare ciò che avevano fatto. L'Istituto Lete viene chiuso prima di mezzogiorno, e i pazienti vengono restituiti alle famiglie, a pezzi, ma interi.\n\nDalla ride per la prima volta da mesi. Ricorda tutto, e per una volta non sembra una condanna. Ti stringe la mano e ti dice dove trovare Teo.\n\nResta una riga, in fondo al disco, che non hai mostrato a nessuno: «Soggetto 0: N.» Una data, di sette anni fa. E il tuo nome.\n\nIl quarto capitolo è chiuso. Il quinto comincia da te.` },
-e2: { kind: "mid", t: "Dalla libera, Lete intatto", time: "04:30", loc: "Pacifica, all'alba",
+ txt: `All'alba, ogni schermo di Pacifica mostra lo stesso elenco: nomi, firme, date di cancellazioni. Politici, dirigenti, vecchie glorie che hanno pagato per dimenticare ciò che avevano fatto. L'Istituto Aster viene chiuso prima di mezzogiorno, e i pazienti vengono restituiti alle famiglie, a pezzi, ma interi.\n\nDalla ride per la prima volta da mesi. Ricorda tutto, e per una volta non sembra una condanna. Ti stringe la mano e ti dice dove trovare Teo.\n\nResta una riga, in fondo al disco, che non hai mostrato a nessuno: «Soggetto 0: N.» Una data, di sette anni fa. E il tuo nome.\n\nIl quarto capitolo è chiuso. Il quinto comincia da te.` },
+e2: { kind: "mid", t: "Rina libera, Aster intatto", time: "04:30", loc: "Pacifica, all'alba",
  txt: `Voss resta sul molo con il suo bastone, a guardare la lancia che si allontana. Non ti ferma. «Un giorno tornerà a chiedere di dimenticare,» dice, piano.\n\nDalla dorme sul fondo della barca, con la tua giacca sulle spalle. L'istituto resta aperto e i pazienti continuano a sorridere, ma tu hai fatto ciò che dovevi.\n\nDell'archivio non hai portato via niente. Ma una riga, nella tua memoria, non se ne va: «Soggetto 0.»` },
 e3: { kind: "mid", t: "Il contatto della valigetta", time: "04:40", loc: "Pacifica, all'alba",
  txt: `La valigetta è piena di eddies e di banconote vere. Nel biglietto, un nome: la fixer di una corporazione che non hai mai incontrato. «Quando avrò bisogno di te, ti chiamerò,» dice.\n\nDalla ti guarda dal molo senza un gesto. Non è rabbia, è qualcosa di più freddo. Sei più ricca. E più sola.` },
-e4: { kind: "mid", t: "Sonno senza sogni", time: "03:00", loc: "Istituto Lete",
- txt: `Ti svegli sul divano di un atrio bianco, con una coperta sulle gambe e un tè accanto. Non ricordi come sei arrivata, né da quanto sei qui.\n\nUn'infermiera ti sorride. «Bentornata, signora. Il suo soggiorno è terminato.» Ti consegna una busta con il tuo nome. Dentro, una chiave e un biglietto scritto a mano: «Quando avrai bisogno di ricordare, vieni da me. Dalla.»\n\nSul polso porti un livido che non sai spiegare.` },
+e4: { kind: "mid", t: "Sonno senza sogni", time: "03:00", loc: "Istituto Aster",
+ txt: `Ti svegli sul divano di un atrio bianco, con una coperta sulle gambe e un tè accanto. Non ricordi come sei arrivata, né da quanto sei qui.\n\nUn'infermiera ti sorride. «Bentornata, signora. Il suo soggiorno è terminato.» Ti consegna una busta con il tuo nome. Dentro, una chiave e un biglietto scritto a mano: «Quando avrai bisogno di ricordare, vieni da me. Rina.»\n\nSul polso porti un livido che non sai spiegare.` },
 e5: { kind: "bad", t: "Flatline sul molo vecchio", time: "02:35", loc: "Molo vecchio, Pacifica",
  txt: `Il colpo ti prende al petto. L'acqua nera ti sale incontro mentre cadi sul legno marcio del molo.\n\nDalla urla il tuo nome, ma il vento lo porta via. Voss non si muove. La donna in tailleur guarda l'orologio.\n\nIl disco rotola sulle assi e finisce in mare. Nessuno saprà mai che cosa conteneva.` }
 });
 
 Object.assign(INTROS, {
 i1: { t: "Sei mesi dopo", time: "18:00", loc: "Officina, Little Kabuki",
- txt: `Sei mesi dopo la torre, la città ti sembra una stanza troppo piccola. La Meridian è sotto inchiesta, Teo dorme finalmente senza incubi, e sul tuo banco c'è un biglietto lasciato da Dalla: «Pacifica. Istituto Lete.»\n\nUn nome, un indirizzo, e una frase scritta a mano: «Lì è cominciato tutto.»\n\nHai caricato l'auto prima ancora di decidere di andare.`, to: "c1" },
+ txt: `Sei mesi dopo la torre, la città ti sembra una stanza troppo piccola. La Meridian è sotto inchiesta, Teo dorme finalmente senza incubi, e sul tuo banco c'è un biglietto lasciato da Rina: «Pacifica. Istituto Aster.»\n\nUn nome, un indirizzo, e una frase scritta a mano: «Lì è cominciato tutto.»\n\nHai caricato l'auto prima ancora di decidere di andare.`, to: "c1" },
 i2: { t: "Il disco spezzato", time: "18:00", loc: "Officina, Little Kabuki",
- txt: `Teo ha spezzato il disco, e per qualche mese la cosa ti è bastata. Poi una notte è arrivato un messaggio senza mittente: «Pacifica. Istituto Lete. Dalla è lì.»\n\nHai capito subito che non era una trappola. Era una richiesta d'aiuto.\n\nHai caricato l'auto e hai preso la strada della costa.`, to: "c1" },
+ txt: `Teo ha spezzato il disco, e per qualche mese la cosa ti è bastata. Poi una notte è arrivato un messaggio senza mittente: «Pacifica. Istituto Aster. Rina è lì.»\n\nHai capito subito che non era una trappola. Era una richiesta d'aiuto.\n\nHai caricato l'auto e hai preso la strada della costa.`, to: "c1" },
 i3: { t: "Un favore di Mako", time: "18:00", loc: "Officina, Little Kabuki",
- txt: `Mako ti ha ripagata bene, e ti ha tenuta stretta. Per mesi hai fatto lavori per lui, senza chiedere perché. Poi, una sera, ti ha dato un nome e un indirizzo: Istituto Lete, Pacifica.\n\n«Un vecchio affare,» ha detto. «Voglio sapere cosa c'è dentro. Se trovi Dalla, portamela.»\n\nHai detto sì. Una parte di te voleva già andarci.`, to: "c1" },
+ txt: `Mako ti ha ripagata bene, e ti ha tenuta stretta. Per mesi hai fatto lavori per lui, senza chiedere perché. Poi, una sera, ti ha dato un nome e un indirizzo: Istituto Aster, Pacifica.\n\n«Un vecchio affare,» ha detto. «Voglio sapere cosa c'è dentro. Se trovi Rina, portamela.»\n\nHai detto sì. Una parte di te voleva già andarci.`, to: "c1" },
 i4: { t: "Fuga verso la costa", time: "18:00", loc: "Officina, Little Kabuki",
- txt: `Dopo la notte sul tetto sei sparita. Un nuovo nome, una nuova stanza, nessun legame. Per sei mesi Night City ha vissuto senza di te.\n\nPoi è arrivato un messaggio da un numero che non conoscevi: «Pacifica. Istituto Lete. Qualcuno ti cerca.»\n\nNon sai chi. Hai preso l'auto.`, to: "c1" }
+ txt: `Dopo la notte sul tetto sei sparita. Un nuovo nome, una nuova stanza, nessun legame. Per sei mesi Night City ha vissuto senza di te.\n\nPoi è arrivato un messaggio da un numero che non conoscevi: «Pacifica. Istituto Aster. Qualcuno ti cerca.»\n\nNon sai chi. Hai preso l'auto.`, to: "c1" }
 });
 
 START.push(
@@ -731,7 +731,7 @@ START.push(
  { t: "Il fantasma di Night City", sub: "Sei sparita dalla città. Parti al 15%.", intro: "i4", acid: 15 }
 );
 
-TYPHOON = `Il cielo sopra Pacifica diventa verde, poi nero. Il vento strappa i cartelli dell'Istituto Lete e li scaglia sulla scogliera, mentre il mare si alza in muri d'acqua acida che divorano il molo. Le sirene d'allerta coprono ogni altra voce.\n\nNon c'è più tempo per Dalla, per Voss, per l'archivio. Devi lasciare l'avventura e metterti in salvo, adesso, prima che la costa ti inghiotta.`;
+TYPHOON = `Il cielo sopra Pacifica diventa verde, poi nero. Il vento strappa i cartelli dell'Istituto Aster e li scaglia sulla scogliera, mentre il mare si alza in muri d'acqua acida che divorano il molo. Le sirene d'allerta coprono ogni altra voce.\n\nNon c'è più tempo per Rina, per Voss, per l'archivio. Devi lasciare l'avventura e metterti in salvo, adesso, prima che la costa ti inghiotta.`;
 
 Object.assign(SCENES, {
 m1: { t: "Il porto dei pescatori", time: "21:20", loc: "Porticciolo di Pacifica",
@@ -743,7 +743,7 @@ m1: { t: "Il porto dei pescatori", time: "21:20", loc: "Porticciolo di Pacifica"
  cs: ["Il vecchio ti consegna una vecchia chiave e un'indicazione: un cancello sul retro che nessuno controlla.", "c3", -15],
  cf: ["Una luce di pattuglia illumina la banchina. Il vecchio ti spinge dietro una barca.", "d3", 10] },
 
-m2: { t: "Il giardino del sonno", time: "22:30", loc: "Istituto Lete, giardino interno",
+m2: { t: "Il giardino del sonno", time: "22:30", loc: "Istituto Aster, giardino interno",
  txt: `Un giardino zen racchiuso nell'atrio, con ghiaia bianca e piante di plastica. Una dozzina di pazienti passeggiano in cerchio, con sorrisi immobili. Una donna anziana ti prende per mano e ti dice con voce dolce che non ricorda più il suo nome.\n\nOgni cosa qui è calma. Troppo calma.`,
  ch: [["Chiedile da quanto tempo è qui", "c5", 0, "«Sempre,» risponde la donna. Ma sul polso porta un braccialetto con una data di cinque anni prima."],
       ["Ascolta le conversazioni dei pazienti", "c5", 5, "Capisci che tutti ripetono le stesse frasi, imparate a memoria. Qualcuno li ha addestrati."],
@@ -752,7 +752,7 @@ m2: { t: "Il giardino del sonno", time: "22:30", loc: "Istituto Lete, giardino i
  cs: ["La donna anziana ti sussurra: «Cerca la stanza 17.» E scompare tra le altre.", "c5", -15],
  cf: ["Una paziente comincia a gridare un nome che non è il tuo. Ogni sguardo si volta verso di te.", "d4", 10] },
 
-m3: { t: "La sala delle terapie", time: "00:00", loc: "Istituto Lete, piano superiore",
+m3: { t: "La sala delle terapie", time: "00:00", loc: "Istituto Aster, piano superiore",
  txt: `Passando davanti alla sala delle terapie, vedi dietro un vetro una dozzina di poltrone con i caschi collegati. Un'infermiera regola le macchine, un medico annuisce. Su ogni poltrona, un paziente con gli occhi aperti e vuoti.\n\nÈ qui che si cancella, giorno dopo giorno.`,
  ch: [["Registra la scena con il deck per le prove", "c7", 0, "Il deck cattura il video in alta risoluzione. Le prove serviranno."],
       ["Interrompi la seduta spegnendo le macchine", "c7", 5, "Le macchine si spengono con un sospiro. I pazienti sbattono le palpebre, qualcuno piange."],
@@ -761,7 +761,7 @@ m3: { t: "La sala delle terapie", time: "00:00", loc: "Istituto Lete, piano supe
  cs: ["Una paziente ti riconosce e ti porge una chiave: «Quella dell'ufficio di Voss. Non la volevano più.»", "c7", -15],
  cf: ["Un allarme suona nella stanza. L'infermiera si volta e ti vede.", "d6", 10] },
 
-m4: { t: "Il furgone delle tre", time: "01:10", loc: "Retro dell'Istituto Lete",
+m4: { t: "Il furgone delle tre", time: "01:10", loc: "Retro dell'Istituto Aster",
  txt: `Dal retro dell'Istituto si sente il motore di un furgone. È uno dei tre furgoni di cui parlava il pescatore: un portello aperto, casse sigillate, due uomini che caricano senza fretta.\n\nPotrebbe essere un mezzo di fuga. Potrebbe essere un'occasione per scoprire dove vanno i dati.`,
  ch: [["Nasconditi nel furgone", "c9", 0, "Ti infili tra due casse. Il furgone parte con un sobbalzo e ti scarica a poca distanza dal sentiero."],
       ["Hackera il furgone e fallo fermare", "c9", -5, "Il deck blocca il motore. Gli uomini imprecano e aprono il cofano mentre ti allontani."],
@@ -771,9 +771,9 @@ m4: { t: "Il furgone delle tre", time: "01:10", loc: "Retro dell'Istituto Lete",
  cf: ["Uno degli uomini si volta all'improvviso e ti vede dietro la cassa.", "d3", 10] },
 
 m5: { t: "La lancia al molo", time: "02:15", loc: "Molo vecchio, Pacifica",
- txt: `Il molo è deserto, con la lancia che dondola sulle onde. Dalla è seduta a poppa, avvolta nella tua giacca, con lo sguardo perso. «Non so chi sono,» dice. «Ma so che devo ricordare.»\n\nDietro di voi, i fari della Guardia Costiera tagliano il buio. Davanti, il mare nero.`,
+ txt: `Il molo è deserto, con la lancia che dondola sulle onde. Rina è seduta a poppa, avvolta nella tua giacca, con lo sguardo perso. «Non so chi sono,» dice. «Ma so che devo ricordare.»\n\nDietro di voi, i fari della Guardia Costiera tagliano il buio. Davanti, il mare nero.`,
  ch: [["Parti subito con la lancia", "c10", 0, "Il motore parte al secondo tentativo. Ti allontani dal molo con il vento in faccia."],
-      ["Aiuta Dalla a salire e controlla se ci sono feriti", "c10", 5, "Dalla è pallida ma illesa. Ti sorride a fatica. Il tempo è volato."],
+      ["Aiuta Rina a salire e controlla se ci sono feriti", "c10", 5, "Rina è pallida ma illesa. Ti sorride a fatica. Il tempo è volato."],
       ["Cerca una seconda barca per depistare gli inseguitori", "d8", 5, "Trovi una barca vecchia. La spingi in mare senza equipaggio per attirare i fari."],
       ["Resta sul molo e guarda la costa", "m5", 5, "Guardi i fari avvicinarsi. Il tempo ti scivola addosso."]],
  cs: ["La lancia ha il pieno e una mappa delle correnti attaccata al cruscotto. Qualcuno ti ha preparato la fuga.", "c10", -15],

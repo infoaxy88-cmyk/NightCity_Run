@@ -138,7 +138,7 @@ Deviazione. 03:10, Officina, Little Kabuki.
 | | Scelta | Va a | Acid Rain |
 |---|---|---|---|
 | A | Segui il Pettine a ritroso fino alla sua sorgente | `c2` Il piano | 0% |
-| B | Avvisa Teo e Dalla prima di muoverti | `d1` Il rooftop bar | +5% |
+| B | Avvisa Teo e Rina prima di muoverti | `d1` Il rooftop bar | +5% |
 | C | Analizza la struttura del Pettine con calma | `c2` Il piano | -5% |
 | D | Aspetta un secondo segnale prima di agire | `c1` Il Pettine sta passando | +5% |
 | 10 | *Successo critico* | `m1` Il mercato delle voci | -15% |
@@ -176,8 +176,8 @@ Deviazione. 05:00, Rifugio di Teo, Watson.
 
 | | Scelta | Va a | Acid Rain |
 |---|---|---|---|
-| A | Dividete i compiti: Teo fuori, Dalla in portineria, tu dentro | `m1` Il mercato delle voci | 0% |
-| B | Entra da sola e lascia Teo e Dalla alla macchina | `m1` Il mercato delle voci | +5% |
+| A | Dividete i compiti: Teo fuori, Rina in portineria, tu dentro | `m1` Il mercato delle voci | 0% |
+| B | Entra da sola e lascia Teo e Rina alla macchina | `m1` Il mercato delle voci | +5% |
 | C | Studia le ronde con il deck | `d3` I vicoli di Japantown | +5% |
 | D | Discuti ancora il piano | `c2` Il piano | +5% |
 | 10 | *Successo critico* | `c4` Il vano ascensori | -20% |

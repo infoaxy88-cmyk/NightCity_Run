@@ -36,13 +36,13 @@ m4: { t: "Il corridoio di specchi", time: "02:10", loc: "Faro, interno",
  cf: ["Gli specchi cominciano a incrinarsi. Una scheggia ti taglia la guancia.", "d8", 10] },
 
 m5: { t: "Il furgone", time: "02:30", loc: "Strada di Watson",
- txt: `Il furgone corre lungo il lungomare, con la pioggia che sferza il parabrezza e i droni di Orbital dietro di voi. Teo guida con una mano, Dalla controlla i retrovisori, e tu hai in mano il modulo azzurro.\n\nMira ti parla piano: «Non devi decidere adesso. Ma il tempo stringe.»`,
+ txt: `Il furgone corre lungo il lungomare, con la pioggia che sferza il parabrezza e i droni di Orbital dietro di voi. Teo guida con una mano, Rina controlla i retrovisori, e tu hai in mano il modulo azzurro.\n\nMira ti parla piano: «Non devi decidere adesso. Ma il tempo stringe.»`,
  ch: [["Ascolta Mira fino in fondo", "c10", 0, "Mira ti racconta di un posto nel NET dove potrebbe vivere in pace. Ti chiede di crederle."],
-      ["Chiedi a Teo e Dalla cosa ne pensano", "c10", 5, "Teo dice: «Tu decidi.» Dalla piange in silenzio. Il tempo stringe."],
+      ["Chiedi a Teo e Rina cosa ne pensano", "c10", 5, "Teo dice: «Tu decidi.» Rina piange in silenzio. Il tempo stringe."],
       ["Spegni i droni con il deck", "d8", 5, "I droni si fermano a mezz'aria. Ma il deck scotta."],
       ["Fermati sul ciglio della strada", "m5", 5, "Il furgone si ferma. Il motore ansima, la pioggia batte sul tetto."]],
  cs: ["Un varco nella strada porta il furgone dritto all'ingresso di un tunnel sicuro. Orbital perde le vostre tracce.", "c10", -20],
- cf: ["Un colpo di fucile spezza il lunotto posteriore. Dalla grida.", "d8", 10] }
+ cf: ["Un colpo di fucile spezza il lunotto posteriore. Rina grida.", "d8", 10] }
 });
 (function () {
   const map = { c3: "m1", c5: "m2", c7: "m3", c9: "m4", c10: "m5" };

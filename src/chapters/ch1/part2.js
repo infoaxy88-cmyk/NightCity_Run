@@ -4,7 +4,7 @@ s4: { t: "Linea per il Molo 9", time: "02:35", loc: "Metro di Little Kabuki",
  ch: [["Infila il cavo, scansiona il perimetro e lascia un loop sulla telecamera", "s5", 0],
       ["Cerca nel nodo i log di Teo e i compratori dell'asta", "d5", 5],
       ["Ripassa il piano ancora una volta, senza collegarti", "s4", 5],
-      ["Chiama Dalla per sapere di più sul magazzino", "d5", 5]],
+      ["Chiama Rina per sapere di più sul magazzino", "d5", 5]],
  cs: ["Il segnale è limpido e il sistema ti scorre sotto le dita come acqua. Trovi anche la finestra morta di sei secondi e il percorso delle guardie. Scendi alla stazione già con un piano completo.", "s6", -10],
  cf: ["La metro ondeggia e il cavo ti sfugge dalla presa: il Wisp ti sfiora e ti restituisce un ago di statica dietro gli occhi.", "d5", 10] },
 

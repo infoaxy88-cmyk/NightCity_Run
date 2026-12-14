@@ -41,7 +41,7 @@ OUT.s4 = [
  "Il cavo si infila nelle plugs e il mondo si fa azzurro. Scansioni il perimetro: quattro Claws, la telecamera sul retro e la sua finestra morta di sei secondi. Prima di staccarti lasci un loop pronto, che si attiverà con un ping.",
  "Ti infili nei file dell'asta e leggi il tuo nome accanto a quello di Teo. Sei così assorbito che non vedi il watchdog che ti si avvicina alle spalle: il Wisp si sveglia.",
  "Ripassi il piano a occhi chiusi mentre il convoglio corre. Ogni fermata che passa è un minuto in meno prima dell'asta, e la pioggia fuori dai finestrini si fa più acida. Non hai fatto niente di utile.",
- "Dalla risponde al secondo squillo, con la voce rotta. Parla troppo e dice poco, e mentre ascolti, il tuo deck, ancora acceso, lascia un ping troppo rumoroso: un watchdog nel nodo del magazzino lo nota."
+ "Rina risponde al secondo squillo, con la voce rotta. Parla troppo e dice poco, e mentre ascolti, il tuo deck, ancora acceso, lascia un ping troppo rumoroso: un watchdog nel nodo del magazzino lo nota."
 ];
 OUT.d5 = [
  "Stacchi il cavo e respiri. Il mal di testa passa in due fermate. Hai perso qualche minuto ma sei di nuovo lucido, e scendi alla stazione del Molo 9.",

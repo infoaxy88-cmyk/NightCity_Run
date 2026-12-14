@@ -15,7 +15,7 @@ Mappa dell'albero delle scelte. File generato da `tools/gen-tree.js`, non modifi
 | Finale precedente | Prologo | Acid Rain di partenza |
 |---|---|---|
 | La famiglia ritrovata | `i1` Una data che non torna → `c1` | 0% |
-| Il prezzo di Dalla | `i2` Il conto di Dalla → `c1` | 10% |
+| Il prezzo di Rina | `i2` Il conto di Rina → `c1` | 10% |
 | La chiave di Mako | `i3` Un debito con Mako → `c1` | 10% |
 | Il silenzio del teatro | `i4` Il nastro in tasca → `c1` | 15% |
 
@@ -28,7 +28,7 @@ Mappa dell'albero delle scelte. File generato da `tools/gen-tree.js`, non modifi
 ```mermaid
 flowchart TD
   c1["c1: Tre mesi fa"]
-  d1["d1: Teo e Dalla"]
+  d1["d1: Teo e Rina"]
   d2["d2: Il posto di blocco di Orbital"]
   c2["c2: Il piano"]
   d3["d3: Il cortile dei container"]
@@ -137,13 +137,13 @@ Deviazione. 21:00, Officina, Little Kabuki.
 | | Scelta | Va a | Acid Rain |
 |---|---|---|---|
 | A | Traccia la firma FARO/N17 con il deck | `c2` Il piano | 0% |
-| B | Chiama Teo e Dalla e raccontagli cosa hai trovato | `d1` Teo e Dalla | +5% |
+| B | Chiama Teo e Rina e raccontagli cosa hai trovato | `d1` Teo e Rina | +5% |
 | C | Controlla la voce con un analizzatore | `c2` Il piano | -5% |
 | D | Aspetta l'alba per muoverti | `c1` Tre mesi fa | +5% |
 | 10 | *Successo critico* | `m1` Il mercato del pesce | -15% |
-| 1 | *Fallimento critico* | `d1` Teo e Dalla | +10% |
+| 1 | *Fallimento critico* | `d1` Teo e Rina | +10% |
 
-### `d1` Teo e Dalla
+### `d1` Teo e Rina
 
 Deviazione. 21:30, Rifugio di Teo, Watson.
 
@@ -151,8 +151,8 @@ Deviazione. 21:30, Rifugio di Teo, Watson.
 |---|---|---|---|
 | A | Accetta il loro aiuto e andate insieme | `c2` Il piano | 0% |
 | B | Digli che andrai da sola | `c2` Il piano | -5% |
-| C | Chiedi a Dalla cosa sa sul Faro | `d2` Il posto di blocco di Orbital | +5% |
-| D | Aspetta che si calmino | `d1` Teo e Dalla | +5% |
+| C | Chiedi a Rina cosa sa sul Faro | `d2` Il posto di blocco di Orbital | +5% |
+| D | Aspetta che si calmino | `d1` Teo e Rina | +5% |
 | 10 | *Successo critico* | `m1` Il mercato del pesce | -15% |
 | 1 | *Fallimento critico* | `d2` Il posto di blocco di Orbital | +10% |
 
@@ -176,7 +176,7 @@ Deviazione. 22:30, Rifugio di Teo, Watson.
 | | Scelta | Va a | Acid Rain |
 |---|---|---|---|
 | A | Prepara un piano combinato: fisico e NET insieme | `m1` Il mercato del pesce | 0% |
-| B | Entra solo dal NET e lascia Teo e Dalla fuori | `m1` Il mercato del pesce | +5% |
+| B | Entra solo dal NET e lascia Teo e Rina fuori | `m1` Il mercato del pesce | +5% |
 | C | Studia i turni dei sorveglianti con il deck | `d3` Il cortile dei container | +5% |
 | D | Discuti ancora il piano | `c2` Il piano | +5% |
 | 10 | *Successo critico* | `c4` L'ingresso del Faro | -20% |
@@ -230,7 +230,7 @@ Deviazione. 23:45, Faro, Molo 17.
 | A | Gira la chiave ed entra | `m2` Il labirinto di container | 0% |
 | B | Hackera il lettore per sicurezza | `m2` Il labirinto di container | -5% |
 | C | Controlla le finestre prima di entrare | `d5` Il guardiano del Faro | +5% |
-| D | Aspetta Teo e Dalla all'esterno | `c4` L'ingresso del Faro | +5% |
+| D | Aspetta Teo e Rina all'esterno | `c4` L'ingresso del Faro | +5% |
 | 10 | *Successo critico* | `c6` La sala degli schermi | -20% |
 | 1 | *Fallimento critico* | `d5` Il guardiano del Faro | +10% |
 
@@ -307,7 +307,7 @@ Deviazione. 01:30, NET, architettura N17.
 |---|---|---|---|
 | A | Raggiungi il libro nero senza leggere altro | `c8` Mira | 0% |
 | B | Leggi un ricordo felice prima di proseguire | `c8` Mira | +5% |
-| C | Cerca il nome di Dalla tra i libri | `d6` Il diluvio dei ricordi | +5% |
+| C | Cerca il nome di Rina tra i libri | `d6` Il diluvio dei ricordi | +5% |
 | D | Resta tra gli scaffali e ascolta | `c7` La biblioteca | +5% |
 | 10 | *Successo critico* | `m4` Il corridoio di specchi | -25% |
 | 1 | *Fallimento critico* | `d6` Il diluvio dei ricordi | +10% |
@@ -344,7 +344,7 @@ Deviazione. 02:20, Molo 17, Watson.
 
 | | Scelta | Va a | Acid Rain |
 |---|---|---|---|
-| A | Corri verso il furgone con Teo e Dalla | `m5` Il furgone | 0% |
+| A | Corri verso il furgone con Teo e Rina | `m5` Il furgone | 0% |
 | B | Spegni l'antenna parabolica di Orbital | `m5` Il furgone | -5% |
 | C | Torna dentro il Faro e salva Mira | `d8` Il Faro trema | +5% |
 | D | Resta nascosta tra i container | `c9` La squadra di Orbital | +5% |
@@ -423,7 +423,7 @@ Deviazione. 02:30, Strada di Watson.
 | | Scelta | Va a | Acid Rain |
 |---|---|---|---|
 | A | Ascolta Mira fino in fondo | `c10` La scelta di Mira | 0% |
-| B | Chiedi a Teo e Dalla cosa ne pensano | `c10` La scelta di Mira | +5% |
+| B | Chiedi a Teo e Rina cosa ne pensano | `c10` La scelta di Mira | +5% |
 | C | Spegni i droni con il deck | `d8` Il Faro trema | +5% |
 | D | Fermati sul ciglio della strada | `m5` Il furgone | +5% |
 | 10 | *Successo critico* | `c10` La scelta di Mira | -20% |

@@ -15,7 +15,7 @@ Mappa dell'albero delle scelte. File generato da `tools/gen-tree.js`, non modifi
 | Finale precedente | Prologo | Acid Rain di partenza |
 |---|---|---|
 | Il segnale su Night City | `i1` Quattro mesi dopo → `c1` | 0% |
-| La protezione di Dalla | `i2` Il libro paga → `c1` | 10% |
+| La protezione di Rina | `i2` Il libro paga → `c1` | 10% |
 | Il runner di Mako | `i3` Il runner di Mako → `c1` | 10% |
 | Teo è perso | `i4` Un'altra città → `c1` | 15% |
 
@@ -38,7 +38,7 @@ flowchart TD
   c5["c5: Piano 40"]
   d5["d5: Il cane di ghiaccio"]
   c6["c6: Il piano dei server"]
-  d7["d7: La voce di Dalla"]
+  d7["d7: La voce di Rina"]
   c7["c7: L'archivio Halcyon"]
   d6["d6: Il corridoio blindato"]
   c8["c8: Lockdown"]
@@ -243,7 +243,7 @@ Deviazione. 01:15, Torre Ostrander, piano 40.
 |---|---|---|---|
 | A | Attraversa l'open space e sali per la scala interna | `m2` La macchinetta del caffè | 0% |
 | B | Disattiva i sensori con il deck e corri | `m2` La macchinetta del caffè | -5% |
-| C | Controlla le scrivanie in cerca di un secondo badge | `d7` La voce di Dalla | +5% |
+| C | Controlla le scrivanie in cerca di un secondo badge | `d7` La voce di Rina | +5% |
 | D | Aspetta nell'ombra che passi la ronda | `c5` Piano 40 | +5% |
 | 10 | *Successo critico* | `m3` La sala di controllo | -20% |
 | 1 | *Fallimento critico* | `d6` Il corridoio blindato | +10% |
@@ -274,7 +274,7 @@ Deviazione. 01:30, Torre Ostrander, piano 61.
 | 10 | *Successo critico* | `c8` Lockdown | -20% |
 | 1 | *Fallimento critico* | `d5` Il cane di ghiaccio | +10% |
 
-### `d7` La voce di Dalla
+### `d7` La voce di Rina
 
 Deviazione. 01:50, Torre Ostrander, piano 61.
 
@@ -283,7 +283,7 @@ Deviazione. 01:50, Torre Ostrander, piano 61.
 | A | Ascoltala e chiedi cosa vuole | `m3` La sala di controllo | 0% |
 | B | Chiedile il codice e poi mandala via | `m3` La sala di controllo | -5% |
 | C | Puntale la pistola | `d6` Il corridoio blindato | +10% |
-| D | Tira dritto senza risponderle | `d7` La voce di Dalla | +5% |
+| D | Tira dritto senza risponderle | `d7` La voce di Rina | +5% |
 | 10 | *Successo critico* | `m3` La sala di controllo | -20% |
 | 1 | *Fallimento critico* | `d6` Il corridoio blindato | +10% |
 
@@ -386,10 +386,10 @@ Deviazione. 01:12, Torre Ostrander, piano 40.
 |---|---|---|---|
 | A | Aspetta che esca e prosegui senza fretta | `c6` Il piano dei server | 0% |
 | B | Copia il suo badge con il deck dalla porta | `c6` Il piano dei server | -5% |
-| C | Entra e fingi di essere una collega | `d7` La voce di Dalla | +5% |
+| C | Entra e fingi di essere una collega | `d7` La voce di Rina | +5% |
 | D | Torna all'open space e nasconditi | `m2` La macchinetta del caffè | +5% |
 | 10 | *Successo critico* | `c6` Il piano dei server | -15% |
-| 1 | *Fallimento critico* | `d7` La voce di Dalla | +10% |
+| 1 | *Fallimento critico* | `d7` La voce di Rina | +10% |
 
 ### `m3` La sala di controllo
 

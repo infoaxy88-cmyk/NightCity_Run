@@ -28,7 +28,7 @@ Mappa dell'albero delle scelte. File generato da `tools/gen-tree.js`, non modifi
 ```mermaid
 flowchart TD
   c1["c1: La chiave di Teo"]
-  d1["d1: Dalla al telefono"]
+  d1["d1: Rina al telefono"]
   d2["d2: Occhi sul cielo"]
   c2["c2: Il Mercato Notturno"]
   d3["d3: Il borseggiatore"]
@@ -51,7 +51,7 @@ flowchart TD
   m4["m4: Il piano di Haze"]
   m5["m5: Il segnale di Mako"]
   e1(["e1: Il segnale su Night City"])
-  e2(["e2: La protezione di Dalla"])
+  e2(["e2: La protezione di Rina"])
   e3(["e3: Il runner di Mako"])
   e4(["e4: Teo è perso"])
   e5(["e5: Flatline sul ponte"])
@@ -137,13 +137,13 @@ Deviazione. 22:10, Officina, Little Kabuki.
 | | Scelta | Va a | Acid Rain |
 |---|---|---|---|
 | A | Esci dal retro con la chiave e raggiungi il Mercato Notturno a piedi | `c2` Il Mercato Notturno | 0% |
-| B | Chiama Dalla e dille che hai un messaggio di Teo | `d1` Dalla al telefono | +5% |
+| B | Chiama Rina e dille che hai un messaggio di Teo | `d1` Rina al telefono | +5% |
 | C | Traccia il messaggio con il deck per capire da dove arriva | `d2` Occhi sul cielo | +5% |
 | D | Aspetta la mattina per decidere con calma | `c1` La chiave di Teo | +5% |
 | 10 | *Successo critico* | `m1` Il venditore di cavi | -10% |
 | 1 | *Fallimento critico* | `d2` Occhi sul cielo | +10% |
 
-### `d1` Dalla al telefono
+### `d1` Rina al telefono
 
 Deviazione. 22:20, Officina, Little Kabuki.
 
@@ -320,7 +320,7 @@ Deviazione. 01:20, Clinica di Haze, Combat Zone.
 |---|---|---|---|
 | A | Credigli e chiedigli il piano per uscire dal Combat Zone | `m4` Il piano di Haze | 0% |
 | B | Chiedi a Haze di analizzare il chip prima di muoverti | `d8` Il corridoio in fiamme | +5% |
-| C | Esigi di sapere tutto di Dalla | `m4` Il piano di Haze | +5% |
+| C | Esigi di sapere tutto di Rina | `m4` Il piano di Haze | +5% |
 | D | Rifiuta di muoverti finché non dorme un po' | `c7` Teo | +5% |
 | 10 | *Successo critico* | `m4` Il piano di Haze | -20% |
 | 1 | *Fallimento critico* | `m4` Il piano di Haze | +10% |
@@ -359,7 +359,7 @@ Deviazione. 03:20, Ponte del Mercato Notturno, Japantown.
 |---|---|---|---|
 | A | Trasmetti le prove di Sable Ridge sugli schermi del mercato | `e1` Il segnale su Night City | 0% |
 | B | Offri il chip a Mako in cambio della libertà di Teo | `e3` Il runner di Mako | 0% |
-| C | Consegna il chip a Dalla e ottieni la sua protezione | `e2` La protezione di Dalla | 0% |
+| C | Consegna il chip a Rina e ottieni la sua protezione | `e2` La protezione di Rina | 0% |
 | D | Lascia Teo e fuggi da sola | `e4` Teo è perso | 0% |
 | 10 | *Successo critico* | `e1` Il segnale su Night City | -20% |
 | 1 | *Fallimento critico* | `e5` Flatline sul ponte | +10% |
@@ -434,7 +434,7 @@ Deviazione. 03:00, Tunnel sotto il Mercato.
 | Id | Tipo | Titolo |
 |---|---|---|
 | `e1` | ideale | Il segnale su Night City |
-| `e2` | alternativo | La protezione di Dalla |
+| `e2` | alternativo | La protezione di Rina |
 | `e3` | alternativo | Il runner di Mako |
 | `e4` | alternativo | Teo è perso |
 | `e5` | tragico | Flatline sul ponte |

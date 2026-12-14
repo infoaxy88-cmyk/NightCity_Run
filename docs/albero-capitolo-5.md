@@ -15,9 +15,9 @@ Mappa dell'albero delle scelte. File generato da `tools/gen-tree.js`, non modifi
 | Finale precedente | Prologo | Acid Rain di partenza |
 |---|---|---|
 | La luce su Pacifica | `i1` Sette anni → `c1` | 0% |
-| Dalla libera, Lete intatto | `i2` Il vecchio conto → `c1` | 10% |
+| Rina libera, Aster intatto | `i2` Il vecchio conto → `c1` | 10% |
 | Il contatto della valigetta | `i3` Un pegno di Mako → `c1` | 10% |
-| Sonno senza sogni | `i4` Il biglietto di Dalla → `c1` | 15% |
+| Sonno senza sogni | `i4` Il biglietto di Rina → `c1` | 15% |
 
 ## Serie ideale
 
@@ -238,7 +238,7 @@ Deviazione. 05:40, Stazione Aurora, hangar.
 
 | | Scelta | Va a | Acid Rain |
 |---|---|---|---|
-| A | Prova il codice trovato sul disco di Lete | `c6` Il corridoio dei ricordi | 0% |
+| A | Prova il codice trovato sul disco di Aster | `c6` Il corridoio dei ricordi | 0% |
 | B | Hackera il lettore con il deck | `c6` Il corridoio dei ricordi | -5% |
 | C | Controlla i lettini e le fotografie | `d5` L'allarme del progetto | +5% |
 | D | Forza il portellone con una sbarra | `d5` L'allarme del progetto | +10% |

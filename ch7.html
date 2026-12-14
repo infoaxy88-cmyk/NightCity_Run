@@ -185,7 +185,7 @@ const ART = (function () {
     if (/^officina/.test(l)) return "workshop";
     if (/facciata del teatro|^teatro hanami$|teatro hanami, ingresso/.test(l)) return "hanami";
     if (has(/teatro|palcoscenico|platea|retropalco|camerino|foyer|sipario|ballatoio|biglietteria/) && !/tetto/.test(l)) return "theater";
-    if (has(/clinica|istituto lete, (atrio|ala|corridoio|piano|giardino)|terapie|stanza 17/)) return "clinic";
+    if (has(/clinica|istituto aster, (atrio|ala|corridoio|piano|giardino)|terapie|stanza 17/)) return "clinic";
     if (has(/metro|stazione del molo|treno|vagone|binario/)) return "metro";
     if (/^faro, molo|^molo 17|vicino al molo 17/.test(l)) return "faro";
     if (/faro, (interno|sesto)/.test(l)) return "interior";
@@ -195,7 +195,7 @@ const ART = (function () {
     if (has(/magazzino|hangar|caveau|dormitor|sottosuolo|tunnel|sala controllo|corridoio|scala|vano|cantina|seminterrato|rifugio|cucina|ufficio|attico|ala privata|ingresso di servizio/)) return "interior";
     if (has(/molo 9|vicoli del molo/)) return "harbor9";
     if (has(/torre|lobby|redwood|kessler|galleria|piano \d|corporate|downtown|salone|boutique|ostrander|cancello della torre|ascensore/)) return "tower";
-    if (has(/scogliera|pacifica|spiaggia|lungomare|porticciolo|costa|pescator|molo vecchio|sentiero|istituto lete/)) return "seaside";
+    if (has(/scogliera|pacifica|spiaggia|lungomare|porticciolo|costa|pescator|molo vecchio|sentiero|istituto aster/)) return "seaside";
     if (has(/badlands|deserto|duna|pozzo|aurora|santo domingo|campo/)) return "desert";
     if (has(/molo|porto|container|banchina|gru|watson/)) return "harbor";
     return "street";
@@ -536,21 +536,21 @@ const ART = (function () {
 
 Object.assign(SCENES, {
 c1: { t: "Il messaggio nascosto", time: "20:00", loc: "Officina, Little Kabuki",
- txt: `La voce di Mira è registrata in una cartella senza nome, in fondo al disco di Kessler. L'hai ascoltata dieci volte, e ogni volta ti ha spezzata di nuovo. Dice: «Nox, se senti questo, non cercarmi. Cerca chi aveva più da perdere di tutti. L'armadietto è dove cantavamo da bambine. Dietro il sipario rosso.»\n\nDietro il sipario rosso, nei vecchi ricordi di Little Kabuki: il Teatro Hanami, chiuso da dieci anni. Il tuo Agent squilla: è Dalla. Non risponde nessuno, ma l'Agent resta acceso.\n\nSe vuoi arrivare prima di lei, devi muoverti adesso.`,
+ txt: `La voce di Mira è registrata in una cartella senza nome, in fondo al disco di Kessler. L'hai ascoltata dieci volte, e ogni volta ti ha spezzata di nuovo. Dice: «Nox, se senti questo, non cercarmi. Cerca chi aveva più da perdere di tutti. L'armadietto è dove cantavamo da bambine. Dietro il sipario rosso.»\n\nDietro il sipario rosso, nei vecchi ricordi di Little Kabuki: il Teatro Hanami, chiuso da dieci anni. Il tuo Agent squilla: è Rina. Non risponde nessuno, ma l'Agent resta acceso.\n\nSe vuoi arrivare prima di lei, devi muoverti adesso.`,
  ch: [["Prepara l'attrezzatura e parti per il Teatro Hanami", "c2", 0, "Zaino, deck, pistola, una torcia. Il Teatro è a dieci minuti a piedi dall'officina, e non ci sei mai stata senza ricordare."],
-      ["Rispondi a Dalla e chiedile cosa vuole", "d1", 5, "Dalla parla con una voce che non le conosci: «Nox. Non andare al teatro. Non da sola.»"],
-      ["Traccia la chiamata di Dalla con il deck", "c2", -5, "La chiamata arriva da un telefono a gettoni a duecento metri da te. Dalla è vicina, più di quanto pensassi."],
+      ["Rispondi a Rina e chiedile cosa vuole", "d1", 5, "Rina parla con una voce che non le conosci: «Nox. Non andare al teatro. Non da sola.»"],
+      ["Traccia la chiamata di Rina con il deck", "c2", -5, "La chiamata arriva da un telefono a gettoni a duecento metri da te. Rina è vicina, più di quanto pensassi."],
       ["Aspetta un'altra ora per essere più preparata", "c1", 5, "Aspetti. Fuori, la pioggia si fa più acida. Chi sa dell'armadietto potrebbe arrivare prima."]],
  cs: ["Il messaggio contiene un secondo livello: una mappa del teatro con un percorso sicuro fino al camerino.", "c3", -15],
  cf: ["Il deck rileva un tracciamento: qualcuno ascolta le tue ricerche.", "d1", 10] },
 
-d1: { t: "La telefonata di Dalla", time: "20:15", loc: "Officina, Little Kabuki",
- txt: `Dalla parla piano, con la voce di chi ha pianto e ha smesso. «Nox. Sono io. So dove stai andando. So cosa troverai.»\n\nNon ha armi, non ha minacce. Ha solo una frase che le trema: «Ti prego, dammi dieci minuti prima di aprire quell'armadietto.»`,
- ch: [["Dille di aspettare al teatro e prosegui", "c2", 0, "«D'accordo,» dici. «Ti aspetto lì.» E senti che Dalla ha trattenuto il fiato fino a quel momento."],
+d1: { t: "La telefonata di Rina", time: "20:15", loc: "Officina, Little Kabuki",
+ txt: `Rina parla piano, con la voce di chi ha pianto e ha smesso. «Nox. Sono io. So dove stai andando. So cosa troverai.»\n\nNon ha armi, non ha minacce. Ha solo una frase che le trema: «Ti prego, dammi dieci minuti prima di aprire quell'armadietto.»`,
+ ch: [["Dille di aspettare al teatro e prosegui", "c2", 0, "«D'accordo,» dici. «Ti aspetto lì.» E senti che Rina ha trattenuto il fiato fino a quel momento."],
       ["Riaggancia senza rispondere", "c2", -5, "Chiudi la chiamata. Il silenzio che resta ti pesa, ma ora sai che non è una trappola.",],
       ["Chiedi a Teo di raggiungerti", "d2", 5, "Teo risponde dopo due squilli. «Arrivo,» dice. Ma la sua voce ha un tono che non ti piace."],
-      ["Rimani in linea e fatti spiegare tutto", "d1", 5, "Dalla comincia a parlare. Il tempo scorre, e la sua voce si fa sempre più sottile."]],
- cs: ["Dalla ti passa un codice: «L'ingresso laterale. Non è controllato.»", "c3", -15],
+      ["Rimani in linea e fatti spiegare tutto", "d1", 5, "Rina comincia a parlare. Il tempo scorre, e la sua voce si fa sempre più sottile."]],
+ cs: ["Rina ti passa un codice: «L'ingresso laterale. Non è controllato.»", "c3", -15],
  cf: ["La linea si interrompe di colpo. Un messaggio sullo schermo: «Troppo tardi.»", "d2", 10] },
 
 d2: { t: "Il posto di blocco dei Claws", time: "20:40", loc: "Vicoli di Little Kabuki",
@@ -631,7 +631,7 @@ d6: { t: "Teo dietro il fondale", time: "23:10", loc: "Retropalco, Teatro Hanami
       ["Chiedigli cosa ha in quel sacco", "c6", 5, "Teo ti mostra: carte, foto, un registratore. «Le ho tenute per sette anni,» dice."],
       ["Digli di restare e vai avanti da sola", "c6", 0, "Teo annuisce, senza protestare. «Ti aspetto,» dice."],
       ["Puntagli addosso la pistola", "d6", 10, "Teo non si muove. «Se serve, fallo,» dice. Ma non hai il coraggio."]],
- cs: ["Teo ti porge il registratore: «C'è tutto. Mira, Dalla, io. Ascoltalo prima.»", "c7", -25],
+ cs: ["Teo ti porge il registratore: «C'è tutto. Mira, Rina, io. Ascoltalo prima.»", "c7", -25],
  cf: ["Un colpo di fucile spezza il silenzio. Teo cade dietro la cassa.", "d7", 10] },
 
 c6: { t: "Il camerino 7", time: "23:20", loc: "Camerino 7, Teatro Hanami",
@@ -654,13 +654,13 @@ d7: { t: "La botola del palco", time: "23:40", loc: "Palcoscenico, Teatro Hanami
 });
 
 Object.assign(SCENES, {
-c7: { t: "Dalla", time: "00:00", loc: "Palcoscenico, Teatro Hanami",
- txt: `Dalla è sul palcoscenico, ferma al centro, con una torcia in mano e un impermeabile grigio. Ha i capelli bagnati, gli occhi rossi, e sul viso un'espressione che non le avevi mai visto: nessuna maschera.\n\n«Sono io,» dice. «Quella che ha venduto il piano. Non Kessler, non Voss. Io.»\n\nIl registratore, nelle tue mani, ha la voce di Mira che dice il suo nome. Dalla ti guarda. Non si difende.`,
- ch: [["Chiedile perché l'ha fatto", "c8", 0, "«Perché Teo aveva un debito con Mako,» risponde Dalla. «E Mako lo avrebbe ucciso. Ho barattato una vita per un'altra, e ho perso entrambe.»"],
+c7: { t: "Rina", time: "00:00", loc: "Palcoscenico, Teatro Hanami",
+ txt: `Rina è sul palcoscenico, ferma al centro, con una torcia in mano e un impermeabile grigio. Ha i capelli bagnati, gli occhi rossi, e sul viso un'espressione che non le avevi mai visto: nessuna maschera.\n\n«Sono io,» dice. «Quella che ha venduto il piano. Non Kessler, non Voss. Io.»\n\nIl registratore, nelle tue mani, ha la voce di Mira che dice il suo nome. Rina ti guarda. Non si difende.`,
+ ch: [["Chiedile perché l'ha fatto", "c8", 0, "«Perché Teo aveva un debito con Mako,» risponde Rina. «E Mako lo avrebbe ucciso. Ho barattato una vita per un'altra, e ho perso entrambe.»"],
       ["Ascolta la voce di Mira fino in fondo prima di rispondere", "c8", -5, "Il nastro gira. Mira non la accusa. Dice solo: «Non odiarla, Nox. Aveva più paura di tutti.»"],
-      ["Puntale la pistola contro", "d6", 10, "Dalla non si muove. «Fallo,» sussurra. «Non cambierà niente.» La tua mano trema."],
-      ["Resta in silenzio e aspetta che continui", "c7", 5, "Dalla esita, poi parla ancora. Ma ogni parola che aggiunge ti sfiora la pelle come un'unghia."]],
- cs: ["Dalla si inginocchia sul palco. «Ti prego,» dice, «fammi spiegare. Poi fai di me ciò che vuoi.»", "c9", -25],
+      ["Puntale la pistola contro", "d6", 10, "Rina non si muove. «Fallo,» sussurra. «Non cambierà niente.» La tua mano trema."],
+      ["Resta in silenzio e aspetta che continui", "c7", 5, "Rina esita, poi parla ancora. Ma ogni parola che aggiunge ti sfiora la pelle come un'unghia."]],
+ cs: ["Rina si inginocchia sul palco. «Ti prego,» dice, «fammi spiegare. Poi fai di me ciò che vuoi.»", "c9", -25],
  cf: ["Una porta si spalanca nel retropalco: il fascio di una torcia ti acceca. Mako è arrivato.", "d8", 10] },
 
 d8: { t: "Il tetto del teatro", time: "00:25", loc: "Tetto, Teatro Hanami",
@@ -673,17 +673,17 @@ d8: { t: "Il tetto del teatro", time: "00:25", loc: "Tetto, Teatro Hanami",
  cf: ["Il tetto cede sotto un tuo passo. Rimani appesa a una trave per un attimo.", "c9", 10] },
 
 c8: { t: "L'imboscata di Mako", time: "00:30", loc: "Platea, Teatro Hanami",
- txt: `Le porte della platea si spalancano e una ventina di Tyger Claws riempiono il corridoio centrale. Mako Ibuki entra per ultimo, con una tazza di tè in mano, come se fosse a casa sua.\n\n«Dalla,» dice con voce di velluto. «Hai mantenuto la promessa.»\n\nSul palco, con le mani aperte, Dalla ti guarda. Non sapeva che sarebbe arrivato, o forse sì.`,
- ch: [["Metti Dalla alle tue spalle e affronta Mako", "c9", 0, "Fai un passo avanti. «Non è sola,» dici. Mako sorride e solleva una mano: i Claws si fermano."],
+ txt: `Le porte della platea si spalancano e una ventina di Tyger Claws riempiono il corridoio centrale. Mako Ibuki entra per ultimo, con una tazza di tè in mano, come se fosse a casa sua.\n\n«Rina,» dice con voce di velluto. «Hai mantenuto la promessa.»\n\nSul palco, con le mani aperte, Rina ti guarda. Non sapeva che sarebbe arrivato, o forse sì.`,
+ ch: [["Metti Rina alle tue spalle e affronta Mako", "c9", 0, "Fai un passo avanti. «Non è sola,» dici. Mako sorride e solleva una mano: i Claws si fermano."],
       ["Hackera le armi dei Claws", "c9", -10, "Le armi si inceppano tutte insieme. I Claws si guardano senza capire."],
       ["Spara a Mako", "d8", 10, "Il colpo sfiora la tazza di tè. Mako ride piano. Il teatro esplode di spari."],
-      ["Cerca una via di fuga dietro il palco", "c8", 5, "Ti volti verso le quinte. Dalla ti prende per un braccio e ti trascina."]],
- cs: ["Mako guarda Dalla, poi te, e abbassa la tazza. «Una parola, Nox,» dice. «Una soltanto.»", "c10", -25],
+      ["Cerca una via di fuga dietro il palco", "c8", 5, "Ti volti verso le quinte. Rina ti prende per un braccio e ti trascina."]],
+ cs: ["Mako guarda Rina, poi te, e abbassa la tazza. «Una parola, Nox,» dice. «Una soltanto.»", "c10", -25],
  cf: ["Un Claw alle tue spalle ti blocca il braccio e ti punta una pistola alla nuca.", "d8", 10] },
 
 c9: { t: "Sotto il sipario", time: "00:50", loc: "Palcoscenico, Teatro Hanami",
- txt: `Il palcoscenico è invaso dalla luce di cento torce. Il sipario rosso pende a brandelli sopra di voi. Dalla ti stringe un polso. Teo è appena arrivato dalle quinte, ferito, con gli occhi spalancati.\n\nDavanti, Mako e i Claws. Alle spalle, una botola e una scala che porta al sottopalco.`,
- ch: [["Porta Dalla e Teo nella botola e fuggi", "c10", 0, "Li spingi nella botola e li segui. Sotto, il sottopalco è un labirinto di travi e di tubi."],
+ txt: `Il palcoscenico è invaso dalla luce di cento torce. Il sipario rosso pende a brandelli sopra di voi. Rina ti stringe un polso. Teo è appena arrivato dalle quinte, ferito, con gli occhi spalancati.\n\nDavanti, Mako e i Claws. Alle spalle, una botola e una scala che porta al sottopalco.`,
+ ch: [["Porta Rina e Teo nella botola e fuggi", "c10", 0, "Li spingi nella botola e li segui. Sotto, il sottopalco è un labirinto di travi e di tubi."],
       ["Fai cadere il sipario sui Claws", "c10", -5, "Tagli le corde con un colpo. Il sipario cala come una frana di velluto. I Claws urlano."],
       ["Resta sul palco e parla con Mako", "d7", 5, "Ti avvicini al bordo. Mako ti ascolta, ma i suoi uomini hanno già le dita sui grilletti."],
       ["Spegni le luci del teatro", "c9", 5, "Il buio cala. Per un attimo nessuno vede nulla, poi le torce si riaccendono."]],
@@ -691,9 +691,9 @@ c9: { t: "Sotto il sipario", time: "00:50", loc: "Palcoscenico, Teatro Hanami",
  cf: ["Un colpo di fucile spezza una trave sopra di voi. Un pezzo di scenografia cade a un passo da Teo.", "d7", 10] },
 
 c10: { t: "Il perdono sul palco", time: "01:20", loc: "Palcoscenico, Teatro Hanami",
- txt: `Il teatro è un respiro trattenuto. Mako, i Claws, Dalla, Teo e tu siete in un cerchio di luce. Dalla ha detto la sua verità. Teo ha taciuto la sua. Mako aspetta di sapere se può ancora vincere.\n\nIn mano hai la voce di Mira e la chiave dell'archivio. Hai la pistola, e una scelta che non è tua soltanto.\n\nCosa fai?`,
- ch: [["Perdona Dalla e trasmetti la confessione per chiudere con Mako", "e1", 0, "Prendi la mano di Dalla. «Hai sbagliato,» dici. «Ma hai amato.» E con un tocco mandi in rete la registrazione che incastra Mako."],
-      ["Consegna Dalla a Mako in cambio della tua libertà", "e2", 0, "Dalla ti guarda senza una parola mentre Mako le porge la mano. Non resiste. Non ti odia. Questo è peggio."],
+ txt: `Il teatro è un respiro trattenuto. Mako, i Claws, Rina, Teo e tu siete in un cerchio di luce. Rina ha detto la sua verità. Teo ha taciuto la sua. Mako aspetta di sapere se può ancora vincere.\n\nIn mano hai la voce di Mira e la chiave dell'archivio. Hai la pistola, e una scelta che non è tua soltanto.\n\nCosa fai?`,
+ ch: [["Perdona Rina e trasmetti la confessione per chiudere con Mako", "e1", 0, "Prendi la mano di Rina. «Hai sbagliato,» dici. «Ma hai amato.» E con un tocco mandi in rete la registrazione che incastra Mako."],
+      ["Consegna Rina a Mako in cambio della tua libertà", "e2", 0, "Rina ti guarda senza una parola mentre Mako le porge la mano. Non resiste. Non ti odia. Questo è peggio."],
       ["Scambia la chiave con Mako per proteggere Teo", "e3", 0, "Mako prende la chiave e annuisce. «Un buon affare,» dice. «Non ci rivedremo, spero.»"],
       ["Lascia il teatro senza decidere", "e4", 0, "Ti volti. Cammini lungo il corridoio centrale tra due file di Claws. Nessuno ti ferma."]],
  cs: ["Mira, dal registratore, pronuncia l'ultima frase del messaggio: un nome che nessuno aveva mai sentito. La sala si ferma.", "e1", -25],
@@ -702,20 +702,20 @@ c10: { t: "Il perdono sul palco", time: "01:20", loc: "Palcoscenico, Teatro Hana
 
 Object.assign(ENDINGS, {
 e1: { kind: "good", t: "La famiglia ritrovata", time: "04:30", loc: "Little Kabuki, all'alba",
- txt: `Mako lascia il teatro con le mani vuote e la sua rete in frantumi: la registrazione di Dalla, con il suo nome e le sue prove, sta già girando tra i fixer di Watson. Per un po', nessuno si fiderà di lui.\n\nDalla, Teo e tu uscite dal Teatro Hanami alle prime luci. Nessuno parla. Teo ti porge il registratore. Dalla ti prende la mano e non la molla.\n\nIn fondo al nastro, dopo l'ultima frase di Mira, c'è un secondo timestamp: una data che non torna. Non sette anni fa. Tre mesi fa.\n\nIl settimo capitolo è chiuso. L'ottavo comincia da una domanda: chi ha parlato in quel nastro?` },
-e2: { kind: "mid", t: "Il prezzo di Dalla", time: "03:40", loc: "Teatro Hanami",
- txt: `Mako porta via Dalla con una gentilezza che sa di condanna. Lei non ti guarda, non chiede aiuto. Teo urla, ma due Claws lo trattengono per le braccia.\n\nHai la tua libertà e la chiave dell'archivio. Hai anche una nuova ombra, che ti segue lungo il corridoio come una colpa.` },
+ txt: `Mako lascia il teatro con le mani vuote e la sua rete in frantumi: la registrazione di Rina, con il suo nome e le sue prove, sta già girando tra i fixer di Watson. Per un po', nessuno si fiderà di lui.\n\nDalla, Teo e tu uscite dal Teatro Hanami alle prime luci. Nessuno parla. Teo ti porge il registratore. Rina ti prende la mano e non la molla.\n\nIn fondo al nastro, dopo l'ultima frase di Mira, c'è un secondo timestamp: una data che non torna. Non sette anni fa. Tre mesi fa.\n\nIl settimo capitolo è chiuso. L'ottavo comincia da una domanda: chi ha parlato in quel nastro?` },
+e2: { kind: "mid", t: "Il prezzo di Rina", time: "03:40", loc: "Teatro Hanami",
+ txt: `Mako porta via Rina con una gentilezza che sa di condanna. Lei non ti guarda, non chiede aiuto. Teo urla, ma due Claws lo trattengono per le braccia.\n\nHai la tua libertà e la chiave dell'archivio. Hai anche una nuova ombra, che ti segue lungo il corridoio come una colpa.` },
 e3: { kind: "mid", t: "La chiave di Mako", time: "03:50", loc: "Teatro Hanami",
- txt: `La chiave passa di mano come una moneta. Mako sorride, Teo respira. Dalla ti guarda con un misto di sollievo e di dolore.\n\nL'archivio di Mira è nelle mani di un fixer che non ha mai dimenticato un debito. Non sai che cosa ne farà. Sai solo che per ora, a Teo, nessuno farà del male.` },
+ txt: `La chiave passa di mano come una moneta. Mako sorride, Teo respira. Rina ti guarda con un misto di sollievo e di dolore.\n\nL'archivio di Mira è nelle mani di un fixer che non ha mai dimenticato un debito. Non sai che cosa ne farà. Sai solo che per ora, a Teo, nessuno farà del male.` },
 e4: { kind: "mid", t: "Il silenzio del teatro", time: "03:30", loc: "Little Kabuki",
  txt: `Esci dal teatro senza voltarti. Le luci delle moto dei Claws ti sfiorano, ma nessuno si muove. Qualcuno, alle tue spalle, pronuncia il tuo nome. Non rispondi.\n\nIl registratore resta nella tua tasca, ancora acceso. La voce di Mira continua a parlare piano, in una stanza vuota, finché le batterie non si spengono.` },
 e5: { kind: "bad", t: "Flatline sul palcoscenico", time: "01:25", loc: "Palcoscenico, Teatro Hanami",
- txt: `Il colpo ti prende al petto, e il palco ti sembra la cosa più vicina al cielo. Il sipario, a brandelli, ti oscilla sopra la testa come l'ultima scenografia.\n\nTeo urla il tuo nome. Dalla ti stringe la mano e non la molla. Mako, per un attimo, abbassa la tazza.\n\nNessuno ricorderà la tua ultima battuta.` }
+ txt: `Il colpo ti prende al petto, e il palco ti sembra la cosa più vicina al cielo. Il sipario, a brandelli, ti oscilla sopra la testa come l'ultima scenografia.\n\nTeo urla il tuo nome. Rina ti stringe la mano e non la molla. Mako, per un attimo, abbassa la tazza.\n\nNessuno ricorderà la tua ultima battuta.` }
 });
 
 Object.assign(INTROS, {
 i1: { t: "Dietro il sipario rosso", time: "20:00", loc: "Officina, Little Kabuki",
- txt: `La confessione di Kessler ha aperto le porte di tre tribunali. Teo dorme finalmente, e Dalla non risponde alle chiamate da giorni.\n\nA te resta il messaggio di Mira, la sua voce nel disco. «Non cercarmi,» dice. «Cerca chi aveva più da perdere di tutti.» E una frase che non capivi: «Dietro il sipario rosso.»\n\nStanotte l'hai capita. Il Teatro Hanami, a dieci minuti dall'officina.`, to: "c1" },
+ txt: `La confessione di Kessler ha aperto le porte di tre tribunali. Teo dorme finalmente, e Rina non risponde alle chiamate da giorni.\n\nA te resta il messaggio di Mira, la sua voce nel disco. «Non cercarmi,» dice. «Cerca chi aveva più da perdere di tutti.» E una frase che non capivi: «Dietro il sipario rosso.»\n\nStanotte l'hai capita. Il Teatro Hanami, a dieci minuti dall'officina.`, to: "c1" },
 i2: { t: "Il peso del conto", time: "20:00", loc: "Officina, Little Kabuki",
  txt: `Kessler è morto, e la città ha dimenticato in una settimana. Tu no. Nel disco che hai portato via c'è una cartella senza nome e una voce di donna: Mira.\n\n«Non cercarmi,» dice. «Cerca chi aveva più da perdere di tutti.» E poi: «Dietro il sipario rosso.»\n\nStanotte l'hai capita. Il Teatro Hanami, a dieci minuti dall'officina.`, to: "c1" },
 i3: { t: "Una copia nascosta", time: "20:00", loc: "Officina, Little Kabuki",
@@ -731,7 +731,7 @@ START.push(
  { t: "Il disco gettato", sub: "Hai lasciato le prove a Kessler. Parti al 15%.", intro: "i4", acid: 15 }
 );
 
-TYPHOON = `Il cielo sopra Little Kabuki diventa verde, poi nero. Le insegne dei teatri si staccano e vanno a sbattere contro le facciate, l'acqua corrode i pali dei lampioni e le sirene d'allerta coprono ogni altra voce.\n\nNon c'è più tempo per Dalla, per Mako, per Mira. Devi lasciare l'avventura e metterti in salvo, adesso, prima che il quartiere ti inghiotta.`;
+TYPHOON = `Il cielo sopra Little Kabuki diventa verde, poi nero. Le insegne dei teatri si staccano e vanno a sbattere contro le facciate, l'acqua corrode i pali dei lampioni e le sirene d'allerta coprono ogni altra voce.\n\nNon c'è più tempo per Rina, per Mako, per Mira. Devi lasciare l'avventura e metterti in salvo, adesso, prima che il quartiere ti inghiotta.`;
 
 Object.assign(SCENES, {
 m1: { t: "Il venditore di castagne", time: "21:20", loc: "Little Kabuki",
@@ -746,7 +746,7 @@ m1: { t: "Il venditore di castagne", time: "21:20", loc: "Little Kabuki",
 m2: { t: "La biglietteria", time: "22:20", loc: "Foyer, Teatro Hanami",
  txt: `Nel foyer, un banco di legno con un vetro rotto: la vecchia biglietteria. Sul piano, un registro con date e nomi scritti con calligrafia elegante. L'ultimo spettacolo è di dieci anni fa: «Sipario Rosso, di M. R.»\n\nAccanto al registro, un bigliettino con la scrittura di Mira: «Per N.»`,
  ch: [["Leggi il biglietto con calma", "c5", 0, "«Se sei qui, hai capito il mio messaggio. Sali al camerino 7. Ma non da sola.»"],
-      ["Scansiona il registro con il deck", "c5", -5, "Il deck legge gli ultimi nomi: tre sconosciuti e uno che conosci bene: Dalla."],
+      ["Scansiona il registro con il deck", "c5", -5, "Il deck legge gli ultimi nomi: tre sconosciuti e uno che conosci bene: Rina."],
       ["Strappa il biglietto e corri", "d4", 5, "Il biglietto si sbriciola tra le dita. Ma l'allarme sotto il banco scatta lo stesso."],
       ["Resta a guardare il registro", "m2", 5, "Osservi il registro, pagina dopo pagina. Il tempo scorre e la pioggia batte sul tetto."]],
  cs: ["Il vetro rotto nasconde un secondo biglietto: un codice di sei cifre. «La data in cui cantavamo.»", "c5", -15],
@@ -762,9 +762,9 @@ m3: { t: "I manifesti", time: "23:45", loc: "Retropalco, Teatro Hanami",
  cf: ["Un faro si accende alle tue spalle. Una voce: «Fermati dove sei.»", "d6", 10] },
 
 m4: { t: "Il ballatoio", time: "00:40", loc: "Ballatoio, Teatro Hanami",
- txt: `Il ballatoio corre lungo i muri della platea, con balaustre di legno e poltrone scoperte. Da qui vedi tutto: i Claws in fondo, Mako che sorseggia il tè, Dalla e Teo sul palco.\n\nSe scendi al palco da qui, nessuno ti vedrà fino all'ultimo secondo. Ma il ballatoio non è sicuro: le travi scricchiolano.`,
+ txt: `Il ballatoio corre lungo i muri della platea, con balaustre di legno e poltrone scoperte. Da qui vedi tutto: i Claws in fondo, Mako che sorseggia il tè, Rina e Teo sul palco.\n\nSe scendi al palco da qui, nessuno ti vedrà fino all'ultimo secondo. Ma il ballatoio non è sicuro: le travi scricchiolano.`,
  ch: [["Scendi per la scala laterale", "c9", 0, "Scendi tra le quinte, con il fiato trattenuto. Atterri accanto a Teo senza che nessuno ti veda."],
-      ["Resta in alto e guarda cosa succede", "c9", 5, "Dal ballatoio vedi Mako parlare, Dalla rispondere, Teo stringere i pugni. Ma il tempo non aspetta."],
+      ["Resta in alto e guarda cosa succede", "c9", 5, "Dal ballatoio vedi Mako parlare, Rina rispondere, Teo stringere i pugni. Ma il tempo non aspetta."],
       ["Spara a Mako dal ballatoio", "d5", 10, "Il colpo manca di poco. Mako alza lo sguardo e sorride. «Brava,» dice."],
       ["Torna indietro nel retropalco", "m4", 5, "Torni sui tuoi passi. Una trave cigola, e dei detriti cadono nel buio."]],
  cs: ["Sul ballatoio c'è un riflettore ancora funzionante. Lo punti sul palco: Mako si accorge di essere in trappola.", "c10", -20],

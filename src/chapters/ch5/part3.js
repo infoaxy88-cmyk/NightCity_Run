@@ -15,16 +15,16 @@ Object.assign(INTROS, {
 i1: { t: "Sette anni", time: "21:00", loc: "Officina, Little Kabuki",
  txt: `Dopo Pacifica, per giorni non hai parlato con nessuno. La riga in fondo al disco ti è rimasta addosso: «Soggetto 0: N.» Una data di sette anni fa, in un anno di cui non hai alcun ricordo.\n\nHai provato a cercare nei vecchi archivi, nelle foto, nei referti. Nessuna traccia. Come se qualcuno avesse tolto con una pinza un anno intero.\n\nStanotte, per la prima volta, il tuo Agent squilla con un nome che non senti da mesi.`, to: "c1" },
 i2: { t: "Il vecchio conto", time: "21:00", loc: "Officina, Little Kabuki",
- txt: `Hai riportato Dalla a casa, ma l'Istituto Lete è rimasto aperto, e una riga in fondo a un disco non ti ha lasciata dormire: «Soggetto 0: N.»\n\nSette anni fa. Un anno vuoto. Nel frattempo, i tuoi lavori sono diventati più rischiosi e la tua fiducia più sottile.\n\nStanotte il tuo Agent squilla: è Teo.`, to: "c1" },
+ txt: `Hai riportato Rina a casa, ma l'Istituto Aster è rimasto aperto, e una riga in fondo a un disco non ti ha lasciata dormire: «Soggetto 0: N.»\n\nSette anni fa. Un anno vuoto. Nel frattempo, i tuoi lavori sono diventati più rischiosi e la tua fiducia più sottile.\n\nStanotte il tuo Agent squilla: è Teo.`, to: "c1" },
 i3: { t: "Un pegno di Mako", time: "21:00", loc: "Officina, Little Kabuki",
  txt: `Con la valigetta di eddies hai comprato silenzio e comfort, ma non pace. Il contatto che ti ha lasciato la fixer di Pacifica ti ha dato un nome: Aurora.\n\nIn quel nome c'era una data di sette anni fa e una riga: «Soggetto 0: N.» Hai cominciato a cercare per conto tuo.\n\nStanotte, il tuo Agent squilla con un nome inatteso: Teo.`, to: "c1" },
-i4: { t: "Il biglietto di Dalla", time: "21:00", loc: "Officina, Little Kabuki",
- txt: `Ti sei svegliata sul divano di un atrio bianco, con una busta in mano e un livido sul polso. Non ricordi le settimane prima, ma il biglietto di Dalla ti ha guidata a casa.\n\nSul banco, un disco che non ricordi di aver copiato, con una riga: «Soggetto 0: N.»\n\nStanotte, il tuo Agent squilla. È Teo.`, to: "c1" }
+i4: { t: "Il biglietto di Rina", time: "21:00", loc: "Officina, Little Kabuki",
+ txt: `Ti sei svegliata sul divano di un atrio bianco, con una busta in mano e un livido sul polso. Non ricordi le settimane prima, ma il biglietto di Rina ti ha guidata a casa.\n\nSul banco, un disco che non ricordi di aver copiato, con una riga: «Soggetto 0: N.»\n\nStanotte, il tuo Agent squilla. È Teo.`, to: "c1" }
 });
 
 START.push(
  { t: "La luce su Pacifica", sub: "Finale ideale del Capitolo 4. Parti da zero Acid Rain.", intro: "i1", acid: 0 },
- { t: "Dalla libera, Lete intatto", sub: "Hai portato via Dalla. Parti al 10%.", intro: "i2", acid: 10 },
+ { t: "Rina libera, Aster intatto", sub: "Hai portato via Rina. Parti al 10%.", intro: "i2", acid: 10 },
  { t: "Il contatto della valigetta", sub: "Hai venduto l'archivio. Parti al 10%.", intro: "i3", acid: 10 },
  { t: "Sonno senza sogni", sub: "Hai cancellato le tue settimane. Parti al 15%.", intro: "i4", acid: 15 }
 );

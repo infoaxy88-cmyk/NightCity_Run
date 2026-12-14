@@ -7,13 +7,15 @@ Avventura testuale a scelta multipla ambientata nella Night City di *Cyberpunk R
 
 **Capitolo 9: Il Pettine.** Nella Torre Orbital, Ravel e il suo Pettine danno la caccia a Mira e al Coro di voci prigioniere.
 
+**Capitolo 10: La Prima Voce.** All'Istituto Aster di Pacifica, Nox scopre chi ha scritto il primo codice delle voci e chiude l'arco.
+
 **Sfondi.** Ogni scena ha uno sfondo pixel-art generato a runtime (`tools/art.js`), scelto dal luogo della scena.
 
 **Capitolo 6: Il debito di Mira.** Al gala di Adrian Kessler, nella Corporate Zone, Nox cerca il traditore del lavoro in cui è morta sua sorella.
 
 **Capitolo 5: Soggetto Zero.** Nei Badlands, alla Stazione Aurora, Nox cerca la memoria di sette anni fa che qualcuno ha cancellato.
 
-**Capitolo 4: L'istituto Lete.** Pacifica, sei mesi dopo: Nox cerca Dalla in una clinica dove i ricchi pagano per dimenticare.
+**Capitolo 4: L'istituto Aster.** Pacifica, sei mesi dopo: Nox cerca Rina in una clinica dove i ricchi pagano per dimenticare.
 
 **Capitolo 3: Il secondo nome.** Quattro mesi dopo: Nox infiltra la Torre Ostrander della Meridian Group per recuperare le prove di Halcyon-2 (Luck a 5).
 
@@ -81,4 +83,4 @@ Progetto di fan, senza scopo di lucro. *Cyberpunk RED* è un marchio di R. Talso
 
 ## Installazione come app (PWA)
 
-Il sito è installabile su smartphone: `manifest.webmanifest`, `icons/` e `sw.js` (generato da `tools/build-all.js`, funziona anche offline). Va servito via HTTPS, per esempio con GitHub Pages (Settings, Pages, branch `main`, cartella root). Dalla home, su smartphone, compare il pulsante «Installa come app». Su iPhone si usa Safari, Condividi, Aggiungi alla schermata Home.
+Il sito è installabile su smartphone: `manifest.webmanifest`, `icons/` e `sw.js` (generato da `tools/build-all.js`, funziona anche offline). Va servito via HTTPS, per esempio con GitHub Pages (Settings, Pages, branch `main`, cartella root). Rina home, su smartphone, compare il pulsante «Installa come app». Su iPhone si usa Safari, Condividi, Aggiungi alla schermata Home.

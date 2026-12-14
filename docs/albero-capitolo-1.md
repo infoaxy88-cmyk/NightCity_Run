@@ -220,7 +220,7 @@ Tronco principale. 02:35, Metro di Little Kabuki.
 | A | Infila il cavo, scansiona il perimetro e lascia un loop sulla telecamera | `s5` Il labirinto di container | 0% |
 | B | Cerca nel nodo i log di Teo e i compratori dell'asta | `d5` Nodo ostile | +5% |
 | C | Ripassa il piano ancora una volta, senza collegarti | `s4` Linea per il Molo 9 | +5% |
-| D | Chiama Dalla per sapere di più sul magazzino | `d5` Nodo ostile | +5% |
+| D | Chiama Rina per sapere di più sul magazzino | `d5` Nodo ostile | +5% |
 | 10 | *Successo critico* | `m2` Il cane del molo | -10% |
 | 1 | *Fallimento critico* | `d5` Nodo ostile | +10% |
 

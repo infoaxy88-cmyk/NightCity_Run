@@ -1,4 +1,4 @@
-# Capitolo 4: L'istituto Lete
+# Capitolo 4: L'istituto Aster
 
 Mappa dell'albero delle scelte. File generato da `tools/gen-tree.js`, non modificare a mano: i contenuti stanno in `src/chapters/ch4/`.
 
@@ -21,7 +21,7 @@ Mappa dell'albero delle scelte. File generato da `tools/gen-tree.js`, non modifi
 
 ## Serie ideale
 
-`c1` La strada della costa → `c2` Hotel Costa Dorata → `m1` Il porto dei pescatori → `c3` La scogliera → `c4` Accoglienza → `m2` Il giardino del sonno → `c5` L'ala del sonno → `c6` Stanza 17 → `m3` La sala delle terapie → `c7` L'ufficio di Voss → `c8` Protocollo Lete → `m4` Il furgone delle tre → `c9` Il sentiero della scogliera → `m5` La lancia al molo → `c10` Il molo vecchio → `e1` La luce su Pacifica
+`c1` La strada della costa → `c2` Hotel Costa Dorata → `m1` Il porto dei pescatori → `c3` La scogliera → `c4` Accoglienza → `m2` Il giardino del sonno → `c5` L'ala del sonno → `c6` Stanza 17 → `m3` La sala delle terapie → `c7` L'ufficio di Voss → `c8` Protocollo Aster → `m4` Il furgone delle tre → `c9` Il sentiero della scogliera → `m5` La lancia al molo → `c10` Il molo vecchio → `e1` La luce su Pacifica
 
 ## Diagramma
 
@@ -38,10 +38,10 @@ flowchart TD
   c5["c5: L'ala del sonno"]
   d6["d6: Gas dolce"]
   c6["c6: Stanza 17"]
-  d7["d7: La memoria di Dalla"]
+  d7["d7: La memoria di Rina"]
   c7["c7: L'ufficio di Voss"]
   d5["d5: Il Kraken"]
-  c8["c8: Protocollo Lete"]
+  c8["c8: Protocollo Aster"]
   c9["c9: Il sentiero della scogliera"]
   d8["d8: Caccia in mare"]
   c10["c10: Il molo vecchio"]
@@ -51,7 +51,7 @@ flowchart TD
   m4["m4: Il furgone delle tre"]
   m5["m5: La lancia al molo"]
   e1(["e1: La luce su Pacifica"])
-  e2(["e2: Dalla libera, Lete intatto"])
+  e2(["e2: Rina libera, Aster intatto"])
   e3(["e3: Il contatto della valigetta"])
   e4(["e4: Sonno senza sogni"])
   e5(["e5: Flatline sul molo vecchio"])
@@ -207,7 +207,7 @@ Deviazione. 21:50, Scogliera, Pacifica.
 
 ### `c4` Accoglienza
 
-Deviazione. 22:10, Istituto Lete, atrio.
+Deviazione. 22:10, Istituto Aster, atrio.
 
 | | Scelta | Va a | Acid Rain |
 |---|---|---|---|
@@ -220,7 +220,7 @@ Deviazione. 22:10, Istituto Lete, atrio.
 
 ### `d4` Il corridoio bianco
 
-Deviazione. 22:30, Istituto Lete, ala ovest.
+Deviazione. 22:30, Istituto Aster, ala ovest.
 
 | | Scelta | Va a | Acid Rain |
 |---|---|---|---|
@@ -233,20 +233,20 @@ Deviazione. 22:30, Istituto Lete, ala ovest.
 
 ### `c5` L'ala del sonno
 
-Deviazione. 22:40, Istituto Lete, ala est.
+Deviazione. 22:40, Istituto Aster, ala est.
 
 | | Scelta | Va a | Acid Rain |
 |---|---|---|---|
 | A | Prendi l'ascensore con il badge della dottoressa | `c6` Stanza 17 | 0% |
 | B | Passa dalla scala e supera la guardia | `c6` Stanza 17 | -5% |
-| C | Apri le porte dei pazienti per vedere se c'è Dalla | `d7` La memoria di Dalla | +5% |
+| C | Apri le porte dei pazienti per vedere se c'è Rina | `d7` La memoria di Rina | +5% |
 | D | Aspetta che l'infermiera sparisca | `c5` L'ala del sonno | +5% |
 | 10 | *Successo critico* | `c6` Stanza 17 | -25% |
 | 1 | *Fallimento critico* | `d6` Gas dolce | +10% |
 
 ### `d6` Gas dolce
 
-Deviazione. 23:00, Istituto Lete, corridoio di servizio.
+Deviazione. 23:00, Istituto Aster, corridoio di servizio.
 
 | | Scelta | Va a | Acid Rain |
 |---|---|---|---|
@@ -259,7 +259,7 @@ Deviazione. 23:00, Istituto Lete, corridoio di servizio.
 
 ### `c6` Stanza 17
 
-Deviazione. 23:15, Istituto Lete, piano inferiore.
+Deviazione. 23:15, Istituto Aster, piano inferiore.
 
 | | Scelta | Va a | Acid Rain |
 |---|---|---|---|
@@ -268,29 +268,29 @@ Deviazione. 23:15, Istituto Lete, piano inferiore.
 | C | Prendila e portala subito fuori | `d8` Caccia in mare | +10% |
 | D | Chiedile dove tiene gli archivi di Voss | `c6` Stanza 17 | +5% |
 | 10 | *Successo critico* | `m3` La sala delle terapie | -25% |
-| 1 | *Fallimento critico* | `d7` La memoria di Dalla | +10% |
+| 1 | *Fallimento critico* | `d7` La memoria di Rina | +10% |
 
-### `d7` La memoria di Dalla
+### `d7` La memoria di Rina
 
-Deviazione. 23:30, Istituto Lete, piano inferiore.
+Deviazione. 23:30, Istituto Aster, piano inferiore.
 
 | | Scelta | Va a | Acid Rain |
 |---|---|---|---|
 | A | Aiutala con calma, una memoria alla volta | `m3` La sala delle terapie | -5% |
 | B | Forzala a ricordare il codice dell'archivio | `m3` La sala delle terapie | +5% |
 | C | Lasciala qui e va' da sola | `m3` La sala delle terapie | 0% |
-| D | Fai silenzio e aspetta che si calmi | `d7` La memoria di Dalla | +5% |
+| D | Fai silenzio e aspetta che si calmi | `d7` La memoria di Rina | +5% |
 | 10 | *Successo critico* | `m3` La sala delle terapie | -25% |
 | 1 | *Fallimento critico* | `d6` Gas dolce | +10% |
 
 ### `c7` L'ufficio di Voss
 
-Deviazione. 00:10, Istituto Lete, piano superiore.
+Deviazione. 00:10, Istituto Aster, piano superiore.
 
 | | Scelta | Va a | Acid Rain |
 |---|---|---|---|
-| A | Collega i plug e scendi nell'archivio con il deck | `c8` Protocollo Lete | 0% |
-| B | Copia l'archivio dal terminale con un cavo | `c8` Protocollo Lete | -5% |
+| A | Collega i plug e scendi nell'archivio con il deck | `c8` Protocollo Aster | 0% |
+| B | Copia l'archivio dal terminale con un cavo | `c8` Protocollo Aster | -5% |
 | C | Cerca il dottor Voss prima di toccare il terminale | `d5` Il Kraken | +5% |
 | D | Perquisisci la scrivania | `c7` L'ufficio di Voss | +5% |
 | 10 | *Successo critico* | `m4` Il furgone delle tre | -25% |
@@ -298,27 +298,27 @@ Deviazione. 00:10, Istituto Lete, piano superiore.
 
 ### `d5` Il Kraken
 
-Deviazione. 00:30, NET, architettura Lete.
+Deviazione. 00:30, NET, architettura Aster.
 
 | | Scelta | Va a | Acid Rain |
 |---|---|---|---|
-| A | Attacca con il programma Banhammer | `c8` Protocollo Lete | -5% |
-| B | Aggira il Kraken scivolando lungo il fondale | `c8` Protocollo Lete | -10% |
+| A | Attacca con il programma Banhammer | `c8` Protocollo Aster | -5% |
+| B | Aggira il Kraken scivolando lungo il fondale | `c8` Protocollo Aster | -10% |
 | C | Combatti con il tuo avatar | `d5` Il Kraken | +10% |
 | D | Scollegati e riprova più tardi | `m3` La sala delle terapie | +5% |
 | 10 | *Successo critico* | `m4` Il furgone delle tre | -25% |
-| 1 | *Fallimento critico* | `c8` Protocollo Lete | +10% |
+| 1 | *Fallimento critico* | `c8` Protocollo Aster | +10% |
 
-### `c8` Protocollo Lete
+### `c8` Protocollo Aster
 
-Deviazione. 00:50, Istituto Lete.
+Deviazione. 00:50, Istituto Aster.
 
 | | Scelta | Va a | Acid Rain |
 |---|---|---|---|
-| A | Copia l'archivio e fuggi con Dalla | `m4` Il furgone delle tre | 0% |
+| A | Copia l'archivio e fuggi con Rina | `m4` Il furgone delle tre | 0% |
 | B | Ferma il protocollo con il deck | `m4` Il furgone delle tre | -5% |
 | C | Spara al terminale di Voss | `d6` Gas dolce | +10% |
-| D | Aspetta e guarda cosa succede | `c8` Protocollo Lete | +5% |
+| D | Aspetta e guarda cosa succede | `c8` Protocollo Aster | +5% |
 | 10 | *Successo critico* | `m4` Il furgone delle tre | -25% |
 | 1 | *Fallimento critico* | `d6` Gas dolce | +10% |
 
@@ -328,7 +328,7 @@ Deviazione. 01:20, Scogliera, Pacifica.
 
 | | Scelta | Va a | Acid Rain |
 |---|---|---|---|
-| A | Scendi al molo con Dalla e salta sulla lancia | `m5` La lancia al molo | 0% |
+| A | Scendi al molo con Rina e salta sulla lancia | `m5` La lancia al molo | 0% |
 | B | Blocca la strada con un'auto hackerata | `m5` La lancia al molo | -5% |
 | C | Prendi la strada principale | `d8` Caccia in mare | +5% |
 | D | Aspetta che le pattuglie si allontanino | `c9` Il sentiero della scogliera | +5% |
@@ -355,7 +355,7 @@ Deviazione. 02:30, Molo vecchio, Pacifica.
 | | Scelta | Va a | Acid Rain |
 |---|---|---|---|
 | A | Trasmetti l'archivio al mondo e libera i pazienti | `e1` La luce su Pacifica | 0% |
-| B | Porta via Dalla e lascia l'archivio a Voss | `e2` Dalla libera, Lete intatto | 0% |
+| B | Porta via Rina e lascia l'archivio a Voss | `e2` Rina libera, Aster intatto | 0% |
 | C | Vendi l'archivio alla donna in tailleur | `e3` Il contatto della valigetta | 0% |
 | D | Usa il casco di Voss per cancellare le tue ultime settimane | `e4` Sonno senza sogni | 0% |
 | 10 | *Successo critico* | `e1` La luce su Pacifica | -25% |
@@ -376,7 +376,7 @@ Deviazione. 21:20, Porticciolo di Pacifica.
 
 ### `m2` Il giardino del sonno
 
-Deviazione. 22:30, Istituto Lete, giardino interno.
+Deviazione. 22:30, Istituto Aster, giardino interno.
 
 | | Scelta | Va a | Acid Rain |
 |---|---|---|---|
@@ -389,7 +389,7 @@ Deviazione. 22:30, Istituto Lete, giardino interno.
 
 ### `m3` La sala delle terapie
 
-Deviazione. 00:00, Istituto Lete, piano superiore.
+Deviazione. 00:00, Istituto Aster, piano superiore.
 
 | | Scelta | Va a | Acid Rain |
 |---|---|---|---|
@@ -402,7 +402,7 @@ Deviazione. 00:00, Istituto Lete, piano superiore.
 
 ### `m4` Il furgone delle tre
 
-Deviazione. 01:10, Retro dell'Istituto Lete.
+Deviazione. 01:10, Retro dell'Istituto Aster.
 
 | | Scelta | Va a | Acid Rain |
 |---|---|---|---|
@@ -420,7 +420,7 @@ Deviazione. 02:15, Molo vecchio, Pacifica.
 | | Scelta | Va a | Acid Rain |
 |---|---|---|---|
 | A | Parti subito con la lancia | `c10` Il molo vecchio | 0% |
-| B | Aiuta Dalla a salire e controlla se ci sono feriti | `c10` Il molo vecchio | +5% |
+| B | Aiuta Rina a salire e controlla se ci sono feriti | `c10` Il molo vecchio | +5% |
 | C | Cerca una seconda barca per depistare gli inseguitori | `d8` Caccia in mare | +5% |
 | D | Resta sul molo e guarda la costa | `m5` La lancia al molo | +5% |
 | 10 | *Successo critico* | `c10` Il molo vecchio | -15% |
@@ -431,7 +431,7 @@ Deviazione. 02:15, Molo vecchio, Pacifica.
 | Id | Tipo | Titolo |
 |---|---|---|
 | `e1` | ideale | La luce su Pacifica |
-| `e2` | alternativo | Dalla libera, Lete intatto |
+| `e2` | alternativo | Rina libera, Aster intatto |
 | `e3` | alternativo | Il contatto della valigetta |
 | `e4` | alternativo | Sonno senza sogni |
 | `e5` | tragico | Flatline sul molo vecchio |
