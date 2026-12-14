@@ -167,7 +167,7 @@ details.diary summary { cursor: pointer; font-size: .85rem; }
 <script>
 (() => {
 "use strict";
-const SCENES = {}, ENDINGS = {}, INTROS = {}, START = [];
+const SCENES = {}, ENDINGS = {}, INTROS = {}, START = [], PATHS = {};
 let CHAR = null, TYPHOON = null, BRIEF = null;
 const FEAT = {"luck":6};
 const CHNUM = "9";
@@ -544,7 +544,7 @@ c1: { t: "Il Pettine sta passando", time: "03:10", loc: "Officina, Little Kabuki
  cf: ["Il Pettine sfiora il tuo Agent. Per un secondo senti un gelo sulla nuca: ti ha quasi vista.", "d1", 10] },
 
 d1: { t: "Il rooftop bar", time: "03:50", loc: "Rooftop bar, Kabuki",
- txt: `Il bar è quasi vuoto. Una cameriera spegne le luci a stringa una dopo l'altra, la pioggia acida picchietta sugli ombrelloni. Teo e Rina ti aspettano a un tavolo in fondo, con tre tazze fumanti.\n\n«Ravel,» dice Teo a bassa voce. «Lo conosco di fama. Non spara mai per primo. Preferisce che tu gli consegni la preda da solo.»\n\nDalla appoggia sul tavolo un badge d'accesso della Corporate Zone. «Me l'ha dato un ex dipendente di Orbital. Vale per una notte.»`,
+ txt: `Il bar è quasi vuoto. Una cameriera spegne le luci a stringa una dopo l'altra, la pioggia acida picchietta sugli ombrelloni. Teo e Rina ti aspettano a un tavolo in fondo, con tre tazze fumanti.\n\n«Ravel,» dice Teo a bassa voce. «Lo conosco di fama. Non spara mai per primo. Preferisce che tu gli consegni la preda da solo.»\n\nRina appoggia sul tavolo un badge d'accesso della Corporate Zone. «Me l'ha dato un ex dipendente di Orbital. Vale per una notte.»`,
  ch: [["Accetta il badge e preparate l'ingresso nella Torre", "c2", 0, "Rina annuisce. Teo srotola una pianta dei piani bassi della Torre. Il piano comincia a prendere forma."],
       ["Chiedi a Teo cosa sa davvero di Ravel", "c2", -5, "Teo racconta di una caccia a Heywood, anni fa: Ravel aspettò tre settimane davanti a una porta chiusa. Alla fine la porta si aprì da sola."],
       ["Verifica il badge prima di fidarti", "d2", 5, "Il deck scova una traccia: il badge è già segnalato. Qualcuno, in Orbital, sapeva che sarebbe arrivato fino a te."],
@@ -562,7 +562,7 @@ d2: { t: "Il vagone di sicurezza", time: "04:30", loc: "Metro, linea per la Corp
  cf: ["Le porte si chiudono di colpo. Le guardie si alzano, con i manganelli in pugno.", "d3", 10] },
 
 c2: { t: "Il piano", time: "05:00", loc: "Rifugio di Teo, Watson",
- txt: `Il rifugio di Teo sa di cavi caldi e di caffè riscaldato. Sulla lavagna, la pianta della Torre Orbital: sessantaquattro piani di vetro e acciaio, con la Red Team al cinquantaduesimo.\n\n«Il Pettine non è in un posto solo,» spiega Teo. «Ha un cuore fisico, nella sala controllo del piano 52, e mille sensori nel NET. Se spegni il cuore, i sensori restano ciechi.»\n\nDalla appoggia un dito sul piano 52. «Mira dice che lì dentro c'è qualcosa che le somiglia. Qualcosa di vivo.»`,
+ txt: `Il rifugio di Teo sa di cavi caldi e di caffè riscaldato. Sulla lavagna, la pianta della Torre Orbital: sessantaquattro piani di vetro e acciaio, con la Red Team al cinquantaduesimo.\n\n«Il Pettine non è in un posto solo,» spiega Teo. «Ha un cuore fisico, nella sala controllo del piano 52, e mille sensori nel NET. Se spegni il cuore, i sensori restano ciechi.»\n\nRina appoggia un dito sul piano 52. «Mira dice che lì dentro c'è qualcosa che le somiglia. Qualcosa di vivo.»`,
  ch: [["Dividete i compiti: Teo fuori, Rina in portineria, tu dentro", "c3", 0, "Il piano ha una sua eleganza. Teo copre la fuga, Rina distrae i guardiani, e tu hai il deck e due ore di buio."],
       ["Entra da sola e lascia Teo e Rina alla macchina", "c3", 5, "Teo ti lancia un'occhiata. Non dice nulla, ma prepara comunque il furgone."],
       ["Studia le ronde con il deck", "d3", 5, "Il deck legge i turni dei guardiani. Ma un firewall ti respinge e per un attimo vedi lo schermo riempirsi di rosso."],
@@ -789,6 +789,42 @@ m5: { t: "Il lungomare", time: "11:50", loc: "Pacifica, lungomare",
 })();
 
 
+/* Path variants: PATHS[name][id] patches text-only fields so a chapter respects how the previous one ended. */
+const ORIG = JSON.stringify({ S: SCENES, E: ENDINGS, I: INTROS });
+function applyPath(name) {
+  const o = JSON.parse(ORIG);
+  [[SCENES, o.S], [ENDINGS, o.E], [INTROS, o.I]].forEach(([t, s]) => { Object.keys(t).forEach((k) => delete t[k]); Object.assign(t, s); });
+  const p = PATHS[name];
+  if (!p) return;
+  Object.keys(p).forEach((id) => {
+    const t = SCENES[id] || ENDINGS[id] || INTROS[id], q = p[id];
+    if (!t) return;
+    Object.keys(q).forEach((k) => {
+      if (k === "ch") Object.keys(q.ch).forEach((i) => { t.ch[i][0] = q.ch[i][0]; t.ch[i][3] = q.ch[i][1]; });
+      else if (k === "cs" || k === "cf") t[k][0] = q[k];
+      else t[k] = q[k];
+    });
+  });
+}
+/* The shown clock never runs backwards: revisited scenes get the current time plus a few minutes. */
+function tmin(s) { const m = /^(\d{1,2}):(\d{2})$/.exec(String(s || "")); return m ? Number(m[1]) * 60 + Number(m[2]) : null; }
+function fmtT(a) { a = ((a % 1440) + 1440) % 1440; return String(Math.floor(a / 60)).padStart(2, "0") + ":" + String(a % 60).padStart(2, "0"); }
+function shown(o) {
+  const m = tmin(o.time);
+  if (m === null) return o.time;
+  const key = S.scene + "#" + S.turn;
+  if (S.ck !== key) {
+    let a = m;
+    if (S.clk != null) {
+      const d = Math.floor(S.clk / 1440);
+      a = [d - 1, d, d + 1].map((x) => m + 1440 * x).reduce((b, c) => (Math.abs(c - S.clk) < Math.abs(b - S.clk) ? c : b));
+      if (a <= S.clk) a = S.clk + 4;
+    }
+    S.ck = key; S.clk = a; S.shownT = fmtT(a);
+  }
+  return S.shownT;
+}
+
 const KEY = "ncrun.ch9.v1";
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -796,7 +832,7 @@ const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const KEYS = ["A", "B", "C", "D"];
 
-let S = { scene: "__start", acid: 0, turn: 0, log: [], over: null, delta: 0, luck: FEAT.luck || 0 };
+let S = { scene: "__start", acid: 0, turn: 0, log: [], over: null, delta: 0, luck: FEAT.luck || 0, path: "" };
 let busy = false;
 
 /* ---------- persistence ---------- */
@@ -808,7 +844,7 @@ function load() {
   } catch (e) { /* ignore */ }
   return false;
 }
-function reset() { S = { scene: "__start", acid: 0, turn: 0, log: [], over: null, delta: 0, last: null, luck: FEAT.luck || 0 }; save(); busy = false; render(); window.scrollTo({ top: 0 }); }
+function reset() { S = { scene: "__start", acid: 0, turn: 0, log: [], over: null, delta: 0, last: null, luck: FEAT.luck || 0, path: "" }; applyPath(""); save(); busy = false; render(); window.scrollTo({ top: 0 }); }
 
 /* ---------- dice ---------- */
 function rnd() { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] / 4294967296; }
@@ -910,7 +946,7 @@ function render() {
   } else if (ENDINGS[S.scene]) {
     const e = ENDINGS[S.scene];
     const label = e.kind === "good" ? "Finale ideale" : e.kind === "mid" ? "Finale alternativo" : "Finale tragico";
-    v.innerHTML = '<article class="card end ' + e.kind + '"><div class="tag ' + e.kind + '">' + label + '</div><div class="meta"><span>' + esc(e.time) + '</span><span>' + esc(e.loc) + '</span></div><h2>' + esc(e.t) + '</h2>' +
+    v.innerHTML = '<article class="card end ' + e.kind + '"><div class="tag ' + e.kind + '">' + label + '</div><div class="meta"><span>' + esc(shown(e)) + '</span><span>' + esc(e.loc) + '</span></div><h2>' + esc(e.t) + '</h2>' +
       outcomeHTML(S.last) + '<div class="story">' + paras(e.txt) + '</div><div class="stats"><span>Scene giocate: <b>' + S.turn + '</b></span><span>Acid Rain finale: <b>' + S.acid + '%</b></span></div>' +
       '<p class="hint">Il Capitolo 10 comincerà da qui. Puoi riprovare per vedere gli altri finali.</p><button class="cont" id="again" type="button">Gioca di nuovo</button></article>';
     $("#again").onclick = reset;
@@ -922,7 +958,7 @@ function render() {
       S.perm = a; S.permTurn = S.turn; S.permScene = S.scene; save();
     }
     const brief = BRIEF && S.turn === 0 ? '<aside class="brief"><h3>' + esc(BRIEF.t) + "</h3>" + paras(BRIEF.txt) + "</aside>" : "";
-    v.innerHTML = '<article class="card"><div class="meta"><span>' + esc(sc.time) + '</span><span>' + esc(sc.loc) + '</span></div><h2>' + esc(sc.t) + '</h2>' +
+    v.innerHTML = '<article class="card"><div class="meta"><span>' + esc(shown(sc)) + '</span><span>' + esc(sc.loc) + '</span></div><h2>' + esc(sc.t) + '</h2>' +
       outcomeHTML(S.last) + brief + '<div class="story">' + paras(sc.txt) + '</div>' +
       '<div class="dice" id="dice" aria-live="polite"><div class="die" id="die">d10</div><div class="msg" id="dmsg"></div></div>' +
       luckRow() + '<div class="choices" id="choices">' + S.perm.map((i, pos) => '<button type="button" class="choice" data-i="' + i + '"><span class="l">' + esc(sc.ch[i][0]) + "</span></button>").join("") + "</div>" +
@@ -942,13 +978,13 @@ function renderStart(v) {
     '</div><p class="hint">Se nel Capitolo ' + (Number(CHNUM) - 1) + ' sei finito in un Flatline, la storia non prosegue da lì: rigioca quel capitolo e scegli un altro percorso.</p></article>';
   v.querySelectorAll(".pickbtn").forEach((b) => b.addEventListener("click", () => {
     const s = START[Number(b.dataset.k)];
-    S.scene = s.intro; S.acid = s.acid; S.delta = 0; S.log.push({ t: "Prologo: " + s.t, roll: 0, acid: S.acid });
+    S.path = s.path || ""; applyPath(S.path); S.scene = s.intro; S.acid = s.acid; S.delta = 0; S.log.push({ t: "Prologo: " + s.t, roll: 0, acid: S.acid });
     save(); render(); window.scrollTo({ top: 0 });
   }));
 }
 function renderIntro(v) {
   const e = INTROS[S.scene];
-  v.innerHTML = '<article class="card"><div class="meta"><span>' + esc(e.time) + "</span><span>" + esc(e.loc) + "</span></div><h2>" + esc(e.t) + '</h2><div class="story">' + paras(e.txt) + '</div><button class="cont" id="go" type="button">Continua</button></article>';
+  v.innerHTML = '<article class="card"><div class="meta"><span>' + esc(shown(e)) + "</span><span>" + esc(e.loc) + "</span></div><h2>" + esc(e.t) + '</h2><div class="story">' + paras(e.txt) + '</div><button class="cont" id="go" type="button">Continua</button></article>';
   $("#go").onclick = () => { S.scene = e.to; S.last = null; save(); render(); window.scrollTo({ top: 0 }); };
 }
 function paintChar() {
@@ -1026,6 +1062,7 @@ $("#restart").addEventListener("click", () => {
 
 rainSetup();
 load();
+applyPath(S.path || "");
 S.last = S.last || null;
 render();
 })();

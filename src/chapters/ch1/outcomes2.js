@@ -1,7 +1,7 @@
 OUT.s7 = [
- "Resti basso tra le casse e infili il cavo. Dalla rete vedi Ryo ai monitor e il capo che passeggia attorno alla cassaforte, con un cromo che ronza. Ora sai dove sono tutti.",
+ "Resti basso tra le casse e infili il cavo. Attraverso la rete vedi Ryo ai monitor e il capo che passeggia attorno alla cassaforte, con un cromo che ronza. Ora sai dove sono tutti.",
  "Sali la scala metallica. I gradini sono di grata e ogni appoggio sbagliato suona come un gong: a metà rampa senti il metallo tremare sotto il tuo peso.",
- "Avanzi lungo la parete, tra casse e ombre. Dalla porta a vetri senti il tintinnio di un bicchiere e il capo ti passa a pochi metri, ma ora sei in mezzo allo spazio aperto, senza un piano per la rete.",
+ "Avanzi lungo la parete, tra casse e ombre. Attraverso la porta a vetri senti il tintinnio di un bicchiere e il capo ti passa a pochi metri, ma ora sei in mezzo allo spazio aperto, senza un piano per la rete.",
  "Aspetti nel corridoio. Le voci non si allontanano, la pioggia non cala, e il portone dietro di te ha cominciato a vibrare per il calcio di qualcuno."
 ];
 OUT.d8 = [

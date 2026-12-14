@@ -9,7 +9,7 @@ c1: { t: "Il Pettine sta passando", time: "03:10", loc: "Officina, Little Kabuki
  cf: ["Il Pettine sfiora il tuo Agent. Per un secondo senti un gelo sulla nuca: ti ha quasi vista.", "d1", 10] },
 
 d1: { t: "Il rooftop bar", time: "03:50", loc: "Rooftop bar, Kabuki",
- txt: `Il bar è quasi vuoto. Una cameriera spegne le luci a stringa una dopo l'altra, la pioggia acida picchietta sugli ombrelloni. Teo e Rina ti aspettano a un tavolo in fondo, con tre tazze fumanti.\n\n«Ravel,» dice Teo a bassa voce. «Lo conosco di fama. Non spara mai per primo. Preferisce che tu gli consegni la preda da solo.»\n\nDalla appoggia sul tavolo un badge d'accesso della Corporate Zone. «Me l'ha dato un ex dipendente di Orbital. Vale per una notte.»`,
+ txt: `Il bar è quasi vuoto. Una cameriera spegne le luci a stringa una dopo l'altra, la pioggia acida picchietta sugli ombrelloni. Teo e Rina ti aspettano a un tavolo in fondo, con tre tazze fumanti.\n\n«Ravel,» dice Teo a bassa voce. «Lo conosco di fama. Non spara mai per primo. Preferisce che tu gli consegni la preda da solo.»\n\nRina appoggia sul tavolo un badge d'accesso della Corporate Zone. «Me l'ha dato un ex dipendente di Orbital. Vale per una notte.»`,
  ch: [["Accetta il badge e preparate l'ingresso nella Torre", "c2", 0, "Rina annuisce. Teo srotola una pianta dei piani bassi della Torre. Il piano comincia a prendere forma."],
       ["Chiedi a Teo cosa sa davvero di Ravel", "c2", -5, "Teo racconta di una caccia a Heywood, anni fa: Ravel aspettò tre settimane davanti a una porta chiusa. Alla fine la porta si aprì da sola."],
       ["Verifica il badge prima di fidarti", "d2", 5, "Il deck scova una traccia: il badge è già segnalato. Qualcuno, in Orbital, sapeva che sarebbe arrivato fino a te."],
@@ -27,7 +27,7 @@ d2: { t: "Il vagone di sicurezza", time: "04:30", loc: "Metro, linea per la Corp
  cf: ["Le porte si chiudono di colpo. Le guardie si alzano, con i manganelli in pugno.", "d3", 10] },
 
 c2: { t: "Il piano", time: "05:00", loc: "Rifugio di Teo, Watson",
- txt: `Il rifugio di Teo sa di cavi caldi e di caffè riscaldato. Sulla lavagna, la pianta della Torre Orbital: sessantaquattro piani di vetro e acciaio, con la Red Team al cinquantaduesimo.\n\n«Il Pettine non è in un posto solo,» spiega Teo. «Ha un cuore fisico, nella sala controllo del piano 52, e mille sensori nel NET. Se spegni il cuore, i sensori restano ciechi.»\n\nDalla appoggia un dito sul piano 52. «Mira dice che lì dentro c'è qualcosa che le somiglia. Qualcosa di vivo.»`,
+ txt: `Il rifugio di Teo sa di cavi caldi e di caffè riscaldato. Sulla lavagna, la pianta della Torre Orbital: sessantaquattro piani di vetro e acciaio, con la Red Team al cinquantaduesimo.\n\n«Il Pettine non è in un posto solo,» spiega Teo. «Ha un cuore fisico, nella sala controllo del piano 52, e mille sensori nel NET. Se spegni il cuore, i sensori restano ciechi.»\n\nRina appoggia un dito sul piano 52. «Mira dice che lì dentro c'è qualcosa che le somiglia. Qualcosa di vivo.»`,
  ch: [["Dividete i compiti: Teo fuori, Rina in portineria, tu dentro", "c3", 0, "Il piano ha una sua eleganza. Teo copre la fuga, Rina distrae i guardiani, e tu hai il deck e due ore di buio."],
       ["Entra da sola e lascia Teo e Rina alla macchina", "c3", 5, "Teo ti lancia un'occhiata. Non dice nulla, ma prepara comunque il furgone."],
       ["Studia le ronde con il deck", "d3", 5, "Il deck legge i turni dei guardiani. Ma un firewall ti respinge e per un attimo vedi lo schermo riempirsi di rosso."],

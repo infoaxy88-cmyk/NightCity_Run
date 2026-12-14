@@ -4,7 +4,7 @@ const fs = require("fs");
 const path = require("path");
 const load = require("./load");
 const dir = path.resolve(process.argv[2] || path.join(__dirname, "../src/chapters/ch1"));
-const { meta, SCENES, ENDINGS, INTROS, START } = load(dir);
+const { meta, SCENES, ENDINGS, INTROS, START, PATHS } = load(dir);
 const K = ["A", "B", "C", "D"];
 const sg = (n) => (n > 0 ? "+" + n : String(n));
 const label = (id) => (SCENES[id] ? SCENES[id].t : ENDINGS[id].t);
@@ -40,6 +40,17 @@ for (const [id, s] of Object.entries(SCENES)) {
 }
 o += `## Finali\n\n| Id | Tipo | Titolo |\n|---|---|---|\n`;
 for (const [id, e] of Object.entries(ENDINGS)) o += `| \`${id}\` | ${e.kind === "good" ? "ideale" : e.kind === "mid" ? "alternativo" : "tragico"} | ${e.t} |\n`;
+if (Object.keys(PATHS).length) {
+  o += `\n## Varianti di percorso\n\nIl prologo scelto attiva varianti di testo (destinazioni e Acid Rain restano invariati).\n\n`;
+  for (const [name, p] of Object.entries(PATHS)) {
+    o += `### \`${name}\`\n\nAttivata da: ${START.filter((x) => x.path === name).map((x) => x.t).join(", ")}.\n\n`;
+    for (const [id, q] of Object.entries(p)) {
+      const parts = Object.keys(q).map((k) => (k === "ch" ? "scelte " + Object.keys(q.ch).map((i) => K[i]).join(", ") : k === "txt" ? "testo" : k === "t" ? "titolo" : k === "cs" ? "successo critico" : k === "cf" ? "fallimento critico" : k));
+      o += `- \`${id}\` ${label(id)}: ${parts.join(", ")}\n`;
+    }
+    o += "\n";
+  }
+}
 o += `\nIl finale di tifone (game over) non è una scena: lo genera il motore quando Acid Rain raggiunge 100%.\n\n## Per i capitoli successivi\n\n- I finali \`e1\`-\`e4\` sono i punti di ingresso del Capitolo ${meta.number + 1}. \n- Stato da portare avanti (non ancora implementato): finale raggiunto, Acid Rain finale, eventuali oggetti (badge, busta di Mako, eddies).\n`;
 fs.mkdirSync(path.join(__dirname, "../docs"), { recursive: true });
 const out = path.join(__dirname, `../docs/albero-capitolo-${meta.number}.md`);

@@ -26,7 +26,15 @@ START.push(
  { t: "Il Coro libero", sub: "Finale ideale del Capitolo 9. Parti da zero Acid Rain.", intro: "i1", acid: 0 },
  { t: "Una voce al sicuro", sub: "Mira è nascosta e il Coro è chiuso. Parti al 10%.", intro: "i2", acid: 10 },
  { t: "Il patto con Ravel", sub: "Hai affidato il cristallo a Ravel. Parti al 10%.", intro: "i3", acid: 10 },
- { t: "Il silenzio di Mira", sub: "Mira si è spenta. Parti al 15%.", intro: "i4", acid: 15 }
+ { t: "Il silenzio di Mira", sub: "Mira si è spenta. Parti al 15%.", intro: "i4", acid: 15, path: "miraSpenta" }
 );
 
 TYPHOON = `Il cielo sopra Pacifica si fa verde, poi nero. Le palme si piegano, le ville si spengono una dopo l'altra, e la pioggia acida scende in lenzuoli sulla scogliera dell'Istituto Aster. Le sirene d'allerta coprono ogni altra voce.\n\nNon c'è più tempo per Marta, per Voss, per Voigt. Devi lasciare l'avventura e metterti in salvo, adesso, prima che il mare ti inghiotta.`;
+
+// Percorso "Il silenzio di Mira": Mira si e' cancellata per liberare il Coro. Resta Marta a guidare Nox; di Mira restano solo ricordi.
+PATHS.miraSpenta = {
+  c5: { cs: "Una delle porte si apre da sola e una voce antica, quella di Marta, ti fa cenno: «Qui, Nox. Passa dal mio nodo.»" },
+  c7: { cs: "Dal fondo del corridoio arriva la voce di Marta: «Non ascoltarla, Nox. Ho scelto.»" },
+  c10: { txt: "La pioggia si dirada, il cielo si apre. Su Pacifica c'è finalmente una luce chiara, come dopo un lungo temporale. La Matrice, ora in un piccolo modulo, è tra le tue mani.\n\nDentro, Marta ti guarda con un volto che somiglia a quello di una donna di trent'anni fa. «Decidi tu, Nox,» dice. «Ho aspettato abbastanza. Qualunque cosa sceglierai, sarà giusta.»\n\nTeo, Rina, Ravel e Voss aspettano. Tra loro manca una voce, e lo sentite tutti. Sul mare, il sole comincia a salire." },
+  e1: { txt: "Il modulo si apre e tutte le voci salgono nel cielo di Pacifica, come uccelli di luce. Marta è l'ultima: si ferma un istante davanti a Voss, gli sfiora il viso e dice una sola parola, che il vento porta via.\n\nVoigt viene arrestata prima di sera, con i registri di Ravel e le firme di trent'anni di Orbital. Memoria sparisce da Night City come un'insegna spenta.\n\nQualche giorno dopo, Teo ti restituisce il vecchio deck con i log di ogni lavoro. Lo bruciate insieme, nell'officina, mentre Rina prepara il brodo. Nel NET, tra le voci libere, ne riconosci una che canta come cantava Mira. Non è lei: è un'eco che ha scelto di restare.\n\nIl tuo arco si chiude qui. Night City continua a piovere, ma per una volta la pioggia sembra lavare qualcosa." }
+};

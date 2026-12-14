@@ -167,7 +167,7 @@ details.diary summary { cursor: pointer; font-size: .85rem; }
 <script>
 (() => {
 "use strict";
-const SCENES = {}, ENDINGS = {}, INTROS = {}, START = [];
+const SCENES = {}, ENDINGS = {}, INTROS = {}, START = [], PATHS = {};
 let CHAR = null, TYPHOON = null, BRIEF = null;
 const FEAT = {"luck":4};
 const CHNUM = "2";
@@ -703,11 +703,11 @@ c10: { t: "Il ponte del mercato", time: "03:20", loc: "Ponte del Mercato Notturn
 
 Object.assign(ENDINGS, {
 e1: { kind: "good", t: "Il segnale su Night City", time: "05:00", loc: "Ponte del Mercato, Japantown",
- txt: `Gli schermi del mercato si accendono uno dopo l'altro. Il logo di Sable Ridge, i contratti, i file di Halcyon, le firme di Rina in calce a ogni pagina. La città, per una volta, guarda tutta nella stessa direzione.\n\nDalla non scappa. Resta ferma sul ponte, con l'impermeabile bianco bagnato di pioggia, a guardare il proprio nome scorrere sugli schermi. Poi si volta, mormora qualcosa a uno dei suoi uomini e sparisce nel fumo di una bancarella.\n\nTeo ti stringe la spalla. È libero, e il chip Halcyon, ormai pubblico, non vale più niente a nessuno. Resta una cosa sola: la firma sul file di prova non era solo di Rina. C'è un secondo nome, e un'altra azienda, più grande di Sable Ridge.\n\nIl secondo capitolo è chiuso. Il terzo ha già una pista.` },
+ txt: `Gli schermi del mercato si accendono uno dopo l'altro. Il logo di Sable Ridge, i contratti, i file di Halcyon, le firme di Rina in calce a ogni pagina. La città, per una volta, guarda tutta nella stessa direzione.\n\nRina non scappa. Resta ferma sul ponte, con l'impermeabile bianco bagnato di pioggia, a guardare il proprio nome scorrere sugli schermi. Poi si volta, mormora qualcosa a uno dei suoi uomini e sparisce nel fumo di una bancarella.\n\nTeo ti stringe la spalla. È libero, e il chip Halcyon, ormai pubblico, non vale più niente a nessuno. Resta una cosa sola: la firma sul file di prova non era solo di Rina. C'è un secondo nome, e un'altra azienda, più grande di Sable Ridge.\n\nIl secondo capitolo è chiuso. Il terzo ha già una pista.` },
 e2: { kind: "mid", t: "La protezione di Rina", time: "04:50", loc: "Ponte del Mercato, Japantown",
  txt: `Rina gira il chip tra le dita come una moneta. «Hai fatto la scelta più saggia, tesoro.» Poi fa un cenno, e due uomini portano via Teo senza una parola.\n\nTi lasciano mille eddies e un biglietto: un numero di telefono e un nome, Sable Ridge. «Lavorerai per noi,» dice Rina, con la voce gentile di sempre. «Non ti fanno male quelli che stanno dalla parte giusta.»\n\nTeo non ti guarda mentre sale sul furgone. Non è rabbia, è delusione. E questa ti pesa più di qualunque pistola.` },
 e3: { kind: "mid", t: "Il runner di Mako", time: "04:55", loc: "Ponte del Mercato, Japantown",
- txt: `Mako sorseggia il suo tè, poi fa un piccolo cenno. I suoi uomini lasciano libero Teo, che si accascia contro il parapetto, stremato ma vivo.\n\n«Il chip è mio,» dice Mako. «Sable Ridge pagherà bene per riaverlo, e io sarò generoso con chi me l'ha portato.» Ti allunga un nuovo Agent, con un contatto già salvato. «Da domani lavori per me, Nox. Nessuna scadenza. Nessuna via d'uscita.»\n\nDalla ti guarda dall'altra parte del ponte con un sorriso gelido. Non ha perso, ha solo cambiato avversario.` },
+ txt: `Mako sorseggia il suo tè, poi fa un piccolo cenno. I suoi uomini lasciano libero Teo, che si accascia contro il parapetto, stremato ma vivo.\n\n«Il chip è mio,» dice Mako. «Sable Ridge pagherà bene per riaverlo, e io sarò generoso con chi me l'ha portato.» Ti allunga un nuovo Agent, con un contatto già salvato. «Da domani lavori per me, Nox. Nessuna scadenza. Nessuna via d'uscita.»\n\nRina ti guarda dall'altra parte del ponte con un sorriso gelido. Non ha perso, ha solo cambiato avversario.` },
 e4: { kind: "mid", t: "Teo è perso", time: "04:40", loc: "Vicoli di Japantown",
  txt: `Corri finché il mercato non è soltanto un rumore lontano. Quando ti fermi, nel buio di un portone, il tuo Agent vibra: un messaggio di Rina, senza testo, con in allegato una foto di Teo, sul sedile di un furgone, con un sacco sulla testa.\n\nHai la pelle intera e i tuoi eddies. Ti resta anche il cristallo di dati, ancora in tasca. Non vale niente, ora. Sable Ridge ha già quello che voleva.\n\nTeo è sparito. La tua storia, per ora, finisce qui.` },
 e5: { kind: "bad", t: "Flatline sul ponte", time: "03:25", loc: "Ponte del Mercato, Japantown",
@@ -791,6 +791,42 @@ m5: { t: "Il segnale di Mako", time: "03:00", loc: "Tunnel sotto il Mercato",
 })();
 
 
+/* Path variants: PATHS[name][id] patches text-only fields so a chapter respects how the previous one ended. */
+const ORIG = JSON.stringify({ S: SCENES, E: ENDINGS, I: INTROS });
+function applyPath(name) {
+  const o = JSON.parse(ORIG);
+  [[SCENES, o.S], [ENDINGS, o.E], [INTROS, o.I]].forEach(([t, s]) => { Object.keys(t).forEach((k) => delete t[k]); Object.assign(t, s); });
+  const p = PATHS[name];
+  if (!p) return;
+  Object.keys(p).forEach((id) => {
+    const t = SCENES[id] || ENDINGS[id] || INTROS[id], q = p[id];
+    if (!t) return;
+    Object.keys(q).forEach((k) => {
+      if (k === "ch") Object.keys(q.ch).forEach((i) => { t.ch[i][0] = q.ch[i][0]; t.ch[i][3] = q.ch[i][1]; });
+      else if (k === "cs" || k === "cf") t[k][0] = q[k];
+      else t[k] = q[k];
+    });
+  });
+}
+/* The shown clock never runs backwards: revisited scenes get the current time plus a few minutes. */
+function tmin(s) { const m = /^(\d{1,2}):(\d{2})$/.exec(String(s || "")); return m ? Number(m[1]) * 60 + Number(m[2]) : null; }
+function fmtT(a) { a = ((a % 1440) + 1440) % 1440; return String(Math.floor(a / 60)).padStart(2, "0") + ":" + String(a % 60).padStart(2, "0"); }
+function shown(o) {
+  const m = tmin(o.time);
+  if (m === null) return o.time;
+  const key = S.scene + "#" + S.turn;
+  if (S.ck !== key) {
+    let a = m;
+    if (S.clk != null) {
+      const d = Math.floor(S.clk / 1440);
+      a = [d - 1, d, d + 1].map((x) => m + 1440 * x).reduce((b, c) => (Math.abs(c - S.clk) < Math.abs(b - S.clk) ? c : b));
+      if (a <= S.clk) a = S.clk + 4;
+    }
+    S.ck = key; S.clk = a; S.shownT = fmtT(a);
+  }
+  return S.shownT;
+}
+
 const KEY = "ncrun.ch2.v1";
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -798,7 +834,7 @@ const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const KEYS = ["A", "B", "C", "D"];
 
-let S = { scene: "__start", acid: 0, turn: 0, log: [], over: null, delta: 0, luck: FEAT.luck || 0 };
+let S = { scene: "__start", acid: 0, turn: 0, log: [], over: null, delta: 0, luck: FEAT.luck || 0, path: "" };
 let busy = false;
 
 /* ---------- persistence ---------- */
@@ -810,7 +846,7 @@ function load() {
   } catch (e) { /* ignore */ }
   return false;
 }
-function reset() { S = { scene: "__start", acid: 0, turn: 0, log: [], over: null, delta: 0, last: null, luck: FEAT.luck || 0 }; save(); busy = false; render(); window.scrollTo({ top: 0 }); }
+function reset() { S = { scene: "__start", acid: 0, turn: 0, log: [], over: null, delta: 0, last: null, luck: FEAT.luck || 0, path: "" }; applyPath(""); save(); busy = false; render(); window.scrollTo({ top: 0 }); }
 
 /* ---------- dice ---------- */
 function rnd() { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] / 4294967296; }
@@ -912,7 +948,7 @@ function render() {
   } else if (ENDINGS[S.scene]) {
     const e = ENDINGS[S.scene];
     const label = e.kind === "good" ? "Finale ideale" : e.kind === "mid" ? "Finale alternativo" : "Finale tragico";
-    v.innerHTML = '<article class="card end ' + e.kind + '"><div class="tag ' + e.kind + '">' + label + '</div><div class="meta"><span>' + esc(e.time) + '</span><span>' + esc(e.loc) + '</span></div><h2>' + esc(e.t) + '</h2>' +
+    v.innerHTML = '<article class="card end ' + e.kind + '"><div class="tag ' + e.kind + '">' + label + '</div><div class="meta"><span>' + esc(shown(e)) + '</span><span>' + esc(e.loc) + '</span></div><h2>' + esc(e.t) + '</h2>' +
       outcomeHTML(S.last) + '<div class="story">' + paras(e.txt) + '</div><div class="stats"><span>Scene giocate: <b>' + S.turn + '</b></span><span>Acid Rain finale: <b>' + S.acid + '%</b></span></div>' +
       '<p class="hint">Il Capitolo 3 comincerà da qui. Puoi riprovare per vedere gli altri finali.</p><button class="cont" id="again" type="button">Gioca di nuovo</button></article>';
     $("#again").onclick = reset;
@@ -924,7 +960,7 @@ function render() {
       S.perm = a; S.permTurn = S.turn; S.permScene = S.scene; save();
     }
     const brief = BRIEF && S.turn === 0 ? '<aside class="brief"><h3>' + esc(BRIEF.t) + "</h3>" + paras(BRIEF.txt) + "</aside>" : "";
-    v.innerHTML = '<article class="card"><div class="meta"><span>' + esc(sc.time) + '</span><span>' + esc(sc.loc) + '</span></div><h2>' + esc(sc.t) + '</h2>' +
+    v.innerHTML = '<article class="card"><div class="meta"><span>' + esc(shown(sc)) + '</span><span>' + esc(sc.loc) + '</span></div><h2>' + esc(sc.t) + '</h2>' +
       outcomeHTML(S.last) + brief + '<div class="story">' + paras(sc.txt) + '</div>' +
       '<div class="dice" id="dice" aria-live="polite"><div class="die" id="die">d10</div><div class="msg" id="dmsg"></div></div>' +
       luckRow() + '<div class="choices" id="choices">' + S.perm.map((i, pos) => '<button type="button" class="choice" data-i="' + i + '"><span class="l">' + esc(sc.ch[i][0]) + "</span></button>").join("") + "</div>" +
@@ -944,13 +980,13 @@ function renderStart(v) {
     '</div><p class="hint">Se nel Capitolo ' + (Number(CHNUM) - 1) + ' sei finito in un Flatline, la storia non prosegue da lì: rigioca quel capitolo e scegli un altro percorso.</p></article>';
   v.querySelectorAll(".pickbtn").forEach((b) => b.addEventListener("click", () => {
     const s = START[Number(b.dataset.k)];
-    S.scene = s.intro; S.acid = s.acid; S.delta = 0; S.log.push({ t: "Prologo: " + s.t, roll: 0, acid: S.acid });
+    S.path = s.path || ""; applyPath(S.path); S.scene = s.intro; S.acid = s.acid; S.delta = 0; S.log.push({ t: "Prologo: " + s.t, roll: 0, acid: S.acid });
     save(); render(); window.scrollTo({ top: 0 });
   }));
 }
 function renderIntro(v) {
   const e = INTROS[S.scene];
-  v.innerHTML = '<article class="card"><div class="meta"><span>' + esc(e.time) + "</span><span>" + esc(e.loc) + "</span></div><h2>" + esc(e.t) + '</h2><div class="story">' + paras(e.txt) + '</div><button class="cont" id="go" type="button">Continua</button></article>';
+  v.innerHTML = '<article class="card"><div class="meta"><span>' + esc(shown(e)) + "</span><span>" + esc(e.loc) + "</span></div><h2>" + esc(e.t) + '</h2><div class="story">' + paras(e.txt) + '</div><button class="cont" id="go" type="button">Continua</button></article>';
   $("#go").onclick = () => { S.scene = e.to; S.last = null; save(); render(); window.scrollTo({ top: 0 }); };
 }
 function paintChar() {
@@ -1028,6 +1064,7 @@ $("#restart").addEventListener("click", () => {
 
 rainSetup();
 load();
+applyPath(S.path || "");
 S.last = S.last || null;
 render();
 })();

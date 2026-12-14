@@ -15,7 +15,7 @@ Object.assign(INTROS, {
 i1: { t: "Una data che non torna", time: "21:00", loc: "Officina, Little Kabuki",
  txt: `Rina e Teo sono tornati nelle tue giornate come se non se ne fossero mai andati. Cenate insieme, litigate, ridete. Ma una sera, nel nastro di Mira, hai scoperto una data che non torna.\n\nTre mesi fa. Qualcuno, o qualcosa, ha scritto sul disco con la voce di tua sorella. E il segnale arriva da un posto preciso: Molo 17, Watson.`, to: "c1" },
 i2: { t: "Il conto di Rina", time: "21:00", loc: "Officina, Little Kabuki",
- txt: `Rina è nelle mani di Mako e Teo non ti parla più. Per settimane hai vissuto con il peso di quella scelta.\n\nPoi, una sera, hai riascoltato il nastro di Mira. E hai notato una data che non torna: tre mesi fa. Qualcuno ha scritto sul disco con la voce di tua sorella. Il segnale arriva dal Molo 17, Watson.`, to: "c1" },
+ txt: `Rina era nelle mani di Mako e Teo non ti parlava più. Per settimane hai vissuto con il peso di quella scelta. Poi, una sera, Rina ha bussato all'officina: Mako l'ha lasciata andare. «Un debito saldato a metà,» ha detto, senza spiegare altro. Porta ancora il segno di una fascetta al polso.\n\nIl giorno dopo hai riascoltato il nastro di Mira. E hai notato una data che non torna: tre mesi fa. Qualcuno ha scritto sul disco con la voce di tua sorella. Il segnale arriva dal Molo 17, Watson.`, to: "c1" },
 i3: { t: "Un debito con Mako", time: "21:00", loc: "Officina, Little Kabuki",
  txt: `Hai dato la chiave a Mako e Teo è salvo. Ma l'archivio di Mira è ora nelle mani di un fixer che sa troppo.\n\nUna sera, riascoltando il nastro, hai notato una data che non torna: tre mesi fa. Qualcuno ha scritto sul disco con la voce di tua sorella. Il segnale arriva dal Molo 17, Watson.`, to: "c1" },
 i4: { t: "Il nastro in tasca", time: "21:00", loc: "Officina, Little Kabuki",
@@ -24,9 +24,14 @@ i4: { t: "Il nastro in tasca", time: "21:00", loc: "Officina, Little Kabuki",
 
 START.push(
  { t: "La famiglia ritrovata", sub: "Finale ideale del Capitolo 7. Parti da zero Acid Rain.", intro: "i1", acid: 0 },
- { t: "Il prezzo di Rina", sub: "Rina è con Mako. Parti al 10%.", intro: "i2", acid: 10 },
+ { t: "Il prezzo di Rina", sub: "Mako ha lasciato andare Rina, a un prezzo che non conosci. Parti al 10%.", intro: "i2", acid: 10, path: "rinaMako" },
  { t: "La chiave di Mako", sub: "Hai ceduto la chiave. Parti al 10%.", intro: "i3", acid: 10 },
  { t: "Il silenzio del teatro", sub: "Hai lasciato il teatro. Parti al 15%.", intro: "i4", acid: 15 }
 );
 
 TYPHOON = `Il cielo sopra il porto di Watson si fa verde, poi nero. Le gru dondolano come foglie, i container si schiantano uno sull'altro e la pioggia acida corrode i cavi degli ormeggi. Le sirene d'allerta coprono ogni altra voce.\n\nNon c'è più tempo per il Faro, per Orbital, per Mira. Devi lasciare l'avventura e metterti in salvo, adesso, prima che il mare ti inghiotta.`;
+
+// Percorso "Il prezzo di Rina": Mako ha rilasciato Rina prima del rifugio, ma a un prezzo che nessuno racconta.
+PATHS.rinaMako = {
+  d1: { txt: "Il rifugio di Teo è un seminterrato con pareti coperte di cavi e di caffè freddo. Rina cammina avanti e indietro, con il segno della fascetta ancora al polso: Mako l'ha lasciata andare da pochi giorni, e di quel prezzo nessuno parla. Teo si tiene la mano fasciata. Nessuno dei due ti guarda.\n\n«E se fosse una trappola?» chiede Rina. «Se qualcuno avesse costruito Mira solo per fare male a te?»\n\nTeo non risponde. Poi dice: «Io vengo. Ma tu decidi.»" }
+};

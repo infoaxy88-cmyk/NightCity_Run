@@ -1,59 +1,59 @@
 # Night City Run
 
-Avventura testuale a scelta multipla ambientata nella Night City di *Cyberpunk RED*. Un solo file HTML, nessuna dipendenza e nessuna chiamata a servizi esterni: si gioca aprendo `index.html` (elenco dei capitoli) oppure direttamente `ch1.html` / `ch2.html` in un browser.
+Avventura testuale a scelta multipla ambientata nella Night City di *Cyberpunk RED*. Dieci capitoli, un solo file HTML per capitolo, nessuna dipendenza e nessuna chiamata a servizi esterni: si gioca aprendo `index.html` (selezione dei capitoli) oppure direttamente `ch1.html` … `ch10.html` in un browser.
 
-**Capitolo 7: La voce di Mira.** Al Teatro Hanami, nel messaggio nascosto di Mira, Nox scopre chi vendette il piano del lavoro Dune.
-**Capitolo 8: L'eco di Mira.** Al faro del Molo 17, Orbital Ventures vuole il fantasma digitale di Mira.
+## Capitoli
 
-**Capitolo 9: Il Pettine.** Nella Torre Orbital, Ravel e il suo Pettine danno la caccia a Mira e al Coro di voci prigioniere.
+| # | Titolo | In breve |
+|---|---|---|
+| 1 | Il deck di Teo | Nox, netrunner di Little Kabuki, recupera dal Molo 9 il vecchio deck di Teo prima dell'asta dei Tyger Claws. |
+| 2 | Il fantasma di Teo | Qualche settimana dopo, con Nox potenziata (punti **Luck**). Si parte scegliendo il finale del Capitolo 1. |
+| 3 | Il secondo nome | Quattro mesi dopo: infiltrazione nella Torre Ostrander della Meridian per le prove di Halcyon-2. |
+| 4 | L'istituto Aster | Pacifica: Nox cerca Rina in una clinica dove i ricchi pagano per dimenticare. |
+| 5 | Soggetto Zero | Badlands, Stazione Aurora: la memoria di sette anni fa che qualcuno ha cancellato. |
+| 6 | Il debito di Mira | Il gala di Adrian Kessler, nella Corporate Zone. |
+| 7 | La voce di Mira | Teatro Hanami: chi vendette il piano del lavoro Dune. |
+| 8 | L'eco di Mira | Il Faro del Molo 17: Orbital Ventures vuole il fantasma digitale di Mira. |
+| 9 | Il Pettine | Torre Orbital: Ravel e il suo Pettine danno la caccia a Mira e al Coro. |
+| 10 | La Prima Voce | Istituto Aster, Pacifica: chi ha scritto il primo codice delle voci. Chiude l'arco. |
 
-**Capitolo 10: La Prima Voce.** All'Istituto Aster di Pacifica, Nox scopre chi ha scritto il primo codice delle voci e chiude l'arco.
-
-**Sfondi.** Ogni scena ha uno sfondo pixel-art generato a runtime (`tools/art.js`), scelto dal luogo della scena.
-
-**Capitolo 6: Il debito di Mira.** Al gala di Adrian Kessler, nella Corporate Zone, Nox cerca il traditore del lavoro in cui è morta sua sorella.
-
-**Capitolo 5: Soggetto Zero.** Nei Badlands, alla Stazione Aurora, Nox cerca la memoria di sette anni fa che qualcuno ha cancellato.
-
-**Capitolo 4: L'istituto Aster.** Pacifica, sei mesi dopo: Nox cerca Rina in una clinica dove i ricchi pagano per dimenticare.
-
-**Capitolo 3: Il secondo nome.** Quattro mesi dopo: Nox infiltra la Torre Ostrander della Meridian Group per recuperare le prove di Halcyon-2 (Luck a 5).
-
-**Capitolo 2: Il fantasma di Teo.** Qualche settimana dopo, con una Nox potenziata (punti **Luck** per tirare due d10). Si parte scegliendo il finale del Capitolo 1.
-
-**Capitolo 1: Il deck di Teo.** Nox, netrunner di Little Kabuki, deve recuperare dal Molo 9 il vecchio cyberdeck di Teo prima che i Tyger Claws lo mettano all'asta all'alba.
+Ogni capitolo dal 2 in poi si apre con la domanda «Come è finito il Capitolo N-1?»: la risposta decide il prologo e l'Acid Rain di partenza.
 
 ## Come si gioca
 
-- Ogni scena ha **4 scelte**. Dopo la scelta il destino tira un **d10**: un **10** apre un ramo nascosto di **successo critico**, un **1** uno di **fallimento critico** (10% ciascuno).
-- Dopo ogni azione un riquadro **Esito** mostra la scelta fatta, il tiro e che cosa succede davvero, prima della scena seguente.
-- **Acid Rain** parte da 0%. Ogni scelta che ti allontana dalla serie *ideale* aggiunge +5%, ogni scelta che ci riporta toglie una quantità che dipende dalla scena. A **100%** un tifone investe Night City e la run finisce.
-- Cinque finali: uno ideale, tre alternativi, uno tragico. Il salvataggio è automatico nel browser (`localStorage`).
+- Ogni scena ha **4 scelte** (l'ordine cambia a ogni visita). Dopo la scelta il destino tira un **d10**: un **10** apre un ramo nascosto di **successo critico**, un **1** uno di **fallimento critico** (10% ciascuno).
+- Dopo ogni azione un riquadro **Esito** mostra la scelta fatta, il tiro e che cosa succede davvero.
+- **Acid Rain** parte da 0% (o dal valore del prologo). Ogni scelta che ti allontana dalla serie *ideale* aggiunge +5%, ogni scelta che ci riporta toglie una quantità che dipende dalla scena. A **100%** un tifone investe Night City e la run finisce.
+- Cinque finali per capitolo: uno ideale, tre alternativi, uno tragico. Il salvataggio è automatico nel browser (`localStorage`).
+- **Orologio**: l'orario mostrato sulle scene non torna mai indietro. Se una scelta riporta a una scena già vista, l'orario riparte da quello attuale più qualche minuto.
+- **Percorsi**: alcuni prologhi attivano varianti di testo nelle scene (per esempio nel Capitolo 3 Teo è prigioniero di Rina, nel Capitolo 8 Rina è appena stata rilasciata da Mako, nel Capitolo 10 Mira si è spenta). Le varianti cambiano solo i testi, non il grafo.
+- **Sfondi**: ogni scena ha uno sfondo pixel-art generato a runtime (`tools/art.js`) dal luogo della scena; la pagina di selezione ha il proprio.
 
 ## Struttura
 
 ```
-index.html                     elenco dei capitoli (adatto a GitHub Pages)
-ch1.html ch2.html              capitoli già compilati, apribili da soli
-src/template.html              motore: interfaccia, dado, Acid Rain, pioggia
-src/chapters/ch1/ ch2/         contenuti dei capitoli
-  meta.json                    numero, titolo, chiave di salvataggio, file da caricare
-  part1.js part2.js part3.js   scene, scelte, esiti critici, finali
-  patches.js                   correzioni di continuità sulle scene
-  outcomes1.js outcomes2.js    testi di esito di ogni scelta (4 per scena)
-tools/build.js <cartella>       compila chN.html
-tools/build-all.js             compila tutti i capitoli e index.html
-tools/validate.js              controlla grafo, esiti, raggiungibilità, tifone
-tools/gen-tree.js              genera docs/albero-capitolo-N.md
-docs/albero-capitolo-N.md      mappa dell'albero (diagramma, tabelle, finali)
+index.html                     selezione dei capitoli (adatto a GitHub Pages)
+ch1.html … ch10.html           capitoli compilati, apribili da soli
+manifest.webmanifest icons/ sw.js   app installabile (PWA)
+src/template.html              motore: interfaccia, dado, Acid Rain, orologio, percorsi, pioggia
+src/chapters/chN/              contenuti del capitolo N
+  meta.json                    numero, titolo, chiave di salvataggio, funzioni, file da caricare
+  part1.js part2.js part3.js   scene, scelte, esiti critici, finali, prologhi, START, PATHS
+  extra.js                     scene di intermezzo (m1-m5)
+tools/art.js                   sfondi pixel-art procedurali
+tools/build.js <cartella>      compila chN.html
+tools/build-all.js             compila tutti i capitoli, index.html e sw.js
+tools/validate.js <cartella>   controlla grafo, esiti, raggiungibilità, tifone, varianti
+tools/gen-tree.js <cartella>   genera docs/albero-capitolo-N.md
+docs/albero-capitolo-N.md      mappa dell'albero (diagramma, tabelle, finali, varianti)
 ```
 
 ## Comandi
 
 ```sh
-node tools/validate.js src/chapters/ch2   # struttura e raggiungibilità
-node tools/build-all.js                   # rigenera chN.html e index.html
-node tools/gen-tree.js src/chapters/ch2   # rigenera la mappa in docs/
+node tools/validate.js src/chapters/ch3   # struttura e raggiungibilità
+node tools/build-all.js                   # rigenera chN.html, index.html e sw.js
+node tools/gen-tree.js src/chapters/ch3   # rigenera la mappa in docs/
 ```
 
 Servono solo Node 16+ e nessun pacchetto.
@@ -61,7 +61,7 @@ Servono solo Node 16+ e nessun pacchetto.
 ## Formato di una scena
 
 ```js
-s1: { t: "Titolo", time: "02:10", loc: "Luogo",
+c1: { t: "Titolo", time: "02:10", loc: "Luogo",
   txt: "Testo della scena, paragrafi separati da \n\n.",
   ch: [ ["Scelta A (serie ideale)", "id_destinazione", 0, "Testo d'esito di A"],
         ["Scelta B", "d1", 5, "Testo d'esito di B"], /* C, D */ ],
@@ -71,16 +71,28 @@ s1: { t: "Titolo", time: "02:10", loc: "Luogo",
 
 I tre numeri sono la variazione di Acid Rain. La scelta A è sempre la serie ideale. Se una scelta riporta sulla stessa scena, vale come attesa (+5%).
 
+## Prologhi e percorsi
+
+```js
+START.push({ t: "Titolo del finale precedente", sub: "Spiegazione", intro: "i2", acid: 10, path: "nomePercorso" });
+PATHS.nomePercorso = {
+  c1: { ch: { 2: ["Nuovo testo della scelta C", "Nuovo testo d'esito"] }, cs: "Nuovo testo critico" },
+  c10: { txt: "Nuovo testo della scena" }
+};
+```
+
+Una variante può sostituire `t`, `txt`, `loc`, `time`, il testo e l'esito di una scelta (`ch`) e il testo dei critici (`cs`, `cf`). Destinazioni e Acid Rain restano quelli della scena base.
+
 ## Aggiungere un capitolo
 
-1. Copia `src/chapters/ch1` in `src/chapters/ch2` e cambia `meta.json` (numero, titolo, `storageKey`, scena di partenza).
-2. Scrivi scene, finali ed esiti. Il Capitolo 2 parte dai finali `e1`-`e4` del Capitolo 1.
-3. `node tools/validate.js src/chapters/ch2`, poi `node tools/build.js src/chapters/ch2` e `node tools/gen-tree.js src/chapters/ch2`.
+1. Copia la cartella di un capitolo e cambia `meta.json` (numero, titolo, `storageKey`, file).
+2. Scrivi scene, finali ed esiti. Il capitolo parte dai finali `e1`-`e4` del precedente (`START`).
+3. `node tools/validate.js`, poi `node tools/build-all.js` e `node tools/gen-tree.js`.
+
+## Installazione come app (PWA)
+
+`manifest.webmanifest`, `icons/` e `sw.js` (generato da `tools/build-all.js`, funziona anche offline) rendono il sito installabile. Va servito via HTTPS, per esempio con GitHub Pages (Settings, Pages, branch `main`, cartella root). Su smartphone compare il pulsante «Installa come app» nella pagina di selezione; su iPhone si usa Safari, Condividi, Aggiungi alla schermata Home.
 
 ## Licenza e note
 
 Progetto di fan, senza scopo di lucro. *Cyberpunk RED* è un marchio di R. Talsorian Games.
-
-## Installazione come app (PWA)
-
-Il sito è installabile su smartphone: `manifest.webmanifest`, `icons/` e `sw.js` (generato da `tools/build-all.js`, funziona anche offline). Va servito via HTTPS, per esempio con GitHub Pages (Settings, Pages, branch `main`, cartella root). Rina home, su smartphone, compare il pulsante «Installa come app». Su iPhone si usa Safari, Condividi, Aggiungi alla schermata Home.

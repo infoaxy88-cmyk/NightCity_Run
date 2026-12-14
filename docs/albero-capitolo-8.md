@@ -439,6 +439,17 @@ Deviazione. 02:30, Strada di Watson.
 | `e4` | alternativo | La candela |
 | `e5` | tragico | Flatline sul furgone |
 
+## Varianti di percorso
+
+Il prologo scelto attiva varianti di testo (destinazioni e Acid Rain restano invariati).
+
+### `rinaMako`
+
+Attivata da: Il prezzo di Rina.
+
+- `d1` Teo e Rina: testo
+
+
 Il finale di tifone (game over) non è una scena: lo genera il motore quando Acid Rain raggiunge 100%.
 
 ## Per i capitoli successivi

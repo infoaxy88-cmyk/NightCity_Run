@@ -16,7 +16,7 @@ P("d6", (s) => {
 P("s7", (s) => { s.ch[0][0] = "Resta basso tra le casse e studia le telecamere dalla rete"; });
 P("d8", (s) => {
   s.t = "Rumore sbagliato";
-  s.txt = `Un rumore sbagliato rompe il silenzio: una grata che geme sotto un peso, una cassa che scivola, qualcosa di metallico che rotola sul cemento. Si spande nel magazzino come una nota storta.\n\nI passi del capo si fermano. Dalla porta a vetri la risata si spegne a metà. In cima alla scala una sedia scricchiola: Ryo ha tolto i piedi dalla scrivania.\n\n"Ehi," dice una voce calma, quasi gentile. Il cromo tintinna mentre si volta. "Chi c'è?"\n\nNon ti ha ancora visto. Hai un uomo sotto e uno sopra.`;
+  s.txt = `Un rumore sbagliato rompe il silenzio: una grata che geme sotto un peso, una cassa che scivola, qualcosa di metallico che rotola sul cemento. Si spande nel magazzino come una nota storta.\n\nI passi del capo si fermano. Attraverso la porta a vetri la risata si spegne a metà. In cima alla scala una sedia scricchiola: Ryo ha tolto i piedi dalla scrivania.\n\n"Ehi," dice una voce calma, quasi gentile. Il cromo tintinna mentre si volta. "Chi c'è?"\n\nNon ti ha ancora visto. Hai un uomo sotto e uno sopra.`;
   s.ch[0][0] = "Nasconditi tra le casse, al buio";
   s.ch[1][0] = "Bluffa con la voce, fingendoti uno dei Claws";
   s.cs[0] = "Il rumore si ripete, ma Ryo, sopra, pensa a un tubo che si dilata col freddo. Si risiede. Nessuno guarda in basso.";
@@ -30,7 +30,7 @@ P("d9", (s) => {
   s.ch[1][0] = "Sfrutta la confusione e corri alla cassaforte";
 });
 P("s9", (s) => {
-  s.txt = `Sei davanti alla cassaforte portatile. Il pannello biometrico lampeggia ambra: legge temperatura, polso e disegno delle vene di una mano viva, e rifiuta tutto il resto. Un trucco al firmware potrebbe ingannarlo; la forza bruta farebbe rumore.\n\nDalla rete sai che il deck di Teo è là dentro, isolato, e che accanto c'è una busta con il logo di Mako e un rotolo di eddies. Dal fondo del magazzino arrivano voci e stivali. Hai pochi secondi.`;
+  s.txt = `Sei davanti alla cassaforte portatile. Il pannello biometrico lampeggia ambra: legge temperatura, polso e disegno delle vene di una mano viva, e rifiuta tutto il resto. Un trucco al firmware potrebbe ingannarlo; la forza bruta farebbe rumore.\n\nRina rete sai che il deck di Teo è là dentro, isolato, e che accanto c'è una busta con il logo di Mako e un rotolo di eddies. Dal fondo del magazzino arrivano voci e stivali. Hai pochi secondi.`;
   s.ch[0][0] = "Inganna il sensore con un ritocco al firmware e prendi solo il deck";
   s.ch[1][0] = "Forza il pannello a mano con l'Electronics/Security Tech";
   s.ch[2][0] = "Strappa il coperchio e prendi solo il deck, senza troppa cura";

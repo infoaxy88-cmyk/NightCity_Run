@@ -1,6 +1,6 @@
 Object.assign(SCENES, {
-c1: { t: "Alba all'Istituto", time: "03:20", loc: "Officina, Little Kabuki",
- txt: `Il messaggio arriva senza mittente, scritto in una grafia antica, quasi calligrafica: «ISTITUTO LETE. ALL'ALBA. CHI HA SCRITTO LA PRIMA VOCE LO SA. VENITE TUTTI.»\n\nIn calce, un secondo avviso, firmato Ravel: «Voigt ha perso il Pettine, ma non la fame. Muove una squadra verso Pacifica. Vuole la Matrice. Se la prende lei, Memoria riparte, e questa volta nessuno la ferma.»\n\nSette anni di storia stanno per chiudersi su una scogliera, in un posto che conosci già.`,
+c1: { t: "Il messaggio senza mittente", time: "03:20", loc: "Officina, Little Kabuki",
+ txt: `Il messaggio arriva senza mittente, scritto in una grafia antica, quasi calligrafica: «ISTITUTO ASTER. ALL'ALBA. CHI HA SCRITTO LA PRIMA VOCE LO SA. VENITE TUTTI.»\n\nIn calce, un secondo avviso, firmato Ravel: «Voigt ha perso il Pettine, ma non la fame. Muove una squadra verso Pacifica. Vuole la Matrice. Se la prende lei, Memoria riparte, e questa volta nessuno la ferma.»\n\nSette anni di storia stanno per chiudersi su una scogliera, in un posto che conosci già.`,
  ch: [["Prepara il deck e parti subito per Pacifica", "c2", 0, "Carichi il deck, le chiavi, l'ultima batteria. Fuori la pioggia acida corrode i cavi, ma la strada per la costa è ancora libera."],
       ["Avvisa Teo e Rina e partite insieme", "d1", 5, "Teo risponde subito: «Il furgone è pronto.» Rina non dice niente, ma si sente il rumore di una cerniera che si chiude."],
       ["Controlla chi ha scritto il messaggio", "c2", -5, "La firma digitale è antichissima: risale a prima di Orbital, prima di Meridian. È la scrittura di un solo uomo."],
@@ -27,7 +27,7 @@ d2: { t: "La strada costiera", time: "04:20", loc: "Strada costiera, verso Pacif
  cf: ["Uno pneumatico scoppia con un botto secco. Il furgone sbanda verso il bordo della strada.", "d3", 10] },
 
 c2: { t: "Il piano", time: "04:40", loc: "Rifugio di Teo, Watson",
- txt: `Prima di partire, nel seminterrato di Teo, si fa il punto. La lavagna mostra il tragitto fino a Pacifica, la pianta dell'Istituto e i nomi: Voss, Voigt, Ravel, Marta.\n\n«Voss ha scritto la prima voce trent'anni fa,» spiega Teo. «Era la voce di sua moglie, Marta, malata terminale. L'ha chiusa in una macchina per non perderla. L'ha chiamata la Prima Voce. Poi Orbital gliel'ha presa e ne ha fatto un prodotto.»\n\nDalla guarda la lavagna. «E ora la vuole tutta per sé.»`,
+ txt: `Prima di partire, nel seminterrato di Teo, si fa il punto. La lavagna mostra il tragitto fino a Pacifica, la pianta dell'Istituto e i nomi: Voss, Voigt, Ravel, Marta.\n\n«Voss ha scritto la prima voce trent'anni fa,» spiega Teo. «Era la voce di sua moglie, Marta, malata terminale. L'ha chiusa in una macchina per non perderla. L'ha chiamata la Prima Voce. Poi Orbital gliel'ha presa e ne ha fatto un prodotto.»\n\nRina guarda la lavagna. «E ora la vuole tutta per sé.»`,
  ch: [["Dividete i compiti: Teo fuori, Rina alla guida, tu dentro", "c3", 0, "Il piano è semplice, quasi pulito. Ognuno sa cosa fare, e dove. Fuori, la pioggia sembra attendere."],
       ["Entra da sola e lascia Teo e Rina al furgone", "c3", 5, "Teo ti stringe la mano e annuisce. Non è d'accordo, ma lo accetta."],
       ["Studia i varchi dell'Istituto con il deck", "d3", 5, "Il deck trova tre varchi. Ma un firewall ti respinge e il deck scotta."],

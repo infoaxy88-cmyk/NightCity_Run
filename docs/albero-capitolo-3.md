@@ -440,6 +440,26 @@ Deviazione. 03:35, Tetto, Downtown.
 | `e4` | alternativo | Il fantasma di Night City |
 | `e5` | tragico | Flatline sul tetto |
 
+## Varianti di percorso
+
+Il prologo scelto attiva varianti di testo (destinazioni e Acid Rain restano invariati).
+
+### `teoPreso`
+
+Attivata da: La protezione di Rina, Teo è perso.
+
+- `c1` Il secondo nome: scelte C
+- `c4` L'ascensore: scelte A
+- `c6` Il piano dei server: successo critico
+- `d7` La voce di Rina: successo critico
+- `c7` L'archivio Halcyon: scelte B
+- `m5` Il messaggio di Teo: titolo, testo, scelte A, B, successo critico
+- `c10` Il tetto del mondo: testo, scelte B, D, successo critico
+- `e1` La verità di Halcyon-2: testo
+- `e2` Il disco spezzato: testo
+- `e4` Il fantasma di Night City: testo
+
+
 Il finale di tifone (game over) non è una scena: lo genera il motore quando Acid Rain raggiunge 100%.
 
 ## Per i capitoli successivi

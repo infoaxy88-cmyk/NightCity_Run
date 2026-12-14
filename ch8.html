@@ -167,7 +167,7 @@ details.diary summary { cursor: pointer; font-size: .85rem; }
 <script>
 (() => {
 "use strict";
-const SCENES = {}, ENDINGS = {}, INTROS = {}, START = [];
+const SCENES = {}, ENDINGS = {}, INTROS = {}, START = [], PATHS = {};
 let CHAR = null, TYPHOON = null, BRIEF = null;
 const FEAT = {"luck":6};
 const CHNUM = "8";
@@ -591,7 +591,7 @@ c3: { t: "Il molo", time: "23:10", loc: "Molo 17, Watson",
 d4: { t: "La gru", time: "23:35", loc: "Molo 17, Watson",
  txt: `Una gru enorme, alta trenta metri, ruota piano sopra di te. Il suo braccio porta un container pieno, sospeso per un cavo. Qualcuno, dalla cabina, lo sta manovrando.\n\nIl container si abbassa verso di te con lentezza studiata. Non è un incidente.`,
  ch: [["Corri sotto la gru e raggiungi il Faro", "c5", 0, "Ti getti a terra e rotoli di lato. Il container si schianta con un tuono, e ti ritrovi a pochi metri dal Faro."],
-      ["Hackera la gru e fermala", "c5", -10, "Il deck blocca il braccio. Rina cabina, una voce bestemmia."],
+      ["Hackera la gru e fermala", "c5", -10, "Il deck blocca il braccio. Nella cabina, una voce bestemmia."],
       ["Spara al cavo", "d4", 10, "Il cavo si spezza e il container cade con un frastuono. Ma sei più vicina di quanto volevi."],
       ["Nasconditi dietro un magazzino", "c4", 0, "Ti ritiri dietro un magazzino. La gru si ferma, aspetta, ricomincia."]],
  cs: ["Il gruista è un vecchio amico di Teo. Ti lascia passare con un cenno di mano.", "c5", -20],
@@ -716,7 +716,7 @@ Object.assign(INTROS, {
 i1: { t: "Una data che non torna", time: "21:00", loc: "Officina, Little Kabuki",
  txt: `Rina e Teo sono tornati nelle tue giornate come se non se ne fossero mai andati. Cenate insieme, litigate, ridete. Ma una sera, nel nastro di Mira, hai scoperto una data che non torna.\n\nTre mesi fa. Qualcuno, o qualcosa, ha scritto sul disco con la voce di tua sorella. E il segnale arriva da un posto preciso: Molo 17, Watson.`, to: "c1" },
 i2: { t: "Il conto di Rina", time: "21:00", loc: "Officina, Little Kabuki",
- txt: `Rina è nelle mani di Mako e Teo non ti parla più. Per settimane hai vissuto con il peso di quella scelta.\n\nPoi, una sera, hai riascoltato il nastro di Mira. E hai notato una data che non torna: tre mesi fa. Qualcuno ha scritto sul disco con la voce di tua sorella. Il segnale arriva dal Molo 17, Watson.`, to: "c1" },
+ txt: `Rina era nelle mani di Mako e Teo non ti parlava più. Per settimane hai vissuto con il peso di quella scelta. Poi, una sera, Rina ha bussato all'officina: Mako l'ha lasciata andare. «Un debito saldato a metà,» ha detto, senza spiegare altro. Porta ancora il segno di una fascetta al polso.\n\nIl giorno dopo hai riascoltato il nastro di Mira. E hai notato una data che non torna: tre mesi fa. Qualcuno ha scritto sul disco con la voce di tua sorella. Il segnale arriva dal Molo 17, Watson.`, to: "c1" },
 i3: { t: "Un debito con Mako", time: "21:00", loc: "Officina, Little Kabuki",
  txt: `Hai dato la chiave a Mako e Teo è salvo. Ma l'archivio di Mira è ora nelle mani di un fixer che sa troppo.\n\nUna sera, riascoltando il nastro, hai notato una data che non torna: tre mesi fa. Qualcuno ha scritto sul disco con la voce di tua sorella. Il segnale arriva dal Molo 17, Watson.`, to: "c1" },
 i4: { t: "Il nastro in tasca", time: "21:00", loc: "Officina, Little Kabuki",
@@ -725,12 +725,17 @@ i4: { t: "Il nastro in tasca", time: "21:00", loc: "Officina, Little Kabuki",
 
 START.push(
  { t: "La famiglia ritrovata", sub: "Finale ideale del Capitolo 7. Parti da zero Acid Rain.", intro: "i1", acid: 0 },
- { t: "Il prezzo di Rina", sub: "Rina è con Mako. Parti al 10%.", intro: "i2", acid: 10 },
+ { t: "Il prezzo di Rina", sub: "Mako ha lasciato andare Rina, a un prezzo che non conosci. Parti al 10%.", intro: "i2", acid: 10, path: "rinaMako" },
  { t: "La chiave di Mako", sub: "Hai ceduto la chiave. Parti al 10%.", intro: "i3", acid: 10 },
  { t: "Il silenzio del teatro", sub: "Hai lasciato il teatro. Parti al 15%.", intro: "i4", acid: 15 }
 );
 
 TYPHOON = `Il cielo sopra il porto di Watson si fa verde, poi nero. Le gru dondolano come foglie, i container si schiantano uno sull'altro e la pioggia acida corrode i cavi degli ormeggi. Le sirene d'allerta coprono ogni altra voce.\n\nNon c'è più tempo per il Faro, per Orbital, per Mira. Devi lasciare l'avventura e metterti in salvo, adesso, prima che il mare ti inghiotta.`;
+
+// Percorso "Il prezzo di Rina": Mako ha rilasciato Rina prima del rifugio, ma a un prezzo che nessuno racconta.
+PATHS.rinaMako = {
+  d1: { txt: "Il rifugio di Teo è un seminterrato con pareti coperte di cavi e di caffè freddo. Rina cammina avanti e indietro, con il segno della fascetta ancora al polso: Mako l'ha lasciata andare da pochi giorni, e di quel prezzo nessuno parla. Teo si tiene la mano fasciata. Nessuno dei due ti guarda.\n\n«E se fosse una trappola?» chiede Rina. «Se qualcuno avesse costruito Mira solo per fare male a te?»\n\nTeo non risponde. Poi dice: «Io vengo. Ma tu decidi.»" }
+};
 
 Object.assign(SCENES, {
 m1: { t: "Il mercato del pesce", time: "22:50", loc: "Watson, vicino al Molo 17",
@@ -789,6 +794,42 @@ m5: { t: "Il furgone", time: "02:30", loc: "Strada di Watson",
 })();
 
 
+/* Path variants: PATHS[name][id] patches text-only fields so a chapter respects how the previous one ended. */
+const ORIG = JSON.stringify({ S: SCENES, E: ENDINGS, I: INTROS });
+function applyPath(name) {
+  const o = JSON.parse(ORIG);
+  [[SCENES, o.S], [ENDINGS, o.E], [INTROS, o.I]].forEach(([t, s]) => { Object.keys(t).forEach((k) => delete t[k]); Object.assign(t, s); });
+  const p = PATHS[name];
+  if (!p) return;
+  Object.keys(p).forEach((id) => {
+    const t = SCENES[id] || ENDINGS[id] || INTROS[id], q = p[id];
+    if (!t) return;
+    Object.keys(q).forEach((k) => {
+      if (k === "ch") Object.keys(q.ch).forEach((i) => { t.ch[i][0] = q.ch[i][0]; t.ch[i][3] = q.ch[i][1]; });
+      else if (k === "cs" || k === "cf") t[k][0] = q[k];
+      else t[k] = q[k];
+    });
+  });
+}
+/* The shown clock never runs backwards: revisited scenes get the current time plus a few minutes. */
+function tmin(s) { const m = /^(\d{1,2}):(\d{2})$/.exec(String(s || "")); return m ? Number(m[1]) * 60 + Number(m[2]) : null; }
+function fmtT(a) { a = ((a % 1440) + 1440) % 1440; return String(Math.floor(a / 60)).padStart(2, "0") + ":" + String(a % 60).padStart(2, "0"); }
+function shown(o) {
+  const m = tmin(o.time);
+  if (m === null) return o.time;
+  const key = S.scene + "#" + S.turn;
+  if (S.ck !== key) {
+    let a = m;
+    if (S.clk != null) {
+      const d = Math.floor(S.clk / 1440);
+      a = [d - 1, d, d + 1].map((x) => m + 1440 * x).reduce((b, c) => (Math.abs(c - S.clk) < Math.abs(b - S.clk) ? c : b));
+      if (a <= S.clk) a = S.clk + 4;
+    }
+    S.ck = key; S.clk = a; S.shownT = fmtT(a);
+  }
+  return S.shownT;
+}
+
 const KEY = "ncrun.ch8.v1";
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -796,7 +837,7 @@ const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const KEYS = ["A", "B", "C", "D"];
 
-let S = { scene: "__start", acid: 0, turn: 0, log: [], over: null, delta: 0, luck: FEAT.luck || 0 };
+let S = { scene: "__start", acid: 0, turn: 0, log: [], over: null, delta: 0, luck: FEAT.luck || 0, path: "" };
 let busy = false;
 
 /* ---------- persistence ---------- */
@@ -808,7 +849,7 @@ function load() {
   } catch (e) { /* ignore */ }
   return false;
 }
-function reset() { S = { scene: "__start", acid: 0, turn: 0, log: [], over: null, delta: 0, last: null, luck: FEAT.luck || 0 }; save(); busy = false; render(); window.scrollTo({ top: 0 }); }
+function reset() { S = { scene: "__start", acid: 0, turn: 0, log: [], over: null, delta: 0, last: null, luck: FEAT.luck || 0, path: "" }; applyPath(""); save(); busy = false; render(); window.scrollTo({ top: 0 }); }
 
 /* ---------- dice ---------- */
 function rnd() { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] / 4294967296; }
@@ -910,7 +951,7 @@ function render() {
   } else if (ENDINGS[S.scene]) {
     const e = ENDINGS[S.scene];
     const label = e.kind === "good" ? "Finale ideale" : e.kind === "mid" ? "Finale alternativo" : "Finale tragico";
-    v.innerHTML = '<article class="card end ' + e.kind + '"><div class="tag ' + e.kind + '">' + label + '</div><div class="meta"><span>' + esc(e.time) + '</span><span>' + esc(e.loc) + '</span></div><h2>' + esc(e.t) + '</h2>' +
+    v.innerHTML = '<article class="card end ' + e.kind + '"><div class="tag ' + e.kind + '">' + label + '</div><div class="meta"><span>' + esc(shown(e)) + '</span><span>' + esc(e.loc) + '</span></div><h2>' + esc(e.t) + '</h2>' +
       outcomeHTML(S.last) + '<div class="story">' + paras(e.txt) + '</div><div class="stats"><span>Scene giocate: <b>' + S.turn + '</b></span><span>Acid Rain finale: <b>' + S.acid + '%</b></span></div>' +
       '<p class="hint">Il Capitolo 9 comincerà da qui. Puoi riprovare per vedere gli altri finali.</p><button class="cont" id="again" type="button">Gioca di nuovo</button></article>';
     $("#again").onclick = reset;
@@ -922,7 +963,7 @@ function render() {
       S.perm = a; S.permTurn = S.turn; S.permScene = S.scene; save();
     }
     const brief = BRIEF && S.turn === 0 ? '<aside class="brief"><h3>' + esc(BRIEF.t) + "</h3>" + paras(BRIEF.txt) + "</aside>" : "";
-    v.innerHTML = '<article class="card"><div class="meta"><span>' + esc(sc.time) + '</span><span>' + esc(sc.loc) + '</span></div><h2>' + esc(sc.t) + '</h2>' +
+    v.innerHTML = '<article class="card"><div class="meta"><span>' + esc(shown(sc)) + '</span><span>' + esc(sc.loc) + '</span></div><h2>' + esc(sc.t) + '</h2>' +
       outcomeHTML(S.last) + brief + '<div class="story">' + paras(sc.txt) + '</div>' +
       '<div class="dice" id="dice" aria-live="polite"><div class="die" id="die">d10</div><div class="msg" id="dmsg"></div></div>' +
       luckRow() + '<div class="choices" id="choices">' + S.perm.map((i, pos) => '<button type="button" class="choice" data-i="' + i + '"><span class="l">' + esc(sc.ch[i][0]) + "</span></button>").join("") + "</div>" +
@@ -942,13 +983,13 @@ function renderStart(v) {
     '</div><p class="hint">Se nel Capitolo ' + (Number(CHNUM) - 1) + ' sei finito in un Flatline, la storia non prosegue da lì: rigioca quel capitolo e scegli un altro percorso.</p></article>';
   v.querySelectorAll(".pickbtn").forEach((b) => b.addEventListener("click", () => {
     const s = START[Number(b.dataset.k)];
-    S.scene = s.intro; S.acid = s.acid; S.delta = 0; S.log.push({ t: "Prologo: " + s.t, roll: 0, acid: S.acid });
+    S.path = s.path || ""; applyPath(S.path); S.scene = s.intro; S.acid = s.acid; S.delta = 0; S.log.push({ t: "Prologo: " + s.t, roll: 0, acid: S.acid });
     save(); render(); window.scrollTo({ top: 0 });
   }));
 }
 function renderIntro(v) {
   const e = INTROS[S.scene];
-  v.innerHTML = '<article class="card"><div class="meta"><span>' + esc(e.time) + "</span><span>" + esc(e.loc) + "</span></div><h2>" + esc(e.t) + '</h2><div class="story">' + paras(e.txt) + '</div><button class="cont" id="go" type="button">Continua</button></article>';
+  v.innerHTML = '<article class="card"><div class="meta"><span>' + esc(shown(e)) + "</span><span>" + esc(e.loc) + "</span></div><h2>" + esc(e.t) + '</h2><div class="story">' + paras(e.txt) + '</div><button class="cont" id="go" type="button">Continua</button></article>';
   $("#go").onclick = () => { S.scene = e.to; S.last = null; save(); render(); window.scrollTo({ top: 0 }); };
 }
 function paintChar() {
@@ -1026,6 +1067,7 @@ $("#restart").addEventListener("click", () => {
 
 rainSetup();
 load();
+applyPath(S.path || "");
 S.last = S.last || null;
 render();
 })();

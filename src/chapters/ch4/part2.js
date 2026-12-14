@@ -1,6 +1,6 @@
 Object.assign(SCENES, {
 c5: { t: "L'ala del sonno", time: "22:40", loc: "Istituto Aster, ala est",
- txt: `Corridoi circolari con porte numerate, ognuna con un oblò. Dietro il vetro, pazienti sdraiati con caschi sottili sulla fronte, immobili come bambole. Un'infermiera passa con un carrello senza guardarti.\n\nSull'elenco appeso al muro leggi un nome in stampatello: DALLA R. Stanza 17, piano inferiore. L'ascensore ha un lettore, la scala ha una guardia che sonnecchia.`,
+ txt: `Corridoi circolari con porte numerate, ognuna con un oblò. Dietro il vetro, pazienti sdraiati con caschi sottili sulla fronte, immobili come bambole. Un'infermiera passa con un carrello senza guardarti.\n\nSull'elenco appeso al muro leggi un nome in stampatello: RINA R. Stanza 17, piano inferiore. L'ascensore ha un lettore, la scala ha una guardia che sonnecchia.`,
  ch: [["Prendi l'ascensore con il badge della dottoressa", "c6", 0, "Il lettore lampeggia e l'ascensore scende in silenzio. Il piano inferiore ha l'odore di sale e di plastica nuova."],
       ["Passa dalla scala e supera la guardia", "c6", -5, "Scivoli accanto alla guardia che russa piano. Scendi i gradini in punta di piedi, con il cuore che batte forte."],
       ["Apri le porte dei pazienti per vedere se c'è Rina", "d7", 5, "Una paziente si sveglia e ti sorride come a una vecchia amica. Ti chiede chi sei, e poi di nuovo, e di nuovo."],
@@ -36,7 +36,7 @@ d7: { t: "La memoria di Rina", time: "23:30", loc: "Istituto Aster, piano inferi
  cf: ["Rina ti respinge con un grido. Dal soffitto cala una luce gialla: le guardie hanno sentito.", "d6", 10] },
 
 c7: { t: "L'ufficio di Voss", time: "00:10", loc: "Istituto Aster, piano superiore",
- txt: `L'ufficio del dottor Voss è una stanza di vetro sul mare. Sul tavolo, un terminale con un solo schermo acceso e una teca con quattro caschi di prova. Il dottore non c'è. C'è una tazza di tè ancora calda.\n\nSullo schermo, una finestra: ARCHIVIO LETE, ACCESSO RISERVATO. Il NET qui è fatto di acqua nera e luci fredde. In fondo all'architettura, una creatura enorme si muove piano: un Kraken, ICE nera tra le più antiche.`,
+ txt: `L'ufficio del dottor Voss è una stanza di vetro sul mare. Sul tavolo, un terminale con un solo schermo acceso e una teca con quattro caschi di prova. Il dottore non c'è. C'è una tazza di tè ancora calda.\n\nSullo schermo, una finestra: ARCHIVIO ASTER, ACCESSO RISERVATO. Il NET qui è fatto di acqua nera e luci fredde. In fondo all'architettura, una creatura enorme si muove piano: un Kraken, ICE nera tra le più antiche.`,
  ch: [["Collega i plug e scendi nell'archivio con il deck", "c8", 0, "Il mondo si piega. L'acqua nera ti avvolge e il tuo avatar scende tra le luci, oltre il primo livello dell'architettura."],
       ["Copia l'archivio dal terminale con un cavo", "c8", -5, "Il terminale accetta il cavo e comincia a riversare dati sul tuo disco. In due minuti hai metà archivio."],
       ["Cerca il dottor Voss prima di toccare il terminale", "d5", 5, "Esci sul balcone: Voss è lì, di spalle, a guardare il mare. «Ti aspettavo, Nox,» dice senza voltarsi."],

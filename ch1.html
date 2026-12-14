@@ -167,7 +167,7 @@ details.diary summary { cursor: pointer; font-size: .85rem; }
 <script>
 (() => {
 "use strict";
-const SCENES = {}, ENDINGS = {}, INTROS = {}, START = [];
+const SCENES = {}, ENDINGS = {}, INTROS = {}, START = [], PATHS = {};
 let CHAR = null, TYPHOON = null, BRIEF = null;
 const FEAT = {};
 const CHNUM = "1";
@@ -656,7 +656,7 @@ s7: { t: "Dentro il magazzino", time: "03:20", loc: "Magazzino, Molo 9",
  cf: ["Un secchio di vernice, in un angolo buio, ti tradisce al primo passo. Il tintinnio rimbomba nel corridoio.", "d8", 10] },
 
 d8: { t: "La grata cede", time: "03:27", loc: "Scala dell'ufficio, magazzino",
- txt: `Tutto va bene fino al sesto gradino. Poi la grata, bagnata e mal fissata, cede di un millimetro e geme: un lamento metallico che risale la scala e si spande nel magazzino come una nota storta.\n\nSotto di te i passi del capo si fermano. Dalla porta a vetri la risata si spegne a metà. In cima alla scala una sedia scricchiola: Ryo ha tolto i piedi dalla scrivania.\n\n"Ehi," dice una voce da sotto, calma, quasi gentile. Il cromo tintinna mentre si volta. "Chi sale?"\n\nNon ti ha ancora visto. Hai un uomo sotto e uno sopra.`,
+ txt: `Tutto va bene fino al sesto gradino. Poi la grata, bagnata e mal fissata, cede di un millimetro e geme: un lamento metallico che risale la scala e si spande nel magazzino come una nota storta.\n\nSotto di te i passi del capo si fermano. Attraverso la porta a vetri la risata si spegne a metà. In cima alla scala una sedia scricchiola: Ryo ha tolto i piedi dalla scrivania.\n\n"Ehi," dice una voce da sotto, calma, quasi gentile. Il cromo tintinna mentre si volta. "Chi sale?"\n\nNon ti ha ancora visto. Hai un uomo sotto e uno sopra.`,
  ch: [["Scavalca la ringhiera e nasconditi tra le casse", "s8", -5],
       ["Bluffa con la radio di Kenji, imitando il suo accento", "s8", -10],
       ["Spara al Claw che sta scendendo", "s8", 5],
@@ -683,7 +683,7 @@ d9: { t: "Il capo reagisce", time: "03:41", loc: "Magazzino, Molo 9",
  cf: ["Il capo ti afferra il polso con la mano buona. Il tuo sparo parte contro il soffitto e un altro Claw alza l'allarme.", "e3", 10] },
 
 s9: { t: "La cassaforte", time: "03:45", loc: "Magazzino, Molo 9",
- txt: `Sei in ginocchio accanto al capo svenuto, con la sua mano sudata in pugno. Il pannello biometrico lampeggia ambra e legge temperatura, polso e disegno delle vene. Una mano inerte può far scattare un rifiuto.\n\nDietro di te gli stivali di un Claw si avvicinano. Dalla grata Ryo scende di corsa.\n\nQuando il coperchio si solleva, vedi il deck di Teo su un letto di gommapiuma nera: scocca grigia graffiata, un adesivo con un teschio sorridente, le iniziali T.K. incise a punta di cacciavite. Accanto una busta con il logo di Mako e un rotolo di eddies.`,
+ txt: `Sei in ginocchio accanto al capo svenuto, con la sua mano sudata in pugno. Il pannello biometrico lampeggia ambra e legge temperatura, polso e disegno delle vene. Una mano inerte può far scattare un rifiuto.\n\nDietro di te gli stivali di un Claw si avvicinano. Ryo scende di corsa dalla grata.\n\nQuando il coperchio si solleva, vedi il deck di Teo su un letto di gommapiuma nera: scocca grigia graffiata, un adesivo con un teschio sorridente, le iniziali T.K. incise a punta di cacciavite. Accanto una busta con il logo di Mako e un rotolo di eddies.`,
  ch: [["Prendi solo il deck e usa il blackout per coprirti", "s10", 0],
       ["Forza il pannello con l'Electronics/Security Tech", "d10", 5],
       ["Afferra il deck e scappa subito, senza guardare altro", "s10", 5],
@@ -728,7 +728,7 @@ d11: { t: "Il guardiano", time: "04:15", loc: "Stazione del Molo 9",
  cf: ["La chiamata parte con priorità di emergenza. «Signor Ibuki, ho qui uno col sangue addosso e un cyberdeck…»", "e3", 10] },
 
 s12: { t: "Gli uomini di Mako", time: "04:30", loc: "Stazione del Molo 9",
- txt: `Sei sulla banchina con il deck di Teo tra le mani. Alla fine della scala risuonano stivali: due uomini in giacche nere, il logo dei Claws sul braccio, un terzo che parla piano in una radio. Non corrono. Non hanno bisogno di farlo.\n\nIn fondo, tra due pilastri, una voce vellutata ti chiama per nome. Mako Ibuki ha mandato i suoi saluti di persona, appoggiato a un'auto nera con i fari spenti. Dalla radio, un'altra voce: "Vuole solo parlare."\n\nIl deck pesa. Dentro ci sono il lavoro di Teo e il tuo nome. Fuori, l'alba si avvicina sul porto.`,
+ txt: `Sei sulla banchina con il deck di Teo tra le mani. Alla fine della scala risuonano stivali: due uomini in giacche nere, il logo dei Claws sul braccio, un terzo che parla piano in una radio. Non corrono. Non hanno bisogno di farlo.\n\nIn fondo, tra due pilastri, una voce vellutata ti chiama per nome. Mako Ibuki ha mandato i suoi saluti di persona, appoggiato a un'auto nera con i fari spenti. Attraverso la radio, un'altra voce: "Vuole solo parlare."\n\nIl deck pesa. Dentro ci sono il lavoro di Teo e il tuo nome. Fuori, l'alba si avvicina sul porto.`,
  ch: [["Collega il deck, cancella i log di Teo e sparisci nel tunnel", "e1", 0],
       ["Negozia con Mako e offri il tuo aiuto in cambio del deck", "e3", 5],
       ["Corri nel tunnel con il deck, ma lascia i log intatti", "e2", 5],
@@ -739,13 +739,13 @@ s12: { t: "Gli uomini di Mako", time: "04:30", loc: "Stazione del Molo 9",
 
 Object.assign(ENDINGS, {
 e1: { kind: "good", t: "Alba su Night City", time: "05:10", loc: "Little Kabuki",
- txt: `Il treno ti porta via dal Molo 9 mentre il cielo, a est, schiarisce con un grigio sporco. Sul vagone vuoto infili il cavo, scorri i log di Teo e cancelli il tuo nome da ogni riga, finché non resta niente che qualcuno possa usare contro di te.\n\nÈ una piccola vittoria. Ma c'è un file che non riesci a cancellare: una cartella cifrata con una sola parola, «Nox», e un timestamp di tre settimane fa. Teo era vivo allora.\n\nDalla ti aspetta sotto la pioggia, davanti alla tua officina. Ti allunga cinquecento eddies, e poi chiede, con la voce tesa: «L'hai trovato?»\n\nIl primo capitolo è chiuso. Il debito con i Claws no.` },
+ txt: `Il treno ti porta via dal Molo 9 mentre il cielo, a est, schiarisce con un grigio sporco. Sul vagone vuoto infili il cavo, scorri i log di Teo e cancelli il tuo nome da ogni riga, finché non resta niente che qualcuno possa usare contro di te.\n\nÈ una piccola vittoria. Ma c'è un file che non riesci a cancellare: una cartella cifrata con una sola parola, «Nox», e un timestamp di tre settimane fa. Teo era vivo allora.\n\nRina ti aspetta sotto la pioggia, davanti alla tua officina. Ti allunga cinquecento eddies, e poi chiede, con la voce tesa: «L'hai trovato?»\n\nIl primo capitolo è chiuso. Il debito con i Claws no.` },
 e2: { kind: "mid", t: "Il deck è tuo, ma non è pulito", time: "05:05", loc: "Tunnel della metro",
- txt: `Corri lungo il tunnel con il deck sotto la giacca e le torce dei Claws che ti graffiano le spalle. Esci in una stazione dimenticata, a due isolati dall'officina, con il fiato rotto e il cyberdeck in mano.\n\nDalla riesce a pagarti, ma quando collega il deck vede quello che temevi: i log di Teo non sono stati cancellati, e il tuo nome è in chiaro. Mako lo saprà prima di sera.\n\nHai il deck. Hai gli eddies. E hai un conto aperto con uno dei fixer più pericolosi di Watson.` },
+ txt: `Corri lungo il tunnel con il deck sotto la giacca e le torce dei Claws che ti graffiano le spalle. Esci in una stazione dimenticata, a due isolati dall'officina, con il fiato rotto e il cyberdeck in mano.\n\nRina riesce a pagarti, ma quando collega il deck vede quello che temevi: i log di Teo non sono stati cancellati, e il tuo nome è in chiaro. Mako lo saprà prima di sera.\n\nHai il deck. Hai gli eddies. E hai un conto aperto con uno dei fixer più pericolosi di Watson.` },
 e3: { kind: "mid", t: "Il debito con Mako", time: "05:30", loc: "Magazzino, Molo 9",
  txt: `Ti portano in una stanza senza finestre. Mako Ibuki siede dietro una scrivania di plastica, con una tazza di tè in mano. Non ti ha fatto male. Non ancora.\n\n«Teo mi deve molto, Nox. E tu sei il suo ultimo debito.» Sorride. «Possiamo sistemare le cose, tu ed io. Hai talento. Ho bisogno di qualcuno che sappia entrare dove non dovrebbe.»\n\nL'asta parte senza di te. Il deck è tornato nella cassaforte. E tu hai un lavoro nuovo, che non hai scelto.` },
 e4: { kind: "mid", t: "A mani vuote", time: "05:15", loc: "Vicoli del Molo 9",
- txt: `Corri finché non senti più gli stivali alle spalle. Quando ti fermi, in un vicolo che puzza di pesce e di pioggia, hai la pistola scarica, un taglio sul sopracciglio e nessun deck.\n\nDalla ti guarda attraverso lo schermo del tuo Agent, a lungo. «Allora è finita,» dice. «Teo non tornerà.» Chiude la chiamata.\n\nAlle cinque e trenta partirà l'asta. Qualcuno comprerà il lavoro di Teo, e con esso il tuo nome.` },
+ txt: `Corri finché non senti più gli stivali alle spalle. Quando ti fermi, in un vicolo che puzza di pesce e di pioggia, hai la pistola scarica, un taglio sul sopracciglio e nessun deck.\n\nRina ti guarda attraverso lo schermo del tuo Agent, a lungo. «Allora è finita,» dice. «Teo non tornerà.» Chiude la chiamata.\n\nAlle cinque e trenta partirà l'asta. Qualcuno comprerà il lavoro di Teo, e con esso il tuo nome.` },
 e5: { kind: "bad", t: "Flatline sul molo", time: "04:50", loc: "Molo 9, Watson",
  txt: `Il colpo ti prende sotto lo sterno. Un suono umido, quasi sorpreso, esce dalle tue labbra. La pistola scivola sul cemento bagnato. Fai mezzo passo, poi le ginocchia cedono.\n\nCadi di lato nella pozzanghera. Il cielo sopra i container ha il colore di un neon rotto, e la pioggia acida ti cola negli occhi senza che tu li chiuda.\n\nIl deck di Teo resta accanto a te, con il suo adesivo di teschio sorridente. Qualcuno lo raccoglierà. Nessuno ricorderà il tuo nome.` }
 });
@@ -768,7 +768,7 @@ P("d6", (s) => {
 P("s7", (s) => { s.ch[0][0] = "Resta basso tra le casse e studia le telecamere dalla rete"; });
 P("d8", (s) => {
   s.t = "Rumore sbagliato";
-  s.txt = `Un rumore sbagliato rompe il silenzio: una grata che geme sotto un peso, una cassa che scivola, qualcosa di metallico che rotola sul cemento. Si spande nel magazzino come una nota storta.\n\nI passi del capo si fermano. Dalla porta a vetri la risata si spegne a metà. In cima alla scala una sedia scricchiola: Ryo ha tolto i piedi dalla scrivania.\n\n"Ehi," dice una voce calma, quasi gentile. Il cromo tintinna mentre si volta. "Chi c'è?"\n\nNon ti ha ancora visto. Hai un uomo sotto e uno sopra.`;
+  s.txt = `Un rumore sbagliato rompe il silenzio: una grata che geme sotto un peso, una cassa che scivola, qualcosa di metallico che rotola sul cemento. Si spande nel magazzino come una nota storta.\n\nI passi del capo si fermano. Attraverso la porta a vetri la risata si spegne a metà. In cima alla scala una sedia scricchiola: Ryo ha tolto i piedi dalla scrivania.\n\n"Ehi," dice una voce calma, quasi gentile. Il cromo tintinna mentre si volta. "Chi c'è?"\n\nNon ti ha ancora visto. Hai un uomo sotto e uno sopra.`;
   s.ch[0][0] = "Nasconditi tra le casse, al buio";
   s.ch[1][0] = "Bluffa con la voce, fingendoti uno dei Claws";
   s.cs[0] = "Il rumore si ripete, ma Ryo, sopra, pensa a un tubo che si dilata col freddo. Si risiede. Nessuno guarda in basso.";
@@ -782,7 +782,7 @@ P("d9", (s) => {
   s.ch[1][0] = "Sfrutta la confusione e corri alla cassaforte";
 });
 P("s9", (s) => {
-  s.txt = `Sei davanti alla cassaforte portatile. Il pannello biometrico lampeggia ambra: legge temperatura, polso e disegno delle vene di una mano viva, e rifiuta tutto il resto. Un trucco al firmware potrebbe ingannarlo; la forza bruta farebbe rumore.\n\nDalla rete sai che il deck di Teo è là dentro, isolato, e che accanto c'è una busta con il logo di Mako e un rotolo di eddies. Dal fondo del magazzino arrivano voci e stivali. Hai pochi secondi.`;
+  s.txt = `Sei davanti alla cassaforte portatile. Il pannello biometrico lampeggia ambra: legge temperatura, polso e disegno delle vene di una mano viva, e rifiuta tutto il resto. Un trucco al firmware potrebbe ingannarlo; la forza bruta farebbe rumore.\n\nRina rete sai che il deck di Teo è là dentro, isolato, e che accanto c'è una busta con il logo di Mako e un rotolo di eddies. Dal fondo del magazzino arrivano voci e stivali. Hai pochi secondi.`;
   s.ch[0][0] = "Inganna il sensore con un ritocco al firmware e prendi solo il deck";
   s.ch[1][0] = "Forza il pannello a mano con l'Electronics/Security Tech";
   s.ch[2][0] = "Strappa il coperchio e prendi solo il deck, senza troppa cura";
@@ -876,9 +876,9 @@ OUT.s6 = [
 ];
 
 OUT.s7 = [
- "Resti basso tra le casse e infili il cavo. Dalla rete vedi Ryo ai monitor e il capo che passeggia attorno alla cassaforte, con un cromo che ronza. Ora sai dove sono tutti.",
+ "Resti basso tra le casse e infili il cavo. Attraverso la rete vedi Ryo ai monitor e il capo che passeggia attorno alla cassaforte, con un cromo che ronza. Ora sai dove sono tutti.",
  "Sali la scala metallica. I gradini sono di grata e ogni appoggio sbagliato suona come un gong: a metà rampa senti il metallo tremare sotto il tuo peso.",
- "Avanzi lungo la parete, tra casse e ombre. Dalla porta a vetri senti il tintinnio di un bicchiere e il capo ti passa a pochi metri, ma ora sei in mezzo allo spazio aperto, senza un piano per la rete.",
+ "Avanzi lungo la parete, tra casse e ombre. Attraverso la porta a vetri senti il tintinnio di un bicchiere e il capo ti passa a pochi metri, ma ora sei in mezzo allo spazio aperto, senza un piano per la rete.",
  "Aspetti nel corridoio. Le voci non si allontanano, la pioggia non cala, e il portone dietro di te ha cominciato a vibrare per il calcio di qualcuno."
 ];
 OUT.d8 = [
@@ -939,7 +939,7 @@ for (const id of Object.keys(OUT)) OUT[id].forEach((t, i) => { SCENES[id].ch[i][
 
 BRIEF = {
  t: "Chi è Nox",
- txt: `Nox è una netrunner di Little Kabuki, a Night City. Lavora da un'officina di lamiera dove ripara deck e impianti per il quartiere, e nelle notti libere entra nella rete per chi paga. Non ha una banda né un protettore: ha le mani, un cyberdeck e una pistola silenziata.\n\nTeo è stato il suo mentore. Le ha insegnato a leggere il NET e a non fidarsi di nessuno, poi è sparito. Il suo vecchio cyberdeck contiene i log di ogni lavoro che hanno fatto insieme, con il nome di Nox in chiaro. Se finisce in mano sbagliata, è una condanna.\n\nDalla, la sorella di Teo, fa da intermediaria e le ha offerto 500 eddies per recuperarlo. Mako Ibuki, un fixer di Watson, e i Tyger Claws, la gang che controlla il Molo 9, vogliono lo stesso deck.\n\nPer giocare: ogni scena ha 4 scelte. Dopo la scelta il destino tira un d10. L'ordine delle risposte cambia a ogni scena, quindi la migliore non è sempre la prima. L'Acid Rain sale quando ti allontani dalla strada giusta. A 100% il tifone chiude la partita.`
+ txt: `Nox è una netrunner di Little Kabuki, a Night City. Lavora da un'officina di lamiera dove ripara deck e impianti per il quartiere, e nelle notti libere entra nella rete per chi paga. Non ha una banda né un protettore: ha le mani, un cyberdeck e una pistola silenziata.\n\nTeo è stato il suo mentore. Le ha insegnato a leggere il NET e a non fidarsi di nessuno, poi è sparito. Il suo vecchio cyberdeck contiene i log di ogni lavoro che hanno fatto insieme, con il nome di Nox in chiaro. Se finisce in mano sbagliata, è una condanna.\n\nRina, la sorella di Teo, fa da intermediaria e le ha offerto 500 eddies per recuperarlo. Mako Ibuki, un fixer di Watson, e i Tyger Claws, la gang che controlla il Molo 9, vogliono lo stesso deck.\n\nPer giocare: ogni scena ha 4 scelte. Dopo la scelta il destino tira un d10. L'ordine delle risposte cambia a ogni scena, quindi la migliore non è sempre la prima. L'Acid Rain sale quando ti allontani dalla strada giusta. A 100% il tifone chiude la partita.`
 };
 
 Object.assign(SCENES, {
@@ -999,6 +999,42 @@ m5: { t: "Il vagone fantasma", time: "04:22", loc: "Stazione del Molo 9",
 })();
 
 
+/* Path variants: PATHS[name][id] patches text-only fields so a chapter respects how the previous one ended. */
+const ORIG = JSON.stringify({ S: SCENES, E: ENDINGS, I: INTROS });
+function applyPath(name) {
+  const o = JSON.parse(ORIG);
+  [[SCENES, o.S], [ENDINGS, o.E], [INTROS, o.I]].forEach(([t, s]) => { Object.keys(t).forEach((k) => delete t[k]); Object.assign(t, s); });
+  const p = PATHS[name];
+  if (!p) return;
+  Object.keys(p).forEach((id) => {
+    const t = SCENES[id] || ENDINGS[id] || INTROS[id], q = p[id];
+    if (!t) return;
+    Object.keys(q).forEach((k) => {
+      if (k === "ch") Object.keys(q.ch).forEach((i) => { t.ch[i][0] = q.ch[i][0]; t.ch[i][3] = q.ch[i][1]; });
+      else if (k === "cs" || k === "cf") t[k][0] = q[k];
+      else t[k] = q[k];
+    });
+  });
+}
+/* The shown clock never runs backwards: revisited scenes get the current time plus a few minutes. */
+function tmin(s) { const m = /^(\d{1,2}):(\d{2})$/.exec(String(s || "")); return m ? Number(m[1]) * 60 + Number(m[2]) : null; }
+function fmtT(a) { a = ((a % 1440) + 1440) % 1440; return String(Math.floor(a / 60)).padStart(2, "0") + ":" + String(a % 60).padStart(2, "0"); }
+function shown(o) {
+  const m = tmin(o.time);
+  if (m === null) return o.time;
+  const key = S.scene + "#" + S.turn;
+  if (S.ck !== key) {
+    let a = m;
+    if (S.clk != null) {
+      const d = Math.floor(S.clk / 1440);
+      a = [d - 1, d, d + 1].map((x) => m + 1440 * x).reduce((b, c) => (Math.abs(c - S.clk) < Math.abs(b - S.clk) ? c : b));
+      if (a <= S.clk) a = S.clk + 4;
+    }
+    S.ck = key; S.clk = a; S.shownT = fmtT(a);
+  }
+  return S.shownT;
+}
+
 const KEY = "ncrun.ch1.v1";
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -1006,7 +1042,7 @@ const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const KEYS = ["A", "B", "C", "D"];
 
-let S = { scene: "s1", acid: 0, turn: 0, log: [], over: null, delta: 0, luck: FEAT.luck || 0 };
+let S = { scene: "s1", acid: 0, turn: 0, log: [], over: null, delta: 0, luck: FEAT.luck || 0, path: "" };
 let busy = false;
 
 /* ---------- persistence ---------- */
@@ -1018,7 +1054,7 @@ function load() {
   } catch (e) { /* ignore */ }
   return false;
 }
-function reset() { S = { scene: "s1", acid: 0, turn: 0, log: [], over: null, delta: 0, last: null, luck: FEAT.luck || 0 }; save(); busy = false; render(); window.scrollTo({ top: 0 }); }
+function reset() { S = { scene: "s1", acid: 0, turn: 0, log: [], over: null, delta: 0, last: null, luck: FEAT.luck || 0, path: "" }; applyPath(""); save(); busy = false; render(); window.scrollTo({ top: 0 }); }
 
 /* ---------- dice ---------- */
 function rnd() { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] / 4294967296; }
@@ -1120,7 +1156,7 @@ function render() {
   } else if (ENDINGS[S.scene]) {
     const e = ENDINGS[S.scene];
     const label = e.kind === "good" ? "Finale ideale" : e.kind === "mid" ? "Finale alternativo" : "Finale tragico";
-    v.innerHTML = '<article class="card end ' + e.kind + '"><div class="tag ' + e.kind + '">' + label + '</div><div class="meta"><span>' + esc(e.time) + '</span><span>' + esc(e.loc) + '</span></div><h2>' + esc(e.t) + '</h2>' +
+    v.innerHTML = '<article class="card end ' + e.kind + '"><div class="tag ' + e.kind + '">' + label + '</div><div class="meta"><span>' + esc(shown(e)) + '</span><span>' + esc(e.loc) + '</span></div><h2>' + esc(e.t) + '</h2>' +
       outcomeHTML(S.last) + '<div class="story">' + paras(e.txt) + '</div><div class="stats"><span>Scene giocate: <b>' + S.turn + '</b></span><span>Acid Rain finale: <b>' + S.acid + '%</b></span></div>' +
       '<p class="hint">Il Capitolo 2 comincerà da qui. Puoi riprovare per vedere gli altri finali.</p><button class="cont" id="again" type="button">Gioca di nuovo</button></article>';
     $("#again").onclick = reset;
@@ -1132,7 +1168,7 @@ function render() {
       S.perm = a; S.permTurn = S.turn; S.permScene = S.scene; save();
     }
     const brief = BRIEF && S.turn === 0 ? '<aside class="brief"><h3>' + esc(BRIEF.t) + "</h3>" + paras(BRIEF.txt) + "</aside>" : "";
-    v.innerHTML = '<article class="card"><div class="meta"><span>' + esc(sc.time) + '</span><span>' + esc(sc.loc) + '</span></div><h2>' + esc(sc.t) + '</h2>' +
+    v.innerHTML = '<article class="card"><div class="meta"><span>' + esc(shown(sc)) + '</span><span>' + esc(sc.loc) + '</span></div><h2>' + esc(sc.t) + '</h2>' +
       outcomeHTML(S.last) + brief + '<div class="story">' + paras(sc.txt) + '</div>' +
       '<div class="dice" id="dice" aria-live="polite"><div class="die" id="die">d10</div><div class="msg" id="dmsg"></div></div>' +
       luckRow() + '<div class="choices" id="choices">' + S.perm.map((i, pos) => '<button type="button" class="choice" data-i="' + i + '"><span class="l">' + esc(sc.ch[i][0]) + "</span></button>").join("") + "</div>" +
@@ -1152,13 +1188,13 @@ function renderStart(v) {
     '</div><p class="hint">Se nel Capitolo ' + (Number(CHNUM) - 1) + ' sei finito in un Flatline, la storia non prosegue da lì: rigioca quel capitolo e scegli un altro percorso.</p></article>';
   v.querySelectorAll(".pickbtn").forEach((b) => b.addEventListener("click", () => {
     const s = START[Number(b.dataset.k)];
-    S.scene = s.intro; S.acid = s.acid; S.delta = 0; S.log.push({ t: "Prologo: " + s.t, roll: 0, acid: S.acid });
+    S.path = s.path || ""; applyPath(S.path); S.scene = s.intro; S.acid = s.acid; S.delta = 0; S.log.push({ t: "Prologo: " + s.t, roll: 0, acid: S.acid });
     save(); render(); window.scrollTo({ top: 0 });
   }));
 }
 function renderIntro(v) {
   const e = INTROS[S.scene];
-  v.innerHTML = '<article class="card"><div class="meta"><span>' + esc(e.time) + "</span><span>" + esc(e.loc) + "</span></div><h2>" + esc(e.t) + '</h2><div class="story">' + paras(e.txt) + '</div><button class="cont" id="go" type="button">Continua</button></article>';
+  v.innerHTML = '<article class="card"><div class="meta"><span>' + esc(shown(e)) + "</span><span>" + esc(e.loc) + "</span></div><h2>" + esc(e.t) + '</h2><div class="story">' + paras(e.txt) + '</div><button class="cont" id="go" type="button">Continua</button></article>';
   $("#go").onclick = () => { S.scene = e.to; S.last = null; save(); render(); window.scrollTo({ top: 0 }); };
 }
 function paintChar() {
@@ -1236,6 +1272,7 @@ $("#restart").addEventListener("click", () => {
 
 rainSetup();
 load();
+applyPath(S.path || "");
 S.last = S.last || null;
 render();
 })();

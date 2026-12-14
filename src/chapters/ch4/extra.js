@@ -32,7 +32,7 @@ m4: { t: "Il furgone delle tre", time: "01:10", loc: "Retro dell'Istituto Aster"
       ["Hackera il furgone e fallo fermare", "c9", -5, "Il deck blocca il motore. Gli uomini imprecano e aprono il cofano mentre ti allontani."],
       ["Segui il furgone a piedi", "d3", 5, "Corri tra le rocce, senza perderlo di vista. Il fiato si accorcia e il furgone scompare."],
       ["Aspetta che i due uomini si allontanino", "m4", 5, "Aspetti. I due non si muovono, e la pioggia ti consuma."]],
- cs: ["Dentro le casse c'è un hard disk con la scritta LETE: BACKUP. Lo prendi senza essere vista.", "c9", -15],
+ cs: ["Dentro le casse c'è un hard disk con la scritta ASTER: BACKUP. Lo prendi senza essere vista.", "c9", -15],
  cf: ["Uno degli uomini si volta all'improvviso e ti vede dietro la cassa.", "d3", 10] },
 
 m5: { t: "La lancia al molo", time: "02:15", loc: "Molo vecchio, Pacifica",

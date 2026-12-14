@@ -21,13 +21,13 @@ Mappa dell'albero delle scelte. File generato da `tools/gen-tree.js`, non modifi
 
 ## Serie ideale
 
-`c1` Alba all'Istituto → `c2` Il piano → `m1` Il molo dei pescatori → `c3` Il lungomare → `c4` L'atrio → `m2` L'ala ovest → `c5` L'ala est → `c6` La sala della Matrice → `m3` L'archivio delle nenie → `c7` Il corridoio di servizio → `c8` L'ufficio di Voss → `m4` La biblioteca → `c9` La scogliera → `m5` Il sentiero sulla scogliera → `c10` La scelta della Prima Voce → `e1` Il Coro e la città
+`c1` Il messaggio senza mittente → `c2` Il piano → `m1` Il molo dei pescatori → `c3` Il lungomare → `c4` L'atrio → `m2` L'ala ovest → `c5` L'ala est → `c6` La sala della Matrice → `m3` L'archivio delle nenie → `c7` Il corridoio di servizio → `c8` L'ufficio di Voss → `m4` La biblioteca → `c9` La scogliera → `m5` Il sentiero sulla scogliera → `c10` La scelta della Prima Voce → `e1` Il Coro e la città
 
 ## Diagramma
 
 ```mermaid
 flowchart TD
-  c1["c1: Alba all'Istituto"]
+  c1["c1: Il messaggio senza mittente"]
   d1["d1: Il rooftop bar"]
   d2["d2: La strada costiera"]
   c2["c2: Il piano"]
@@ -131,7 +131,7 @@ Linea doppia = serie ideale. I rami critici sono nelle tabelle sotto.
 
 ## Scene
 
-### `c1` Alba all'Istituto
+### `c1` Il messaggio senza mittente
 
 Deviazione. 03:20, Officina, Little Kabuki.
 
@@ -140,7 +140,7 @@ Deviazione. 03:20, Officina, Little Kabuki.
 | A | Prepara il deck e parti subito per Pacifica | `c2` Il piano | 0% |
 | B | Avvisa Teo e Rina e partite insieme | `d1` Il rooftop bar | +5% |
 | C | Controlla chi ha scritto il messaggio | `c2` Il piano | -5% |
-| D | Aspetta un secondo segnale | `c1` Alba all'Istituto | +5% |
+| D | Aspetta un secondo segnale | `c1` Il messaggio senza mittente | +5% |
 | 10 | *Successo critico* | `m1` Il molo dei pescatori | -15% |
 | 1 | *Fallimento critico* | `d1` Il rooftop bar | +10% |
 
@@ -439,6 +439,20 @@ Deviazione. 11:10, Sentiero sulla scogliera, Pacifica.
 | `e3` | alternativo | Il contratto di Voigt |
 | `e4` | alternativo | La pace di Marta |
 | `e5` | tragico | Flatline sulla scogliera |
+
+## Varianti di percorso
+
+Il prologo scelto attiva varianti di testo (destinazioni e Acid Rain restano invariati).
+
+### `miraSpenta`
+
+Attivata da: Il silenzio di Mira.
+
+- `c5` L'ala est: successo critico
+- `c7` Il corridoio di servizio: successo critico
+- `c10` La scelta della Prima Voce: testo
+- `e1` Il Coro e la città: testo
+
 
 Il finale di tifone (game over) non è una scena: lo genera il motore quando Acid Rain raggiunge 100%.
 

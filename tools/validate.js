@@ -3,7 +3,7 @@
 const path = require("path");
 const load = require("./load");
 const dir = path.resolve(process.argv[2] || path.join(__dirname, "../src/chapters/ch1"));
-const { meta, SCENES, ENDINGS, INTROS, START } = load(dir);
+const { meta, SCENES, ENDINGS, INTROS, START, PATHS } = load(dir);
 const errs = [];
 const edges = (s) => [...s.ch.map((c) => [c[1], c[2]]), [s.cs[1], s.cs[2]], [s.cf[1], s.cf[2]]];
 for (const [id, s] of Object.entries(SCENES)) {
@@ -14,6 +14,13 @@ for (const [id, s] of Object.entries(SCENES)) {
     if (typeof d !== "number") errs.push(`${id}: bad acid delta`);
   }
   if (s.txt.split(/\s+/).length > 160) errs.push(`${id}: scene text longer than 160 words`);
+}
+for (const x of START) if (x.path && !PATHS[x.path]) errs.push(`start ${x.intro}: path ${x.path} missing`);
+for (const [name, p] of Object.entries(PATHS)) for (const [id, q] of Object.entries(p)) {
+  const o = SCENES[id] || ENDINGS[id] || INTROS[id];
+  if (!o) { errs.push(`path ${name}: unknown id ${id}`); continue; }
+  for (const k of Object.keys(q)) if (!["t", "txt", "loc", "time", "ch", "cs", "cf"].includes(k)) errs.push(`path ${name}/${id}: unsupported field ${k}`);
+  for (const i of Object.keys(q.ch || {})) if (!o.ch || !o.ch[i] || q.ch[i].length !== 2) errs.push(`path ${name}/${id}: bad choice patch ${i}`);
 }
 const seen = new Set(), scenes = new Set(), ends = new Set();
 let typhoon = false;

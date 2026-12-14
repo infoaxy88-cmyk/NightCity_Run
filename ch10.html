@@ -167,7 +167,7 @@ details.diary summary { cursor: pointer; font-size: .85rem; }
 <script>
 (() => {
 "use strict";
-const SCENES = {}, ENDINGS = {}, INTROS = {}, START = [];
+const SCENES = {}, ENDINGS = {}, INTROS = {}, START = [], PATHS = {};
 let CHAR = null, TYPHOON = null, BRIEF = null;
 const FEAT = {"luck":6};
 const CHNUM = "10";
@@ -534,8 +534,8 @@ const ART = (function () {
 })();
 
 Object.assign(SCENES, {
-c1: { t: "Alba all'Istituto", time: "03:20", loc: "Officina, Little Kabuki",
- txt: `Il messaggio arriva senza mittente, scritto in una grafia antica, quasi calligrafica: «ISTITUTO LETE. ALL'ALBA. CHI HA SCRITTO LA PRIMA VOCE LO SA. VENITE TUTTI.»\n\nIn calce, un secondo avviso, firmato Ravel: «Voigt ha perso il Pettine, ma non la fame. Muove una squadra verso Pacifica. Vuole la Matrice. Se la prende lei, Memoria riparte, e questa volta nessuno la ferma.»\n\nSette anni di storia stanno per chiudersi su una scogliera, in un posto che conosci già.`,
+c1: { t: "Il messaggio senza mittente", time: "03:20", loc: "Officina, Little Kabuki",
+ txt: `Il messaggio arriva senza mittente, scritto in una grafia antica, quasi calligrafica: «ISTITUTO ASTER. ALL'ALBA. CHI HA SCRITTO LA PRIMA VOCE LO SA. VENITE TUTTI.»\n\nIn calce, un secondo avviso, firmato Ravel: «Voigt ha perso il Pettine, ma non la fame. Muove una squadra verso Pacifica. Vuole la Matrice. Se la prende lei, Memoria riparte, e questa volta nessuno la ferma.»\n\nSette anni di storia stanno per chiudersi su una scogliera, in un posto che conosci già.`,
  ch: [["Prepara il deck e parti subito per Pacifica", "c2", 0, "Carichi il deck, le chiavi, l'ultima batteria. Fuori la pioggia acida corrode i cavi, ma la strada per la costa è ancora libera."],
       ["Avvisa Teo e Rina e partite insieme", "d1", 5, "Teo risponde subito: «Il furgone è pronto.» Rina non dice niente, ma si sente il rumore di una cerniera che si chiude."],
       ["Controlla chi ha scritto il messaggio", "c2", -5, "La firma digitale è antichissima: risale a prima di Orbital, prima di Meridian. È la scrittura di un solo uomo."],
@@ -562,7 +562,7 @@ d2: { t: "La strada costiera", time: "04:20", loc: "Strada costiera, verso Pacif
  cf: ["Uno pneumatico scoppia con un botto secco. Il furgone sbanda verso il bordo della strada.", "d3", 10] },
 
 c2: { t: "Il piano", time: "04:40", loc: "Rifugio di Teo, Watson",
- txt: `Prima di partire, nel seminterrato di Teo, si fa il punto. La lavagna mostra il tragitto fino a Pacifica, la pianta dell'Istituto e i nomi: Voss, Voigt, Ravel, Marta.\n\n«Voss ha scritto la prima voce trent'anni fa,» spiega Teo. «Era la voce di sua moglie, Marta, malata terminale. L'ha chiusa in una macchina per non perderla. L'ha chiamata la Prima Voce. Poi Orbital gliel'ha presa e ne ha fatto un prodotto.»\n\nDalla guarda la lavagna. «E ora la vuole tutta per sé.»`,
+ txt: `Prima di partire, nel seminterrato di Teo, si fa il punto. La lavagna mostra il tragitto fino a Pacifica, la pianta dell'Istituto e i nomi: Voss, Voigt, Ravel, Marta.\n\n«Voss ha scritto la prima voce trent'anni fa,» spiega Teo. «Era la voce di sua moglie, Marta, malata terminale. L'ha chiusa in una macchina per non perderla. L'ha chiamata la Prima Voce. Poi Orbital gliel'ha presa e ne ha fatto un prodotto.»\n\nRina guarda la lavagna. «E ora la vuole tutta per sé.»`,
  ch: [["Dividete i compiti: Teo fuori, Rina alla guida, tu dentro", "c3", 0, "Il piano è semplice, quasi pulito. Ognuno sa cosa fare, e dove. Fuori, la pioggia sembra attendere."],
       ["Entra da sola e lascia Teo e Rina al furgone", "c3", 5, "Teo ti stringe la mano e annuisce. Non è d'accordo, ma lo accetta."],
       ["Studia i varchi dell'Istituto con il deck", "d3", 5, "Il deck trova tre varchi. Ma un firewall ti respinge e il deck scotta."],
@@ -727,10 +727,18 @@ START.push(
  { t: "Il Coro libero", sub: "Finale ideale del Capitolo 9. Parti da zero Acid Rain.", intro: "i1", acid: 0 },
  { t: "Una voce al sicuro", sub: "Mira è nascosta e il Coro è chiuso. Parti al 10%.", intro: "i2", acid: 10 },
  { t: "Il patto con Ravel", sub: "Hai affidato il cristallo a Ravel. Parti al 10%.", intro: "i3", acid: 10 },
- { t: "Il silenzio di Mira", sub: "Mira si è spenta. Parti al 15%.", intro: "i4", acid: 15 }
+ { t: "Il silenzio di Mira", sub: "Mira si è spenta. Parti al 15%.", intro: "i4", acid: 15, path: "miraSpenta" }
 );
 
 TYPHOON = `Il cielo sopra Pacifica si fa verde, poi nero. Le palme si piegano, le ville si spengono una dopo l'altra, e la pioggia acida scende in lenzuoli sulla scogliera dell'Istituto Aster. Le sirene d'allerta coprono ogni altra voce.\n\nNon c'è più tempo per Marta, per Voss, per Voigt. Devi lasciare l'avventura e metterti in salvo, adesso, prima che il mare ti inghiotta.`;
+
+// Percorso "Il silenzio di Mira": Mira si e' cancellata per liberare il Coro. Resta Marta a guidare Nox; di Mira restano solo ricordi.
+PATHS.miraSpenta = {
+  c5: { cs: "Una delle porte si apre da sola e una voce antica, quella di Marta, ti fa cenno: «Qui, Nox. Passa dal mio nodo.»" },
+  c7: { cs: "Dal fondo del corridoio arriva la voce di Marta: «Non ascoltarla, Nox. Ho scelto.»" },
+  c10: { txt: "La pioggia si dirada, il cielo si apre. Su Pacifica c'è finalmente una luce chiara, come dopo un lungo temporale. La Matrice, ora in un piccolo modulo, è tra le tue mani.\n\nDentro, Marta ti guarda con un volto che somiglia a quello di una donna di trent'anni fa. «Decidi tu, Nox,» dice. «Ho aspettato abbastanza. Qualunque cosa sceglierai, sarà giusta.»\n\nTeo, Rina, Ravel e Voss aspettano. Tra loro manca una voce, e lo sentite tutti. Sul mare, il sole comincia a salire." },
+  e1: { txt: "Il modulo si apre e tutte le voci salgono nel cielo di Pacifica, come uccelli di luce. Marta è l'ultima: si ferma un istante davanti a Voss, gli sfiora il viso e dice una sola parola, che il vento porta via.\n\nVoigt viene arrestata prima di sera, con i registri di Ravel e le firme di trent'anni di Orbital. Memoria sparisce da Night City come un'insegna spenta.\n\nQualche giorno dopo, Teo ti restituisce il vecchio deck con i log di ogni lavoro. Lo bruciate insieme, nell'officina, mentre Rina prepara il brodo. Nel NET, tra le voci libere, ne riconosci una che canta come cantava Mira. Non è lei: è un'eco che ha scelto di restare.\n\nIl tuo arco si chiude qui. Night City continua a piovere, ma per una volta la pioggia sembra lavare qualcosa." }
+};
 
 Object.assign(SCENES, {
 m1: { t: "Il molo dei pescatori", time: "05:50", loc: "Molo vecchio, Pacifica",
@@ -789,6 +797,42 @@ m5: { t: "Il sentiero sulla scogliera", time: "11:10", loc: "Sentiero sulla scog
 })();
 
 
+/* Path variants: PATHS[name][id] patches text-only fields so a chapter respects how the previous one ended. */
+const ORIG = JSON.stringify({ S: SCENES, E: ENDINGS, I: INTROS });
+function applyPath(name) {
+  const o = JSON.parse(ORIG);
+  [[SCENES, o.S], [ENDINGS, o.E], [INTROS, o.I]].forEach(([t, s]) => { Object.keys(t).forEach((k) => delete t[k]); Object.assign(t, s); });
+  const p = PATHS[name];
+  if (!p) return;
+  Object.keys(p).forEach((id) => {
+    const t = SCENES[id] || ENDINGS[id] || INTROS[id], q = p[id];
+    if (!t) return;
+    Object.keys(q).forEach((k) => {
+      if (k === "ch") Object.keys(q.ch).forEach((i) => { t.ch[i][0] = q.ch[i][0]; t.ch[i][3] = q.ch[i][1]; });
+      else if (k === "cs" || k === "cf") t[k][0] = q[k];
+      else t[k] = q[k];
+    });
+  });
+}
+/* The shown clock never runs backwards: revisited scenes get the current time plus a few minutes. */
+function tmin(s) { const m = /^(\d{1,2}):(\d{2})$/.exec(String(s || "")); return m ? Number(m[1]) * 60 + Number(m[2]) : null; }
+function fmtT(a) { a = ((a % 1440) + 1440) % 1440; return String(Math.floor(a / 60)).padStart(2, "0") + ":" + String(a % 60).padStart(2, "0"); }
+function shown(o) {
+  const m = tmin(o.time);
+  if (m === null) return o.time;
+  const key = S.scene + "#" + S.turn;
+  if (S.ck !== key) {
+    let a = m;
+    if (S.clk != null) {
+      const d = Math.floor(S.clk / 1440);
+      a = [d - 1, d, d + 1].map((x) => m + 1440 * x).reduce((b, c) => (Math.abs(c - S.clk) < Math.abs(b - S.clk) ? c : b));
+      if (a <= S.clk) a = S.clk + 4;
+    }
+    S.ck = key; S.clk = a; S.shownT = fmtT(a);
+  }
+  return S.shownT;
+}
+
 const KEY = "ncrun.ch10.v1";
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -796,7 +840,7 @@ const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const KEYS = ["A", "B", "C", "D"];
 
-let S = { scene: "__start", acid: 0, turn: 0, log: [], over: null, delta: 0, luck: FEAT.luck || 0 };
+let S = { scene: "__start", acid: 0, turn: 0, log: [], over: null, delta: 0, luck: FEAT.luck || 0, path: "" };
 let busy = false;
 
 /* ---------- persistence ---------- */
@@ -808,7 +852,7 @@ function load() {
   } catch (e) { /* ignore */ }
   return false;
 }
-function reset() { S = { scene: "__start", acid: 0, turn: 0, log: [], over: null, delta: 0, last: null, luck: FEAT.luck || 0 }; save(); busy = false; render(); window.scrollTo({ top: 0 }); }
+function reset() { S = { scene: "__start", acid: 0, turn: 0, log: [], over: null, delta: 0, last: null, luck: FEAT.luck || 0, path: "" }; applyPath(""); save(); busy = false; render(); window.scrollTo({ top: 0 }); }
 
 /* ---------- dice ---------- */
 function rnd() { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] / 4294967296; }
@@ -910,7 +954,7 @@ function render() {
   } else if (ENDINGS[S.scene]) {
     const e = ENDINGS[S.scene];
     const label = e.kind === "good" ? "Finale ideale" : e.kind === "mid" ? "Finale alternativo" : "Finale tragico";
-    v.innerHTML = '<article class="card end ' + e.kind + '"><div class="tag ' + e.kind + '">' + label + '</div><div class="meta"><span>' + esc(e.time) + '</span><span>' + esc(e.loc) + '</span></div><h2>' + esc(e.t) + '</h2>' +
+    v.innerHTML = '<article class="card end ' + e.kind + '"><div class="tag ' + e.kind + '">' + label + '</div><div class="meta"><span>' + esc(shown(e)) + '</span><span>' + esc(e.loc) + '</span></div><h2>' + esc(e.t) + '</h2>' +
       outcomeHTML(S.last) + '<div class="story">' + paras(e.txt) + '</div><div class="stats"><span>Scene giocate: <b>' + S.turn + '</b></span><span>Acid Rain finale: <b>' + S.acid + '%</b></span></div>' +
       '<p class="hint">Il Capitolo 11 comincerà da qui. Puoi riprovare per vedere gli altri finali.</p><button class="cont" id="again" type="button">Gioca di nuovo</button></article>';
     $("#again").onclick = reset;
@@ -922,7 +966,7 @@ function render() {
       S.perm = a; S.permTurn = S.turn; S.permScene = S.scene; save();
     }
     const brief = BRIEF && S.turn === 0 ? '<aside class="brief"><h3>' + esc(BRIEF.t) + "</h3>" + paras(BRIEF.txt) + "</aside>" : "";
-    v.innerHTML = '<article class="card"><div class="meta"><span>' + esc(sc.time) + '</span><span>' + esc(sc.loc) + '</span></div><h2>' + esc(sc.t) + '</h2>' +
+    v.innerHTML = '<article class="card"><div class="meta"><span>' + esc(shown(sc)) + '</span><span>' + esc(sc.loc) + '</span></div><h2>' + esc(sc.t) + '</h2>' +
       outcomeHTML(S.last) + brief + '<div class="story">' + paras(sc.txt) + '</div>' +
       '<div class="dice" id="dice" aria-live="polite"><div class="die" id="die">d10</div><div class="msg" id="dmsg"></div></div>' +
       luckRow() + '<div class="choices" id="choices">' + S.perm.map((i, pos) => '<button type="button" class="choice" data-i="' + i + '"><span class="l">' + esc(sc.ch[i][0]) + "</span></button>").join("") + "</div>" +
@@ -942,13 +986,13 @@ function renderStart(v) {
     '</div><p class="hint">Se nel Capitolo ' + (Number(CHNUM) - 1) + ' sei finito in un Flatline, la storia non prosegue da lì: rigioca quel capitolo e scegli un altro percorso.</p></article>';
   v.querySelectorAll(".pickbtn").forEach((b) => b.addEventListener("click", () => {
     const s = START[Number(b.dataset.k)];
-    S.scene = s.intro; S.acid = s.acid; S.delta = 0; S.log.push({ t: "Prologo: " + s.t, roll: 0, acid: S.acid });
+    S.path = s.path || ""; applyPath(S.path); S.scene = s.intro; S.acid = s.acid; S.delta = 0; S.log.push({ t: "Prologo: " + s.t, roll: 0, acid: S.acid });
     save(); render(); window.scrollTo({ top: 0 });
   }));
 }
 function renderIntro(v) {
   const e = INTROS[S.scene];
-  v.innerHTML = '<article class="card"><div class="meta"><span>' + esc(e.time) + "</span><span>" + esc(e.loc) + "</span></div><h2>" + esc(e.t) + '</h2><div class="story">' + paras(e.txt) + '</div><button class="cont" id="go" type="button">Continua</button></article>';
+  v.innerHTML = '<article class="card"><div class="meta"><span>' + esc(shown(e)) + "</span><span>" + esc(e.loc) + "</span></div><h2>" + esc(e.t) + '</h2><div class="story">' + paras(e.txt) + '</div><button class="cont" id="go" type="button">Continua</button></article>';
   $("#go").onclick = () => { S.scene = e.to; S.last = null; save(); render(); window.scrollTo({ top: 0 }); };
 }
 function paintChar() {
@@ -1026,6 +1070,7 @@ $("#restart").addEventListener("click", () => {
 
 rainSetup();
 load();
+applyPath(S.path || "");
 S.last = S.last || null;
 render();
 })();

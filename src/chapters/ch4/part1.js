@@ -1,6 +1,6 @@
 Object.assign(SCENES, {
 c1: { t: "La strada della costa", time: "18:30", loc: "Strada costiera, verso Pacifica",
- txt: `Sei mesi dopo la torre, Night City ti sembra una stanza troppo piccola. Il biglietto di Rina porta un solo indirizzo: Istituto Aster, Pacifica. Una clinica del sonno sulla scogliera, frequentata da gente che può permettersi di dimenticare.\n\nSei in macchina da tre ore. A sinistra l'oceano è color piombo, a destra le colline sono già nere. Davanti a te, un posto di blocco della Guardia Costiera con una sbarra bassa e un cartello: «Pedaggio e controllo documenti.»\n\nLa pioggia acida qui arriva dal mare, e si sente.`,
+ txt: `Sei mesi dopo la torre, Night City ti sembra una stanza troppo piccola. Il biglietto di Rina, la sorella di Teo, porta un solo indirizzo: Istituto Aster, Pacifica. Una clinica del sonno sulla scogliera, frequentata da gente che può permettersi di dimenticare.\n\nSei in macchina da tre ore. A sinistra l'oceano è color piombo, a destra le colline sono già nere. Davanti a te, un posto di blocco della Guardia Costiera con una sbarra bassa e un cartello: «Pedaggio e controllo documenti.»\n\nLa pioggia acida qui arriva dal mare, e si sente.`,
  ch: [["Passa il controllo con i documenti di copertura e prosegui", "c2", 0, "L'agente scansiona la tua carta, ti augura buona serata e alza la sbarra. Hai un nome nuovo e una scusa credibile: una settimana di riposo."],
       ["Paga il pedaggio in contanti e non lasciare traccia", "d1", 5, "L'agente tiene la banconota un po' troppo a lungo. Poi scrive qualcosa sul tablet e ti fa cenno di accostare."],
       ["Aggira il posto di blocco per una strada sterrata", "c2", -5, "Svolti su una strada di ghiaia, i fari spenti. Dopo dieci minuti il mare ti riaccompagna alla strada principale, oltre il blocco."],
@@ -19,7 +19,7 @@ d1: { t: "Il controllo costiero", time: "18:50", loc: "Posto di blocco, Pacifica
 
 c2: { t: "Hotel Costa Dorata", time: "19:40", loc: "Lungomare, Pacifica",
  txt: `Pacifica è una città sbiadita: palme che sembrano plastica, hotel con le facciate scrostate dal sale, un lungomare dove la gente passeggia con la mascherina contro la pioggia. A nord, sulla scogliera, le luci bianche dell'Istituto Aster.\n\nLa receptionist del Costa Dorata ti consegna la chiave con un sorriso troppo largo. Tra i fogli sul banco vedi un volantino: «Aster: dimenticare è un diritto.»\n\nHai una sola sera per decidere come entrare.`,
- ch: [["Sali in camera, studia l'Istituto dalla finestra e prepara il piano", "c3", 0, "Dalla finestra, a tre chilometri, vedi la scogliera, il cancello, le telecamere. Segni gli orari dei furgoni di consegna."],
+ ch: [["Sali in camera, studia l'Istituto dalla finestra e prepara il piano", "c3", 0, "Attraverso la finestra, a tre chilometri, vedi la scogliera, il cancello, le telecamere. Segni gli orari dei furgoni di consegna."],
       ["Ascolta le chiacchiere al bar dell'hotel", "c3", -5, "Una cameriera ti racconta che i pazienti di Aster vanno e vengono con i pigiami, e non ricordano mai dove sono stati."],
       ["Vai subito in spiaggia a osservare la clinica da vicino", "d2", 5, "Cammini sulla riva con le scarpe in mano. A metà strada incroci un uomo che ti guarda troppo a lungo."],
       ["Resta in camera e dormi un po'", "c2", 5, "Dormi un'ora, forse due. Fuori, il vento aumenta e il mare comincia a sbattere sulla scogliera."]],
@@ -33,7 +33,7 @@ d2: { t: "L'uomo della spiaggia", time: "20:30", loc: "Spiaggia di Pacifica",
       ["Colpiscilo alla nuca e nascondilo tra gli scogli", "d3", 10, "Cade senza un suono. Lo nascondi, ma la sabbia porta i segni della lotta e la marea è lontana."],
       ["Cambia direzione e torna all'hotel", "c2", 0, "Fai dietro front con calma. L'uomo ti segue per qualche metro, poi si ferma. Hai perso la serata."]],
  cs: ["L'uomo si rivela un agente infiltrato di un'altra agenzia. Vuole le stesse cose che vuoi tu. Ti passa il codice dell'ingresso di servizio.", "c4", -20],
- cf: ["L'uomo urla una parola in codice. Dalla scogliera si accende un riflettore.", "d3", 10] },
+ cf: ["L'uomo urla una parola in codice. Sulla scogliera si accende un riflettore.", "d3", 10] },
 
 c3: { t: "La scogliera", time: "21:30", loc: "Sentiero sulla scogliera, Pacifica",
  txt: `L'Istituto Aster è un edificio bianco a gradoni, con vetrate sul mare e una luce interna che non cambia mai. Il cancello è presidiato da due guardie in divisa chiara. Ai lati, sul bordo della scogliera, corre un muro basso con filo spinato.\n\nIl vento porta il rumore delle onde e un odore dolciastro, come di disinfettante e di lavanda finta.`,

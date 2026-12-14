@@ -4,7 +4,7 @@ c5: { t: "Piano 40", time: "01:15", loc: "Torre Ostrander, piano 40",
  ch: [["Attraversa l'open space e sali per la scala interna", "c6", 0, "Cammini tra le scrivanie come una collega in ritardo. Alla scala interna il lettore accetta il tuo badge e si apre con un clic."],
       ["Disattiva i sensori con il deck e corri", "c6", -5, "I sensori del piano si spengono tutti insieme. Corri senza fermarti fino alla scala e sali tre gradini alla volta."],
       ["Controlla le scrivanie in cerca di un secondo badge", "d7", 5, "In un cassetto trovi un badge direttivo. Lo prendi, ma sul retro c'è un biglietto scritto a mano con una frase che ti gela."],
-      ["Aspetta nell'ombra che passi la ronda", "c5", 5, "Dalla porta in fondo esce una ronda. Aspetti che passi, ma resti senza respiro."]],
+      ["Aspetta nell'ombra che passi la ronda", "c5", 5, "Da una porta in fondo esce una ronda. Aspetti che passi, ma resti senza respiro."]],
  cs: ["Su una scrivania c'è un portatile aperto con il vaglio dei server già in corso. Ti basta un tasto per ottenere l'accesso diretto.", "c7", -20],
  cf: ["Un sensore che avevi ignorato suona un allarme basso. Sei ancora dentro, ma qualcuno si sta muovendo.", "d6", 10] },
 
