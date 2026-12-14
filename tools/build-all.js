@@ -15,16 +15,19 @@ const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
 const mk = (pwa) => `<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Night City Run</title>
 ${pwa ? `<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#090a10"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Night City Run">` : ""}
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<style>:root{--bg:#090a10;--panel:#13131c;--line:#2b2b3a;--ink:#e9e4da;--muted:#9a97a8;--red:#ff3355;--cyan:#38e1ff;--display:"Chakra Petch",system-ui,sans-serif}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif;padding:32px max(16px,env(safe-area-inset-left,0px))}main{max-width:560px;margin:auto}
+<style>:root{--bg:#090a10;--panel:rgba(19,19,28,.7);--line:#2b2b3a;--ink:#e9e4da;--muted:#9a97a8;--red:#ff3355;--cyan:#38e1ff;--display:"Chakra Petch",system-ui,sans-serif}
+#art{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated;opacity:.85;z-index:0;pointer-events:none}#shade{position:fixed;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,rgba(9,10,16,.15),rgba(9,10,16,.55))}main{position:relative;z-index:1}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif;padding:32px max(16px,env(safe-area-inset-left,0px))}main{max-width:560px;margin:auto}
 h1{margin:0;font:700 1.6rem/1 var(--display);letter-spacing:.05em}h1 span{color:var(--red);margin-left:.3em}
 .sub{margin:6px 0 24px;color:var(--muted);font-size:.78rem;letter-spacing:.14em;text-transform:uppercase}.sub b{color:var(--red);font-weight:600}
 a{display:block;padding:16px;margin:12px 0;border:1px solid var(--line);border-top:3px solid var(--red);border-radius:4px;background:var(--panel);color:var(--ink);text-decoration:none;font:600 1.05rem var(--display)}a:hover{border-color:var(--red)}
 #inst{margin:12px 0}#inst button{display:block;width:100%;padding:14px 16px;border:1px solid var(--red);border-radius:4px;background:var(--red);color:#19040a;font:600 1rem var(--display);letter-spacing:.04em;cursor:pointer}#instHelp{margin:10px 0 0;padding:12px 14px;border:1px solid var(--line);border-left:3px solid var(--cyan);border-radius:4px;background:var(--panel);color:var(--muted);font-size:.9rem}small{display:block;margin-top:2px;color:var(--muted);font:400 .85rem "IBM Plex Sans",sans-serif}</style></head>
-<body><main><h1>NIGHT CITY<span>RUN</span></h1><p class="sub">Avventura testuale per <b>Cyberpunk RED</b></p>
+<body><canvas id="art" aria-hidden="true"></canvas><div id="shade"></div><main><h1>NIGHT CITY<span>RUN</span></h1><p class="sub">Avventura testuale per <b>Cyberpunk RED</b></p>
 ${pwa ? `<div id="inst" hidden><button id="instBtn" type="button">Installa come app</button><p id="instHelp" hidden></p></div>` : ""}
 ${items.map((m) => `<a href="ch${m.number}.html">Capitolo ${m.number}: ${esc(m.title)}<small>${esc(m.blurb || "")}</small></a>`).join("\n")}
-</main>${pwa ? `<script>
+</main><script>
+${fs.readFileSync(path.join(__dirname, "art.js"), "utf8")}
+try{ART.draw(document.getElementById("art"),"hub","hub","Strade di Night City","Night City Run")}catch(e){}
+</script>${pwa ? `<script>
 ${fs.readFileSync(path.join(__dirname, "pwa-hub.js"), "utf8")}
 </script>` : ""}</body></html>`;
 const html = mk(false);
@@ -34,7 +37,7 @@ console.log("wrote index.html");
 if (process.env.HUB_FRAGMENT_OUT) {
   const links = JSON.parse(process.env.ARTIFACT_LINKS || "{}");
   let frag = html.replace(/^<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport"[^>]*>/, '<meta name="claude:viewport-fit-sides" content="cover">')
-    .replace("</head>\n<body><main>", "<main>").replace("</main></body></html>", "</main>");
+    .replace("</head>\n<body>", "").replace("</body></html>", "");
   frag = frag.replace(/href="ch(\d+)\.html"/g, (m, n) => (links[n] ? `href="${links[n]}"` : m));
   fs.writeFileSync(process.env.HUB_FRAGMENT_OUT, frag);
 }

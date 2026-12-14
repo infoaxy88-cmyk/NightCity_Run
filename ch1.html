@@ -1147,9 +1147,9 @@ function luckRow() {
   return '<label class="luckrow' + (off ? " off" : "") + '"><input type="checkbox" id="luckbox"' + (off ? " disabled" : "") + '><span>Usa un punto <b>Luck</b>: il destino tira due d10 e tieni il migliore. Rimasti: <b>' + S.luck + "</b></span></label>";
 }
 function renderStart(v) {
-  v.innerHTML = '<article class="card"><div class="meta"><span>Prologo</span></div><h2>Come è finito il Capitolo 1?</h2><div class="story"><p>La storia riparte dal tuo finale. Scegli quello che hai raggiunto: cambia l\'inizio e quanta pioggia acida ti aspetta già addosso.</p></div><div class="choices">' +
+  v.innerHTML = '<article class="card"><div class="meta"><span>Prologo</span></div><h2>Come è finito il Capitolo ' + (Number(CHNUM) - 1) + '?</h2><div class="story"><p>La storia riparte dal tuo finale. Scegli quello che hai raggiunto: cambia l\'inizio e quanta pioggia acida ti aspetta già addosso.</p></div><div class="choices">' +
     START.map((s, k) => '<button type="button" class="pickbtn" data-k="' + k + '"><b>' + esc(s.t) + "</b><small>" + esc(s.sub) + "</small></button>").join("") +
-    '</div><p class="hint">Se nel Capitolo 1 sei morto sul molo, il Capitolo 2 non ti riguarda: rigioca il primo e scegli un altro percorso.</p></article>';
+    '</div><p class="hint">Se nel Capitolo ' + (Number(CHNUM) - 1) + ' sei finito in un Flatline, la storia non prosegue da lì: rigioca quel capitolo e scegli un altro percorso.</p></article>';
   v.querySelectorAll(".pickbtn").forEach((b) => b.addEventListener("click", () => {
     const s = START[Number(b.dataset.k)];
     S.scene = s.intro; S.acid = s.acid; S.delta = 0; S.log.push({ t: "Prologo: " + s.t, roll: 0, acid: S.acid });
