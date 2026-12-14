@@ -15,6 +15,8 @@ const ART = (function () {
     if (has(/metro|stazione del molo|treno|vagone|binario/)) return "metro";
     if (/^faro, molo|^molo 17|vicino al molo 17/.test(l)) return "faro";
     if (/faro, (interno|sesto)/.test(l)) return "interior";
+    if (/rooftop bar/.test(l)) return "rooftopbar";
+    if (/attico kessler/.test(l)) return "penthouse";
     if (has(/tetto|eliporto|terrazza|cornicione|facciata|ponte del mercato|rooftop|cieli di/)) return "rooftop";
     if (has(/magazzino|hangar|caveau|dormitor|sottosuolo|tunnel|sala controllo|corridoio|scala|vano|cantina|seminterrato|rifugio|cucina|ufficio|attico|ala privata|ingresso di servizio/)) return "interior";
     if (has(/molo 9|vicoli del molo/)) return "harbor9";
@@ -33,7 +35,7 @@ const ART = (function () {
     const halos = [];
     const dawn = /alba/i.test(loc);
     const rims = [];
-    const BIGFIG = ["street", "harbor", "harbor9", "rooftop", "tower", "seaside", "faro", "hanami", "desert"].includes(th);
+    const BIGFIG = ["street", "harbor", "harbor9", "rooftop", "rooftopbar", "tower", "seaside", "faro", "hanami", "desert"].includes(th);
     const px = (x, y, w, h, c, a) => { ctx.globalAlpha = a == null ? 1 : a; ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); ctx.globalAlpha = 1; };
     const NEON = ["#ff2e88", "#38e1ff", "#a64bff", "#ff5a3c", "#3cffb0"];
     const neon = () => NEON[ri(0, 4)];
@@ -49,9 +51,9 @@ const ART = (function () {
     }
     px(0, H * .8, W, H * .2, skyTop[0]);
     // stars / moon / clouds
-    if (!["interior", "theater", "net", "workshop", "clinic", "metro"].includes(th)) {
+    if (!["interior", "theater", "net", "workshop", "clinic", "metro", "penthouse"].includes(th)) {
       for (let i = 0; i < 26; i++) px(ri(0, W), ri(0, 40), 1, 1, "#9fb0ff", .5);
-      if (R() < .75) { const mx = ri(20, W - 30), my = ri(8, 30), mr = th === "desert" ? 15 : ri(7, 10); halos.push([mx * 4, my * 4, mr * 14, "#9fb4ff", .22]); for (let y = -mr; y <= mr; y++) for (let x = -mr; x <= mr; x++) if (x * x + y * y <= mr * mr) px(mx + x, my + y, 1, 1, x * x + y * y > (mr - 2) * (mr - 2) ? "#cfd8ff" : "#aebbe8", .85); }
+      if (!dawn && R() < .75) { const mx = ri(20, W - 30), my = ri(8, 30), mr = th === "desert" ? 15 : ri(7, 10); halos.push([mx * 4, my * 4, mr * 14, "#9fb4ff", .22]); for (let y = -mr; y <= mr; y++) for (let x = -mr; x <= mr; x++) if (x * x + y * y <= mr * mr) px(mx + x, my + y, 1, 1, x * x + y * y > (mr - 2) * (mr - 2) ? "#cfd8ff" : "#aebbe8", .85); }
       for (let i = 0; i < 6; i++) { const cx = ri(-10, W), cy = ri(4, 48), cw = ri(30, 80); for (let k = 0; k < cw; k += 2) px(cx + k, cy + Math.sin(k / 7 + i) * 2, 3, 2, "#2a2f66", .35); }
     }
     // skyline layers
@@ -66,7 +68,7 @@ const ART = (function () {
       }
     };
     const horizon = th === "street" ? 84 : 82;
-    const cityThemes = ["street", "harbor", "harbor9", "hanami", "rooftop", "tower", "seaside"];
+    const cityThemes = ["street", "harbor", "harbor9", "hanami", "rooftop", "rooftopbar", "penthouse", "tower", "seaside"];
     if (cityThemes.includes(th) && th !== "desert") {
       skyline(horizon - 10, 14, 40, "#0b0d2a", .12, 4);
       skyline(horizon - 2, 20, th === "tower" ? 62 : 52, "#0a0b20", .22, 3);
@@ -299,6 +301,37 @@ const ART = (function () {
       const sx = 250; p1(sx, HZ - 40, 90, 40, "#0c0816"); p1(sx + 6, HZ - 26, 28, 26, "#ffb25a", .85); halos.push([(sx + 20) * 2, (HZ - 12) * 2, 200, "#ffb25a", .3]); p1(sx + 60, HZ - 56, 3, 20, "#14102a"); for (let k = 0; k < 16; k++) p1(sx + 52 + k, HZ - 62 + Math.abs(k - 8) * .6, 1, 3, "#14102a"); p1(sx + 61, HZ - 68, 3, 3, "#ff2a3a");
       for (let x = 0; x < 200; x += 6) { p1(220 + x, HZ + 2, 1, 14, "#14102a"); } p1(220, HZ + 6, 200, 1, "#14102a"); p1(220, HZ + 12, 200, 1, "#14102a");
     }
+
+    if (th === "rooftopbar") {
+      // bar counter, tables with parasols, string lights
+      p1(0, HZ - 4, NW, NH - HZ + 4, "#0a0816"); p1(0, HZ - 4, NW, 3, "#2a2a60");
+      for (let k = 0; k < 36; k++) { const x = k * 13, y = 52 + Math.sin(k / 2.6) * 10; p1(x, y, 13, 1, "#14142c"); p1(x + 5, y + 1, 3, 3, ["#ffcf7a", "#ff2e88", "#38e1ff"][k % 3]); halos.push([(x + 6) * 2, (y + 3) * 2, 26, ["#ffcf7a", "#ff2e88", "#38e1ff"][k % 3], .22]); }
+      p1(250, HZ - 44, 170, 44, "#14142c"); p1(250, HZ - 46, 170, 4, "#2a2a60"); for (let k = 0; k < 9; k++) { p1(260 + k * 17, HZ - 62, 3, 14, ["#38e1ff", "#ff2e88", "#ffcf7a"][k % 3], .8); p1(258 + k * 17, HZ - 64, 7, 3, "#fff", .5); }
+      nglow(300, 20, 70, 14, "#ff2e88"); p1(306, 24, 58, 2, "#0a0816", .7); p1(306, 29, 58, 2, "#0a0816", .5);
+      for (let t = 0; t < 3; t++) { const tx = 60 + t * 80; p1(tx, HZ - 40, 2, 38, "#14142c"); for (let k = 0; k < 18; k++) p1(tx - 18 + k * 2, HZ - 52 + Math.abs(k - 9) * .9, 2, 2, ["#ff2e88", "#38e1ff", "#a64bff"][t], .9); p1(tx - 10, HZ - 4, 20, 2, "#2a2a60"); }
+      reflect(0, NW, HZ + 10, "#ff2e88", 18, 24);
+    }
+    if (th === "penthouse") {
+      // panoramic glass wall with the skyline, warm lamps, a low table
+      p1(0, 0, NW, NH, "#0a0810"); p1(30, 24, 388, 150, "#080a24");
+      for (let i = 0; i < 26; i++) { const bx = 34 + i * 15, bh = ri(20, 100); p1(bx, 174 - bh, 12, bh, "#10143a"); for (let k = 0; k < bh; k += 6) if (R() < .5) p1(bx + 3, 174 - bh + k + 2, 2, 2, R() < .2 ? "#ff9a3c" : "#ffd98a", .8); }
+      for (let k = 0; k < 6; k++) p1(30 + k * 78, 24, 3, 150, "#1c1830"); p1(30, 24, 388, 3, "#2a2440"); p1(30, 171, 388, 3, "#2a2440");
+      for (let i = 0; i < 90; i++) p1(ri(30, 418), ri(24, 174), 1, ri(3, 8), "#9fb0ff", .25);
+      halos.push([400, 150, 340, "#6a4aff", .12]);
+      p1(0, 190, NW, NH - 190, "#120c14"); p1(80, 204, 150, 5, "#2a1c24"); p1(90, 209, 4, 22, "#2a1c24"); p1(216, 209, 4, 22, "#2a1c24"); p1(110, 194, 5, 10, "#ffcf7a", .8); halos.push([225, 396, 80, "#ffcf7a", .3]);
+      p1(340, 130, 2, 80, "#2a1c24"); p1(330, 130, 22, 10, "#ffb25a"); halos.push([682, 280, 200, "#ffb25a", .3]);
+      p1(300, 204, 110, 40, "#2a0e18"); p1(300, 204, 110, 6, "#4a1a28"); bigFigure(150, 164, 2.2);
+    }
+    if (/redwood/i.test(loc) && ["tower", "rooftop"].includes(th)) {
+      // red crown beacons and vertical light strips
+      for (let k = 0; k < 8; k++) { p1(40 + k * 50, 8, 3, 3, "#ff2a3a"); halos.push([(41 + k * 50) * 2, 20, 30, "#ff2a3a", .4]); }
+      for (let k = 0; k < 7; k++) p1(150 + k * 22, 20, 2, 130, "#ff2a3a", .14);
+    }
+    if (dawn) {
+      // low sun, warm light along the horizon
+      const sxp = ri(120, 330); halos.push([sxp * 2, (HZ - 6) * 2, 420, "#ff8a4a", .5]); halos.push([sxp * 2, (HZ - 6) * 2, 140, "#ffd890", .6]);
+      p1(sxp - 10, HZ - 16, 20, 14, "#fff0c0", .95); p1(sxp - 14, HZ - 12, 28, 6, "#fff0c0", .9); p1(0, HZ - 4, NW, 4, "#ffb06a", .25);
+    }
     // rain streaks everywhere (diagonal)
     const rn = th === "interior" || th === "clinic" || th === "metro" || th === "theater" || th === "net" || th === "workshop" ? 0 : 170;
     for (let i = 0; i < rn; i++) { const x = ri(0, NW), y = ri(0, NH), l = ri(5, 11); for (let k = 0; k < l; k++) p1(x - k * .5, y + k, 1, 1, "#9fb0ff", .08 + .22 * (1 - k / l)); }
@@ -313,7 +346,7 @@ const ART = (function () {
     halos.forEach((h) => { const g = ctx.createRadialGradient(h[0], h[1], 0, h[0], h[1], h[2]); g.addColorStop(0, h[3]); g.addColorStop(1, "rgba(0,0,0,0)"); ctx.globalAlpha = h[4]; ctx.fillStyle = g; ctx.fillRect(h[0] - h[2], h[1] - h[2], h[2] * 2, h[2] * 2); });
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
     // low fog and wet-street sheen
-    const hzY = (th === "interior" || th === "clinic" || th === "workshop" || th === "theater" || th === "metro" || th === "net") ? CH * .72 : HZ * 4 / 2;
+    const hzY = (th === "interior" || th === "penthouse" || th === "clinic" || th === "workshop" || th === "theater" || th === "metro" || th === "net") ? CH * .72 : HZ * 4 / 2;
     const fg = ctx.createLinearGradient(0, hzY - 70, 0, hzY + 40); fg.addColorStop(0, "rgba(120,100,200,0)"); fg.addColorStop(.6, "rgba(120,100,200,.10)"); fg.addColorStop(1, "rgba(60,60,140,0)"); ctx.fillStyle = fg; ctx.fillRect(0, hzY - 70, CW, 110);
     const sh = ctx.createLinearGradient(0, hzY, 0, CH); sh.addColorStop(0, "rgba(90,110,255,.10)"); sh.addColorStop(1, "rgba(0,0,0,.25)"); ctx.fillStyle = sh; ctx.fillRect(0, hzY, CW, CH - hzY);
     // fine rain with anti-aliased lines
