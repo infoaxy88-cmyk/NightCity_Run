@@ -440,6 +440,21 @@ Deviazione. 11:50, Pacifica, lungomare.
 | `e4` | alternativo | Il silenzio di Mira |
 | `e5` | tragico | Flatline sul molo |
 
+## Varianti di percorso
+
+Il prologo scelto attiva varianti di testo (destinazioni e Acid Rain restano invariati).
+
+### `miraVenduta`
+
+Attivata da: Il prezzo di Mira.
+
+- `c1` Il Pettine sta passando: successo critico
+- `c5` La sala controllo: successo critico
+- `d6` Dentro il Pettine: successo critico
+- `c8` La scelta di Ravel: successo critico
+- `m3` La stanza dei ritratti vivi: successo critico
+
+
 Il finale di tifone (game over) non è una scena: lo genera il motore quando Acid Rain raggiunge 100%.
 
 ## Per i capitoli successivi

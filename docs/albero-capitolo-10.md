@@ -449,6 +449,7 @@ Il prologo scelto attiva varianti di testo (destinazioni e Acid Rain restano inv
 Attivata da: Il silenzio di Mira.
 
 - `c5` L'ala est: successo critico
+- `m3` L'archivio delle nenie: scelte C
 - `c7` Il corridoio di servizio: successo critico
 - `c10` La scelta della Prima Voce: testo
 - `e1` Il Coro e la città: testo

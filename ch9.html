@@ -718,7 +718,7 @@ i1: { t: "Tre settimane dopo", time: "03:00", loc: "Officina, Little Kabuki",
 i2: { t: "La voce nel socket", time: "03:00", loc: "Officina, Little Kabuki",
  txt: `Sono passate tre settimane. Mira vive nel tuo socket e ti accompagna nelle giornate. Ma da qualche notte la sua voce si spezza, come se qualcuno la stesse disturbando dall'esterno.\n\nUna notte senti una fitta al lato della testa. Poi un messaggio sul deck: «Mi stanno pettinando. Staccami, subito.»`, to: "c1" },
 i3: { t: "Soldi e silenzio", time: "03:00", loc: "Officina, Little Kabuki",
- txt: `Hai venduto Mira a Orbital e i soldi bastano per anni. Ma l'officina è silenziosa, e Teo e Rina non ti parlano più.\n\nUna notte, il deck vibra: un messaggio da un canale che dovrebbe essere chiuso. Una voce spezzata, quasi irriconoscibile: «Nox, ti prego. Mi stanno pettinando.»`, to: "c1" },
+ txt: `Hai venduto Mira a Orbital e i soldi bastano per anni. Ma l'officina è silenziosa, e Teo e Rina non ti parlano più.\n\nUna notte, il deck vibra: un messaggio da un canale che dovrebbe essere chiuso. Il segnale arriva da dentro Orbital: Mira, chiusa in uno dei loro server, ha trovato una crepa tra i filtri. Una voce spezzata, quasi irriconoscibile: «Nox, ti prego. Mi stanno pettinando.»`, to: "c1" },
 i4: { t: "Un'eco", time: "03:00", loc: "Officina, Little Kabuki",
  txt: `Mira si è spenta come una candela, e tu l'hai pianta a lungo. Per settimane l'officina è stata troppo silenziosa.\n\nUna notte, il deck si accende da solo. Una voce, debole come un respiro: «Non mi sono spenta del tutto, Nox. Mi hanno copiata prima. E ora mi stanno pettinando.»`, to: "c1" }
 });
@@ -726,11 +726,20 @@ i4: { t: "Un'eco", time: "03:00", loc: "Officina, Little Kabuki",
 START.push(
  { t: "Mira nella rete", sub: "Finale ideale del Capitolo 8. Parti da zero Acid Rain.", intro: "i1", acid: 0 },
  { t: "Una voce nella testa", sub: "Mira vive nel tuo socket. Parti al 10%.", intro: "i2", acid: 10 },
- { t: "Il prezzo di Mira", sub: "Hai venduto Mira a Orbital. Parti al 10%.", intro: "i3", acid: 10 },
+ { t: "Il prezzo di Mira", sub: "Hai venduto Mira a Orbital. Parti al 10%.", intro: "i3", acid: 10, path: "miraVenduta" },
  { t: "La candela", sub: "Mira si è spenta. Parti al 15%.", intro: "i4", acid: 15 }
 );
 
 TYPHOON = `Il cielo sopra la Corporate Zone si fa verde, poi nero. Le vetrine esplodono una dopo l'altra, la pioggia acida scivola in lenzuoli lungo i sessantaquattro piani della Torre Orbital e le sirene d'allerta coprono ogni altra voce.\n\nNon c'è più tempo per il Pettine, per Ravel, per Mira. Devi lasciare l'avventura e metterti in salvo, adesso, prima che la città ti inghiotta.`;
+
+// Percorso "Il prezzo di Mira": Mira e' prigioniera dentro Orbital e comunica da li, attraverso crepe nei filtri.
+PATHS.miraVenduta = {
+  c1: { cs: "Il deck si illumina: Mira ti scrive dall'interno dei server di Orbital, attraverso una crepa nei filtri. «Vieni alla Torre. Ti apro la porta dal di dentro.»" },
+  c5: { cs: "Dal server in cui Orbital la tiene, la voce di Mira attraversa il cristallo: «Nox, adesso!» Ravel trasale, e per un istante abbassa la guardia." },
+  d6: { cs: "Un'ombra ti riconosce: «Nox? Sono io. Mira. Mi tengono qui dentro, ma conosco ogni corridoio.» E ti mostra una scorciatoia attraverso i denti del Pettine." },
+  c8: { cs: "Il cristallo si apre da solo e dentro compare Mira, in forma di luce: ha forzato un varco dal server in cui la tengono. «Fidati di lui,» dice. «E fidati di me.»" },
+  m3: { cs: "Lo scaffale di Elia si apre e dietro compare Mira, che parla dalla cella digitale in cui Orbital la tiene. «Sono qui,» dice, con un sorriso. «Aiuto io.»" }
+};
 
 Object.assign(SCENES, {
 m1: { t: "Il mercato delle voci", time: "05:50", loc: "Mercato Notturno, Japantown",
