@@ -30,8 +30,8 @@ try{ART.draw(document.getElementById("art"),"hub","hub","Strade di Night City","
 
 // Pixel-art vertical neon signs: glyphs are rasterised small and thresholded, then drawn as blocks.
 (function(){try{
-var W=innerWidth,M=(W-560)/2,S=W>=760?[["ラーメン","#ff2e88",M*.3,70],["カラオケ","#3cffb0",M*.78,300],["雨宿り","#38e1ff",M*.35,560],["電脳街","#a64bff",W-M*.25,40],["居酒屋","#38e1ff",W-M*.7,150],["夜の街","#ff5a3c",W-M*.3,330],["ネオン","#a64bff",W-M*.65,520]]:[["ラーメン","#ff2e88",34,70],["居酒屋","#38e1ff",W-34,40],["カラオケ","#3cffb0",34,330],["ネオン","#a64bff",W-34,300]];
-var FONT="'Noto Sans JP','Hiragino Sans','Yu Gothic','Meiryo','Noto Sans CJK JP',sans-serif",C=14,G=2,P=3,SC=3;
+var W=innerWidth,M=(W-560)/2,S=W>=760?[["カラオケ","#ff2e88",M*.5,90],["バー","#a64bff",W-M*.35,60],["ネオン","#38e1ff",W-M*.7,230]]:[["カラオケ","#ff2e88",22,80],["バー","#a64bff",W-22,60],["ネオン","#38e1ff",W-22,200]];
+var FONT="'Noto Sans JP','Hiragino Sans','Yu Gothic','Meiryo','Noto Sans CJK JP',sans-serif",C=14,G=2,P=3,SC=1.5;
 var t=document.createElement("canvas");t.width=t.height=C+2;var tx=t.getContext("2d",{willReadFrequently:true});
 function glyph(ch){tx.clearRect(0,0,C+2,C+2);tx.font="bold "+C+"px "+FONT;tx.textAlign="center";tx.textBaseline="middle";tx.fillStyle="#fff";tx.fillText(ch,(C+2)/2,(C+2)/2+1);var d=tx.getImageData(0,0,C+2,C+2).data,o=[];for(var y=0;y<C+2;y++)for(var x=0;x<C+2;x++)if(d[(y*(C+2)+x)*4+3]>110)o.push([x,y]);return o}
 function sign(s,i){var ch=Array.from(s[0]),w=C+2+P*2,h=ch.length*(C+2+G)+P*2-G,c=document.createElement("canvas");c.width=w;c.height=h;c.className="sign";var x=c.getContext("2d");
