@@ -13,7 +13,7 @@ e5: { kind: "bad", t: "Flatline sul ponte", time: "03:25", loc: "Ponte del Merca
 
 Object.assign(INTROS, {
 i1: { t: "Tre settimane dopo", time: "22:00", loc: "Officina, Little Kabuki",
- txt: `Sono passate tre settimane dalla notte del Molo 9. Il deck di Teo è tornato a casa sua, i Claws non ti cercano più, e l'officina ha un banco nuovo.\n\nHai usato i soldi di Rina per un cyberdeck da cinque slot, una armorjack più pesante e un chipware socket nuovo. Ti senti più forte. Più veloce, forse, ma non più tranquilla: la cartella cifrata con la tua firma è ancora lì, sul vecchio deck.\n\nStanotte l'hai finalmente decifrata.`, to: "c1" },
+ txt: `Sono passate tre settimane dalla notte del Molo 9. Il deck di Teo è tornato a casa sua, i Claws non ti cercano più, e l'officina ha un banco nuovo.\n\nHai usato i soldi di Rina per un cyberdeck da cinque slot, una armorjack più pesante e un chipware socket nuovo. Ti senti più forte. Più veloce, forse, ma non più tranquilla: la cartella cifrata con la tua firma è ancora lì, sul tuo vecchio supporto.\n\nStanotte l'hai finalmente decifrata.`, to: "c1" },
 i2: { t: "Un nome in chiaro", time: "22:00", loc: "Officina, Little Kabuki",
  txt: `Il deck è tuo, e con lui un conto aperto. Mako ha saputo prima di sera che il tuo nome era nei log di Teo, e da allora ti manda un messaggio ogni due giorni: nessuna minaccia, solo una cortesia fredda.\n\nIn tre settimane hai investito tutto in te stessa: un nuovo deck, una armorjack più solida, un chipware socket. Ti senti più pronta. La paura è rimasta.\n\nStanotte hai finalmente decifrato la cartella «Nox» sul deck di Teo.`, to: "c1" },
 i3: { t: "Il lavoro nuovo", time: "22:00", loc: "Officina, Little Kabuki",

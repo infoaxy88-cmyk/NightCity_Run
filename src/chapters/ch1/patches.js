@@ -44,5 +44,5 @@ P("s10", (s) => {
 });
 P("s11", (s) => { s.txt = s.txt.replace("Spingi la barra antipanico e ti lasci inghiottire dalla foschia.", "Sei fuori dal magazzino, nella foschia."); });
 P("s12", (s) => { s.ch[0][0] = "Cancella i log di Teo dal deck e salta sul treno prima che arrivino"; });
-P("e3", (s) => { s.txt = s.txt.replace("L'asta parte senza di te. Il deck è tornato nella cassaforte. E tu hai un lavoro nuovo, che non hai scelto.", "Il deck di Teo finisce sulla scrivania di Mako, accanto alla tazza. L'asta salta, e tu hai un lavoro nuovo, che non hai scelto."); });
+P("e3", (s) => { s.txt = s.txt.replace("L'asta parte senza di te. Il deck è tornato nella cassaforte. E tu hai un lavoro nuovo, che non hai scelto.", "Il deck di Teo finisce sulla scrivania di Mako, accanto alla tazza. Prima di consegnarlo hai copiato di nascosto la cartella cifrata con il tuo nome. L'asta salta, e tu hai un lavoro nuovo, che non hai scelto."); });
 P("e5", (s) => { s.txt = s.txt.replace("Il deck di Teo resta accanto a te, con il suo adesivo di teschio sorridente. Qualcuno lo raccoglierà. Nessuno ricorderà il tuo nome.", "Il deck di Teo andrà all'asta senza di te. Nessuno ricorderà il tuo nome."); });
